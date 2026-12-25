@@ -10,7 +10,7 @@ import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/
 
 /** The ENS registry (same address on mainnet and testnets). */
 export const ENS_REGISTRY = '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e';
-/** Text records worth reading for attribution (PLAN 3.1). */
+/** Text records worth reading for attribution. */
 export const ENS_TEXT_KEYS = ['com.twitter', 'com.github', 'email', 'url'] as const;
 export const isEnsName = (v: string) => /^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/.test(v.trim().toLowerCase());
 

@@ -209,7 +209,7 @@ export class ApiController {
   }
 
   /**
-   * Log of every outbound request (PLAN 3.9): time, case, source, host, path without query, status.
+   * Log of every outbound request: time, case, source, host, path without query, status.
    * status 0 = blocked by the allowlist, -1 = network error. Newest first.
    */
   @Get('audit-log')

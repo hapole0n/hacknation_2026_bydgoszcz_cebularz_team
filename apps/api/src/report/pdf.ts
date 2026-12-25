@@ -12,7 +12,7 @@ export interface ReportIntegrity {
   evidenceSha256: string;
 }
 
-// The fonts of the application (docs/design/SPEC.md): IBM Plex Mono for the text, VT323 for the big headings. Both are SIL OFL-1.1; the
+// The fonts of the application (docs/interface.md): IBM Plex Mono for the text, VT323 for the big headings. Both are SIL OFL-1.1; the
 // unmodified files and their licences are in apps/api/assets/fonts (the web uses the same fonts through @fontsource). The PDF embeds the subset it uses.
 const fontsDir = repoPath('apps/api/assets/fonts');
 const plex = (style: string) => join(fontsDir, 'ibm-plex-mono', `IBMPlexMono-${style}.woff`);
@@ -27,7 +27,7 @@ pdfmake.setUrlAccessPolicy(() => false); // and nothing is fetched from the netw
 const PAGE_WIDTH = 595.28 - 80;
 // pdfmake adds the cell padding on top of fixed column widths; leave room for it so tables stay inside the margins.
 const CELL_PAD = 8;
-// The desktop palette on a light page (SPEC.md): ink text, navy headings and labels, grey rules; the alert colour is not used on paper.
+// The desktop palette on a light page: ink text, navy headings and labels, grey rules; the alert colour is not used on paper.
 const INK = '#2a2a2a';
 const NAVY = '#1c2f7a';
 const MUTED = '#555555';

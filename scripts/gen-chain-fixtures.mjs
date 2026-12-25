@@ -1,4 +1,4 @@
-// One-off generator of the SYNTHETIC on-chain histories in fixtures/chain/ (PLAN §5).
+// One-off generator of the SYNTHETIC on-chain histories in fixtures/chain/.
 // Persona addresses come from fixtures/addresses.json; counterparties are fresh random addresses (keys never kept).
 // Amounts, dates and prices are fixed here, so the expectations in fixtures/expected.json do not change when you
 // re-run it — only the (meaningless) counterparty addresses do. The committed output is the source of truth.

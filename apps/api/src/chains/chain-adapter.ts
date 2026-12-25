@@ -9,7 +9,7 @@ export interface AdapterCtx {
   runId?: string;
 }
 
-/** Plug-in interface for blockchain data sources (PLAN §3.5). Live adapters go through EgressClient only. */
+/** Plug-in interface for blockchain data sources. Live adapters go through EgressClient only. */
 export interface ChainAdapter {
   readonly id: string;
   readonly live: boolean;

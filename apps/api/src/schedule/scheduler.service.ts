@@ -8,7 +8,7 @@ export const SCHEDULE_MINUTES = [15, 60, 1440] as const;
 export const isScheduleMinutes = (v: unknown): v is (typeof SCHEDULE_MINUTES)[number] => (SCHEDULE_MINUTES as readonly unknown[]).includes(v);
 
 /**
- * Monitoring (PLAN 3.8): cyclic re-runs of a case. The schedule lives in the database (`Case.scheduleEveryMin` +
+ * Monitoring: cyclic re-runs of a case. The schedule lives in the database (`Case.scheduleEveryMin` +
  * `Case.nextRunAt`), the process only ticks — so a restart loses nothing and a run that came due while the API was
  * down is made on the first tick after it starts.
  * shortcut: one process, one tick loop; with several API replicas the due-claim below would need a row lock (SELECT … FOR UPDATE SKIP LOCKED).

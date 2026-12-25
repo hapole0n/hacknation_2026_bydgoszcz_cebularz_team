@@ -44,7 +44,7 @@ export interface Graph {
 const addrId = (chain: string, address: string) => `a:${chain}:${addressKey(address)}`;
 
 /**
- * The graph of one run (PLAN §3.6): identifiers → linked(score) → addresses; addresses → mentioned_in → sources;
+ * The graph of one run: identifiers → linked(score) → addresses; addresses → mentioned_in → sources;
  * addresses → transfer(amount) → counterparties. Excluded attributions are kept but flagged (grey, dashed).
  * Address case (no links): searched address → accounts that published it → their other addresses.
  */

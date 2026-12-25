@@ -88,7 +88,7 @@ describe('buildReport', () => {
     expect(doc.legend.map((l) => l.kind)).toEqual(['FAKT', 'OBLICZENIE', 'WNIOSEK']);
   });
 
-  it('has the sections of PLAN 3.7 in order, plus decisions and limitations', () => {
+  it('has the twelve sections in order, with decisions and limitations', () => {
     const doc = buildReport(base());
     expect(doc.sections.map((s) => s.id)).toEqual(['input', 'sources', 'links', 'rejected', 'chain', 'chronology', 'decisions', 'changes', 'conclusions', 'next', 'limits', 'meta']);
     expect(doc.sections.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);

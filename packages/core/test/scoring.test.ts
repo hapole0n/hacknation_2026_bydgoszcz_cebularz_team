@@ -70,7 +70,7 @@ describe('parseRules', () => {
   });
 });
 
-describe('Confidence Score — synthetic persona "Jan Testowy" (PLAN §5)', () => {
+describe('Confidence Score — synthetic persona "Jan Testowy"', () => {
   it('own personal site with the address, exact handle → 95, very high', () => {
     const r = score({ traces: [trace('ev-site', 'jtestowy.example.org', 'OFFICIAL_PROFILE', { identity: [...EXACT] })] });
     expect(r).toMatchObject({ score: 95, band: 'VERY_HIGH', excluded: false, rulesVersion: '1.1.0' });

@@ -21,7 +21,7 @@ export function spread<T>(items: T[], n: number): T[] {
 }
 
 /**
- * Internet Archive (Wayback Machine), CDX API — which addresses were on a page, and when (address-swap detection, PLAN 3.1).
+ * Internet Archive (Wayback Machine), CDX API — which addresses were on a page, and when (address-swap detection).
  * It works on pages other sources found (`archive`), not on identifiers. A page of the synthetic sandbox is looked up in the
  * sandbox's own archive (fixtures/sandbox-web/wayback), never at the real service; any other page goes to web.archive.org.
  */

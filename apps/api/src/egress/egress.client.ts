@@ -54,7 +54,7 @@ const MAX_REDIRECTS = 3;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * The only way the backend talks to the outside world (PLAN §3.9): allowlisted hosts only, per-host rate limit,
+ * The only way the backend talks to the outside world: allowlisted hosts only, per-host rate limit,
  * in-memory GET cache, manual redirects (each hop re-checked), one AuditLog row per outbound request.
  */
 @Injectable()

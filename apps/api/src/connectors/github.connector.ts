@@ -38,7 +38,7 @@ interface GhUser {
  *  - address:        /search/code?q=<address> — GitHub requires a token for code search, so only with GITHUB_TOKEN
  *  - e-mail:         /search/commits?q=author-email:<e-mail> — public commit metadata; needs no token (10 requests a minute without one).
  *                    An e-mail on a reserved domain is a synthetic subject: the sandbox answers, never api.github.com.
- * Live use belongs on synthetic personas or public institutional examples only (see CLAUDE.md).
+ * Live use belongs on synthetic personas or public institutional examples only (docs/ethics-and-law.md).
  */
 @Injectable()
 export class GithubConnector implements SourceConnector {

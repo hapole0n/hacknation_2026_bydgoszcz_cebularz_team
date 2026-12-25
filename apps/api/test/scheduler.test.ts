@@ -3,7 +3,7 @@ import { parseScheduleBody } from '../src/api.controller.js';
 import { SchedulerService } from '../src/schedule/scheduler.service.js';
 import { makeApp } from './harness.js';
 
-/** Monitoring (PLAN 3.8): the schedule is stored in the database and a "restarted" scheduler picks it up. Needs the local Postgres. */
+/** Monitoring: the schedule is stored in the database and a "restarted" scheduler picks it up. Needs the local Postgres. */
 const { prisma, pipeline, scheduler, api } = makeApp();
 const MIN = 60_000;
 const caseIds: string[] = [];

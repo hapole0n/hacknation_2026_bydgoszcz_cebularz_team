@@ -445,7 +445,7 @@ describe('report (HTML view data, PDF, JSON) — stored with the run', () => {
   });
 });
 
-describe('audit log page (PLAN 3.9)', () => {
+describe('audit log page', () => {
   it('lists outbound requests with the case title and path without query; blocked ones are counted and marked', async () => {
     await expect(egress.get('https://not-allowed.example/secret/path?token=abc', { connectorId: 'test', caseId: caseIds[0] })).rejects.toThrow(/allowlist/);
     const log = await api.auditLog('1000', undefined);
@@ -468,7 +468,7 @@ describe('audit log page (PLAN 3.9)', () => {
   });
 });
 
-describe('monitoring: comparison of runs (PLAN 3.8)', () => {
+describe('monitoring: comparison of runs', () => {
   let monitored: { id: string; first: Results; second: Results };
 
   beforeAll(async () => {

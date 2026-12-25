@@ -2,7 +2,7 @@ import type { Chain } from '../chain.js';
 import type { AddressCategory } from '../labels.js';
 import { isStablecoin, normAddr, round2, sameAddress, type ValuedTransfer } from './model.js';
 
-/** AML premises (PLAN §3.5, docs/research-notes.md): analytical, not a legal qualification. */
+/** AML premises (docs/ethics-and-law.md): analytical, not a legal qualification. */
 export const THRESHOLDS_EUR = [1000, 10000, 15000] as const;
 export const THRESHOLD_NOTE = {
   pl: 'Progi 1 000 / 10 000 / 15 000 EUR to przesłanki analityczne (ustawa o AML, art. 35), a nie kwalifikacja prawna.',
@@ -107,7 +107,7 @@ const bump = (m: Record<string, number>, k: string, v: number) => void (m[k] = (
 const natural = (xs: Iterable<string>) => [...xs].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 
 /**
- * Indicators of one address and the chronology of its flows (PLAN §3.5). Pure: valuation (NBP) and the
+ * Indicators of one address and the chronology of its flows. Pure: valuation (NBP) and the
  * categories of counterparties (labels, deposit detection) are computed by the caller.
  */
 export function analyseHistory(input: AnalyseInput): { indicators: Indicators; flows: FlowEntry[] } {

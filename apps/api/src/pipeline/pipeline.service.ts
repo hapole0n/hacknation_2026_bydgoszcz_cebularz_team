@@ -105,7 +105,7 @@ export class PipelineService {
   ) {}
 
   /**
-   * One analysis run (PLAN §3 pipeline), synchronous at demo scale:
+   * One analysis run, synchronous at demo scale:
    *   identifiers → connectors.search → Evidence → extract + classify → Traces
    *   → reverse lookup of every found address (who else publishes it) [+ profile pivot for address cases]
    *   → on-chain step: history, bytecode / deposit / service classification, NBP valuation, indicators, chronology
@@ -530,7 +530,7 @@ export class PipelineService {
     return this.results(run.id);
   }
 
-  /** RunDiff against the latest earlier finished run of the case, and the notifications that diff deserves (PLAN 3.8). */
+  /** RunDiff against the latest earlier finished run of the case, and the notifications that diff deserves. */
   private async compareWithPrevious(runId: string, caseId: string, startedAt: Date) {
     const prev = await this.prisma.run.findFirst({ where: { caseId, status: 'DONE', startedAt: { lt: startedAt } }, orderBy: { startedAt: 'desc' }, select: { id: true } });
     if (!prev) return; // the first run has nothing to be compared with
