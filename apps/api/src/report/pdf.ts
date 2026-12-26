@@ -101,10 +101,10 @@ export async function renderPdf(source: ReportDoc, integrity: ReportIntegrity): 
   const definition = {
     pageSize: 'A4' as const,
     pageMargins: [40, 56, 40, 52] as [number, number, number, number],
-    info: { title: `${doc.title} — ${doc.caseTitle}`, author: doc.appName, subject: 'Analiza OSINT adresów kryptowalutowych' },
+    info: { title: `${doc.title}: ${doc.caseTitle}`, author: doc.appName, subject: 'Analiza OSINT adresów kryptowalutowych' },
     defaultStyle: { font: 'Plex', fontSize: 8.3, lineHeight: 1.3, color: INK },
     styles: { h1: { font: 'VT', fontSize: 34, color: NAVY }, h2: { font: 'VT', fontSize: 20, color: NAVY }, h3: { font: 'VT', fontSize: 15, color: NAVY } },
-    header: (page: number) => (page === 1 ? undefined : { text: `${doc.appName} — ${doc.title}: ${doc.caseTitle}`, fontSize: 7, color: MUTED, margin: [40, 24, 40, 0] }),
+    header: (page: number) => (page === 1 ? undefined : { text: `${doc.appName} - ${doc.title}: ${doc.caseTitle}`, fontSize: 7, color: MUTED, margin: [40, 24, 40, 0] }),
     footer: (page: number, pages: number) => ({
       columns: [
         { text: `SHA-256: ${integrity.sha256.slice(0, 16)}…`, fontSize: 6.5, color: MUTED },
@@ -114,7 +114,7 @@ export async function renderPdf(source: ReportDoc, integrity: ReportIntegrity): 
     }),
     content: [
       // the title bar of the window, on paper
-      { table: { widths: ['*'], body: [[{ text: `${doc.appName} — ${doc.title}`, color: '#ffffff', bold: true, fontSize: 9, margin: [4, 3, 4, 3] }]] }, layout: { hLineWidth: () => 0, vLineWidth: () => 0, fillColor: () => NAVY }, margin: [0, 0, 0, 14] },
+      { table: { widths: ['*'], body: [[{ text: `${doc.appName} - ${doc.title}`, color: '#ffffff', bold: true, fontSize: 9, margin: [4, 3, 4, 3] }]] }, layout: { hLineWidth: () => 0, vLineWidth: () => 0, fillColor: () => NAVY }, margin: [0, 0, 0, 14] },
       { text: vtSafe(doc.caseTitle), style: 'h1', margin: [0, 0, 0, 8] },
       table2(doc.meta),
       { text: 'Podsumowanie', style: 'h2', margin: [0, 14, 0, 0] },

@@ -3,7 +3,7 @@ import { analyseHistory, buildReport, canonicalJson, diffRuns, plural, valueTran
 
 const ME = '0x1111111111111111111111111111111111111111';
 const CEX = '0x2222222222222222222222222222222222222222';
-const fx = { usdPln: 4, eurPln: 4.4 };
+const fx = { usdPln: 4, eurPln: 4.4, usdDate: '2026-09-30', eurDate: '2026-09-30' };
 const tr = (tx: string, from: string, to: string, amount: number): ValuedTransfer =>
   valueTransfer({ tx, time: '2026-10-01T10:00:00Z', from, to, asset: 'USDT', amount }, fx);
 
@@ -26,7 +26,7 @@ const base = (): ReportInput => ({
     status: 'DONE',
     startedAt: '2026-11-21T14:44:00Z',
     finishedAt: '2026-11-21T14:45:00Z',
-    rulesVersion: '1.1.0',
+    rulesVersion: '1.2.0',
     appVersion: '0.1.0',
     paramsJson: { connectors: ['sandbox'], asOf: '2026-11-21T00:00:00Z', chain: 'fixture' },
     summaryJson: { connectorErrors: [], chainNotes: [], chainWarnings: [], identities: [] },
@@ -139,8 +139,36 @@ describe('buildReport', () => {
     const r = base();
     r.chain = [chainOf(false)];
     const chain = text(buildReport(r).sections.find((s) => s.id === 'chain')!.blocks);
-    expect(chain).toContain('— (brak wyceny)');
+    expect(chain).toContain('- (brak wyceny)');
     expect(chain).not.toContain('0,00 zł');
+  });
+
+  it('names the numbers behind every PLN value: price in USD, NBP rate and its date', () => {
+    const flows = text(buildReport(base()).sections.find((s) => s.id === 'chronology')!.blocks);
+    expect(flows).toContain('Wartość (cena × kurs NBP)');
+    expect(flows).toMatch(/12.000,00.zł \(1 USD × 4 zł, NBP 30 wrz 2026\)/); // 3000 USDT
+    const old = base();
+    for (const f of old.chain[0]!.flows) delete f.calc; // a run stored by an older version
+    expect(text(buildReport(old).sections.find((s) => s.id === 'chronology')!.blocks)).toMatch(/12.000,00.zł"/);
+  });
+
+  it('a cash-out transfer nobody could price is named, never counted as zero', () => {
+    const none = base();
+    none.chain = [chainOf(false)];
+    const doc = buildReport(none);
+    const [chain, conclusions] = ['chain', 'conclusions'].map((id) => text(doc.sections.find((s) => s.id === id)!.blocks));
+    expect(chain).toContain('łącznie wartości nie ustalono (transfery bez wyceny: 1)');
+    expect(conclusions).toContain('wartości nie ustalono (transfery bez wyceny: 1)');
+    const some = base();
+    some.chain[0]!.indicators.cashOut.unvalued = 2;
+    expect(text(buildReport(some).sections.find((s) => s.id === 'chain')!.blocks)).toContain('a dalsze transfery bez wyceny: 2');
+  });
+
+  it('calls sources and data providers by names a reader understands, not by internal ids', () => {
+    const doc = buildReport(base());
+    expect(doc.summary[0]).toContain('przeszukując źródła: Syntetyczny mini-internet');
+    expect(text(doc.sections.find((s) => s.id === 'chain')!.blocks)).toContain('syntetyczna historia z programu, pobrano');
+    expect(all(doc)).not.toMatch(/"sandbox|fixture/);
   });
 
   it('translates run notes from codes into Polish', () => {
@@ -193,7 +221,7 @@ describe('buildReport', () => {
     expect(input).toContain('Binance 14 (hot wallet)');
     expect(input).toContain('nie pobrano (adres z etykietą)'); // a labelled institution gets no chain history
     expect(doc.summary).toHaveLength(6);
-    expect(doc.summary[1]).toMatch(/^Badany adres: 0x222222…222222 \(Ethereum\) — wykluczony, giełda \(powiernicza\)\.$/);
+    expect(doc.summary[1]).toMatch(/^Badany adres: 0x222222…222222 \(Ethereum\): wykluczony, giełda \(powiernicza\)\.$/);
     expect(all(doc)).not.toMatch(/undefined|\{\{|NaN/);
   });
 });
@@ -213,7 +241,7 @@ describe('section 2: the search log ("Przeszukane źródła")', () => {
       entry({ connector: 'ens', identifier: { type: 'ADDRESS', value: ME }, outcome: 'ERROR', note: { code: 'PROVIDER_HTTP', params: { provider: 'Ethereum RPC', status: 503 } } }),
     ];
     const t = sources(r);
-    expect(t).toContain('Przeszukano 3 źródła — nie znaleziono adresów kryptowalutowych.'); // sandbox, github, ens were asked; gravatar could not take the type
+    expect(t).toContain('Przeszukano 3 źródła: nie znaleziono adresów kryptowalutowych.'); // sandbox, github, ens were asked; gravatar could not take the type
     expect(t).toContain('profil nie znaleziony');
     expect(t).toContain('pominięto: w pliku .env nie ustawiono GITHUB_TOKEN');
     expect(t).toContain('źródło nie sprawdza tego typu identyfikatora');
@@ -231,7 +259,7 @@ describe('section 2: the search log ("Przeszukane źródła")', () => {
     expect(t).toContain('znaleziono 2 zasoby, w nich 5 adresów');
     expect(t).toContain('znaleziono 1 zasób, w nich 1 adres');
     expect(t).toContain('3 zapytania');
-    expect(t).toContain('Przeszukano 1 źródło — znaleziono adresy kryptowalutowe.');
+    expect(t).toContain('Przeszukano 1 źródło: znaleziono adresy kryptowalutowe.');
   });
 
   it('a run made before the log existed still reads as before', () => {
@@ -240,7 +268,7 @@ describe('section 2: the search log ("Przeszukane źródła")', () => {
 });
 
 describe('Polish endings in the report', () => {
-  it('1 / 2–4 / 5+ / the teens (12–14) / 22–24 / 112', () => {
+  it('1 / 2 to 4 / 5 and more / the teens (12 to 14) / 22 to 24 / 112', () => {
     expect([0, 1, 2, 4, 5, 12, 14, 21, 22, 25, 112].map((n) => plural(n, 'dowód', 'dowody', 'dowodów'))).toEqual(['dowodów', 'dowód', 'dowody', 'dowody', 'dowodów', 'dowodów', 'dowodów', 'dowodów', 'dowody', 'dowodów', 'dowodów']);
   });
 

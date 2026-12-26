@@ -4,7 +4,7 @@
     "sourceUrl": "https://github.com/brianleect/etherscan-labels/blob/923aba72c7e2d0682f7ae6194b6140bd90668dc9/data/etherscan/combined/combinedAllLabels.json",
     "license": "MIT (brianleect/etherscan-labels; dawsbot/eth-labels)",
     "retrieved": "2026-11-21",
-    "note": "Ethereum-mainnet label CONFIRMED: the Etherscan dataset lists 0x28c6…1d60 as {\"name\":\"Binance 14\",\"labels\":[\"binance\"]} (scraped 2023-06, repo scraper is marked \"currently broken\" — the data is a snapshot). Cross-check: eth-labels lists the same address as \"exchange / Binance 14\" (its chainId is 480)."
+    "note": "Ethereum-mainnet label CONFIRMED: the Etherscan dataset lists 0x28c6…1d60 as {\"name\":\"Binance 14\",\"labels\":[\"binance\"]} (scraped 2023-06, repo scraper is marked \"currently broken\": the data is a snapshot). Cross-check: eth-labels lists the same address as \"exchange / Binance 14\" (its chainId is 480)."
   },
   "entries": [
     {

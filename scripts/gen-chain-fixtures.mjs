@@ -1,7 +1,7 @@
 // One-off generator of the SYNTHETIC on-chain histories in fixtures/chain/.
 // Persona addresses come from fixtures/addresses.json; counterparties are fresh random addresses (keys never kept).
 // Amounts, dates and prices are fixed here, so the expectations in fixtures/expected.json do not change when you
-// re-run it — only the (meaningless) counterparty addresses do. The committed output is the source of truth.
+// re-run it, only the (meaningless) counterparty addresses do. The committed output is the source of truth.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { freshEth, freshTron, txid } from './lib/fresh-addresses.mjs';
 

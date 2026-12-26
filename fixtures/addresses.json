@@ -3,22 +3,22 @@
   "A1": {
     "chain": "ETH",
     "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
-    "note": "Jan Testowy — current ETH address (site, GitHub-like profile, e-mail footer)"
+    "note": "Jan Testowy, current ETH address (site, GitHub-like profile, e-mail footer)"
   },
   "A0": {
     "chain": "ETH",
     "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
-    "note": "Jan Testowy — old ETH address (2021 snapshot of the site)"
+    "note": "Jan Testowy, old ETH address (2021 snapshot of the site)"
   },
   "T1": {
     "chain": "TRON",
     "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
-    "note": "Jan Testowy — TRON address for USDT (P2P ad, Telegram-like post)"
+    "note": "Jan Testowy, TRON address for USDT (P2P ad, Telegram-like post)"
   },
   "B1": {
     "chain": "BTC",
     "address": "121WTZ3H5XDasWjPRXhb98m7fUJdqfHgQS",
-    "note": "Jan Testowy — BTC address mentioned by a third party in a forum post"
+    "note": "Jan Testowy, BTC address mentioned by a third party in a forum post"
   },
   "B2": {
     "chain": "BTC",
@@ -33,7 +33,7 @@
   "AB": {
     "chain": "ETH",
     "address": "0x8bB8df8685aFe380f2865c64928046748196cBBb",
-    "note": "Persona B (another person, same nick) — copy-pasted by several unrelated users"
+    "note": "Persona B (another person, same nick), copy-pasted by several unrelated users"
   },
   "D1": {
     "chain": "ETH",
@@ -44,6 +44,6 @@
   "A2": {
     "chain": "ETH",
     "address": "0x65dF8FEC643203A4D0e95406a4741750BF3a5686",
-    "note": "Jan Testowy — NEW ETH address shown on the personal site in sandbox world version 2 (\"symuluj zmianę\"); history in fixtures/chain/A2.json"
+    "note": "Jan Testowy, NEW ETH address shown on the personal site in sandbox world version 2 (\"symuluj zmianę\"); history in fixtures/chain/A2.json"
   }
 }

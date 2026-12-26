@@ -7,7 +7,7 @@ import { LabelService } from '../src/labels/label.service.js';
 import { PrismaService } from '../src/prisma.service.js';
 
 /**
- * LIVE smoke test — the only test that touches the internet, and only when ETHERSCAN_API_KEY is in .env
+ * LIVE smoke test, the only test that touches the internet, and only when ETHERSCAN_API_KEY is in .env
  * (otherwise it is skipped, loudly in the report). It checks, against public institutional addresses:
  *   - eth_getCode of the Uniswap V2 router is bytecode (a contract) and of the Binance 14 hot wallet is "0x" (an EOA),
  *   - our label set calls Binance 14 an exchange (CEX_CUSTODIAL → EXCL_CEX),

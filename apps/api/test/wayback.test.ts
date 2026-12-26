@@ -50,7 +50,7 @@ describe('Wayback connector (sandbox archive)', () => {
       author: { handle: 'jtestowy' },
     });
     expect(found[0]!.sha256).toBe(sha256Hex(readFileSync(repoPath('fixtures/sandbox-web/wayback/web/20210302101500id_/jtestowy-site/index.html'), 'utf8')));
-    // nothing but the sandbox was asked — a synthetic page is never looked up at the real archive
+    // nothing but the sandbox was asked: a synthetic page is never looked up at the real archive
     expect(audits.every((a) => a.host === 'sandbox-web')).toBe(true);
     expect(audits.map((a) => a.path)).toEqual(['/wayback/cdx/search/cdx', '/wayback/web/20210302101500id_/jtestowy-site/index.html', '/wayback/web/20260925083000id_/jtestowy-site/index.html']);
   });
@@ -61,7 +61,7 @@ describe('Wayback connector (sandbox archive)', () => {
   });
 
   it('is a source that does not search by identifier', async () => {
-    expect(await connector().search({ identifiers: [] })).toEqual([]);
+    expect(await connector().search()).toEqual([]);
   });
 });
 

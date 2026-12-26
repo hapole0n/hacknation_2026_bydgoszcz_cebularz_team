@@ -20,11 +20,11 @@ const { TronGridAdapter } = await load('chains/tron-grid.adapter.js');
 
 // Every address below is public and institutional; all five are also in config/labels or the token guard (chain-adapter.ts).
 const ADDRESSES = [
-  { name: 'BINANCE_14', chain: 'ETH', address: '0x28C6c06298d514Db089934071355E5743bf21d60', what: 'Binance 14 — exchange hot wallet (label: config/labels/exchanges.json)' },
-  { name: 'OKX_TRON_PoR', chain: 'TRON', address: 'TAX6SUmXCqA4TGmbrs5eU3spZYAnkcrVc6', what: 'OKX — USDT-TRC20 wallet from the Proof of Reserves file (label: config/labels/exchanges-tron.json)' },
-  { name: 'UNISWAP_V2_ROUTER', chain: 'ETH', address: '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D', what: 'Uniswap V2: Router 02 — DEX contract (label: config/labels/dex.json)' },
-  { name: 'USDT_TRC20_CONTRACT', chain: 'TRON', address: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', what: 'Tether USDT (TRC-20) token contract — NO label: only the contract check can reject it' },
-  { name: 'NULL_ADDRESS', chain: 'ETH', address: '0x0000000000000000000000000000000000000000', what: 'Ethereum null address (burn) — technical address (label: config/labels/examples.json)' },
+  { name: 'BINANCE_14', chain: 'ETH', address: '0x28C6c06298d514Db089934071355E5743bf21d60', what: 'Binance 14, exchange hot wallet (label: config/labels/exchanges.json)' },
+  { name: 'OKX_TRON_PoR', chain: 'TRON', address: 'TAX6SUmXCqA4TGmbrs5eU3spZYAnkcrVc6', what: 'OKX, USDT-TRC20 wallet from the Proof of Reserves file (label: config/labels/exchanges-tron.json)' },
+  { name: 'UNISWAP_V2_ROUTER', chain: 'ETH', address: '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D', what: 'Uniswap V2: Router 02, DEX contract (label: config/labels/dex.json)' },
+  { name: 'USDT_TRC20_CONTRACT', chain: 'TRON', address: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', what: 'Tether USDT (TRC-20) token contract, NO label: only the contract check can reject it' },
+  { name: 'NULL_ADDRESS', chain: 'ETH', address: '0x0000000000000000000000000000000000000000', what: 'Ethereum null address (burn), technical address (label: config/labels/examples.json)' },
 ];
 
 const strip = (url) => {
@@ -52,7 +52,7 @@ const adapters = { ETH: new EvmEtherscanAdapter(egress), TRON: new TronGridAdapt
 
 for (const a of ADDRESSES) {
   const reason = adapters[a.chain].unavailableReason();
-  if (reason) throw new Error(`${a.name}: ${reason.code} ${JSON.stringify(reason.params)} — put the key in .env`);
+  if (reason) throw new Error(`${a.name}: ${reason.code} ${JSON.stringify(reason.params)}: put the key in .env`);
   await adapters[a.chain].history(a.chain, a.address, { caseId: 'record-real-addresses' });
   console.log(`recorded ${a.name}`);
 }

@@ -8,10 +8,10 @@ import { freshEth, txid } from './lib/fresh-addresses.mjs';
 const addrPath = new URL('../fixtures/addresses.json', import.meta.url);
 const addresses = JSON.parse(readFileSync(addrPath, 'utf8'));
 if (addresses.A2) {
-  console.log('A2 already exists in fixtures/addresses.json — nothing to do (delete it first to regenerate, then update the v2 page)');
+  console.log('A2 already exists in fixtures/addresses.json: nothing to do (delete it first to regenerate, then update the v2 page)');
   process.exit(0);
 }
-addresses.A2 = { chain: 'ETH', address: freshEth(), note: 'Jan Testowy — NEW ETH address shown on the personal site in sandbox world version 2 ("symuluj zmianę"); history in fixtures/chain/A2.json' };
+addresses.A2 = { chain: 'ETH', address: freshEth(), note: 'Jan Testowy, NEW ETH address shown on the personal site in sandbox world version 2 ("symuluj zmianę"); history in fixtures/chain/A2.json' };
 writeFileSync(addrPath, JSON.stringify(addresses, null, 2) + '\n');
 
 const A2 = addresses.A2.address;

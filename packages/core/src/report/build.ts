@@ -4,35 +4,7 @@ import { diffSection } from './diff-section.js';
 import { THRESHOLD_NOTE } from '../chain/indicators.js';
 import type { BreakdownEntry } from '../scoring/score.js';
 import type { Localized, SearchLogEntry } from '../types.js';
-import {
-  BANDS_PL,
-  CATEGORIES_PL,
-  CHAINS_PL,
-  CHAIN_MODES_PL,
-  CONTEXT_TYPES_PL,
-  DASH,
-  DECISIONS_PL,
-  IDENTIFIER_TYPES_PL,
-  METHODS_PL,
-  RELATIONS_PL,
-  SOURCE_TYPES_PL,
-  TAGS_PL,
-  fmtDate,
-  fmtDateTime,
-  fmtTime,
-  fmtEur,
-  fmtNum,
-  fmtPln,
-  host,
-  label,
-  noteTextPl,
-  plural,
-  searchOutcomePl,
-  searchQueryPl,
-  searchSummaryPl,
-  shortAddr,
-  type NoteLike,
-} from './pl.js';
+import { BANDS_PL, CATEGORIES_PL, CHAINS_PL, CHAIN_MODES_PL, CONNECTORS_PL, CONTEXT_TYPES_PL, DASH, DECISIONS_PL, IDENTIFIER_TYPES_PL, METHODS_PL, PROVIDERS_PL, RELATIONS_PL, SOURCE_TYPES_PL, TAGS_PL, fmtDate, fmtDateTime, fmtEur, fmtNum, fmtPln, fmtTime, host, label, noteTextPl, plural, searchOutcomePl, searchQueryPl, searchSummaryPl, shortAddr, type NoteLike } from './pl.js';
 
 // ---- input (structural: the API results and the web DTOs both fit) ----------------------------------------------
 
@@ -157,9 +129,9 @@ export interface ReportDoc {
 }
 
 const LEGEND: ReportDoc['legend'] = [
-  { kind: 'FAKT', text: 'to, co mówi źródło albo blockchain — z podaniem źródła, odnośnika i czasu pobrania.' },
-  { kind: 'OBLICZENIE', text: 'wynik reguł programu — z podaniem reguły, danych wejściowych i wyniku. Da się go odtworzyć.' },
-  { kind: 'WNIOSEK', text: 'wniosek wyciągnięty z faktów i obliczeń — z poziomem pewności. Wymaga weryfikacji przez człowieka.' },
+  { kind: 'FAKT', text: 'to, co mówi źródło albo blockchain, z podaniem źródła, odnośnika i czasu pobrania.' },
+  { kind: 'OBLICZENIE', text: 'wynik reguł programu, z podaniem reguły, danych wejściowych i wyniku. Da się go odtworzyć.' },
+  { kind: 'WNIOSEK', text: 'wniosek wyciągnięty z faktów i obliczeń, z poziomem pewności. Wymaga weryfikacji przez człowieka.' },
 ];
 
 const GLOSSARY: ReportDoc['glossary'] = [
@@ -168,7 +140,7 @@ const GLOSSARY: ReportDoc['glossary'] = [
   { term: 'Ślad', definition: 'Miejsce w źródle (np. na stronie internetowej), w którym znaleziono adres kryptowalutowy.' },
   { term: 'Dowód', definition: 'Zapisany fragment źródła z adresem URL, czasem pobrania i skrótem SHA-256 pozwalającym sprawdzić, że treść nie została zmieniona.' },
   { term: 'Wskaźnik Pewności', definition: 'Liczba od 0 do 100%: jak mocno dowody wiążą adres z identyfikatorem. Liczą go jawne reguły, a każdy punkt ma uzasadnienie.' },
-  { term: 'Pasmo oceny', definition: 'Słowny opis Wskaźnika Pewności: bardzo wysokie (80–100%), prawdopodobne (60–79%), średnie (40–59%), niskie (poniżej 40%), wykluczone (0%).' },
+  { term: 'Pasmo oceny', definition: 'Słowny opis Wskaźnika Pewności: bardzo wysokie (80-100%), prawdopodobne (60-79%), średnie (40-59%), niskie (poniżej 40%), wykluczone (0%).' },
   { term: 'Wykluczenie', definition: 'Adres, którego nie przypisujemy osobie (0%), bo należy do giełdy, usługi, kontraktu albo jest znanym adresem zbiórki lub przykładem.' },
   { term: 'Adres niehostowany', definition: 'Portfel, którym zarządza sama osoba (a nie giełda).' },
   { term: 'Giełda (CEX)', definition: 'Scentralizowana giełda kryptowalut. Prowadzi dane klientów (KYC), o które można wystąpić z zapytaniem.' },
@@ -180,7 +152,7 @@ const GLOSSARY: ReportDoc['glossary'] = [
   { term: 'Wyjście do gotówki', definition: 'Wzorzec przepływu środków, który kończy się w giełdzie, kantorze, bramce płatniczej lub na karcie.' },
   { term: 'Progi 1 000 / 10 000 / 15 000 EUR', definition: 'Kwoty z przepisów AML. W raporcie są przesłanką analityczną, a nie kwalifikacją prawną.' },
   { term: 'Kurs NBP', definition: 'Średni kurs z tabeli A NBP z ostatniego dnia roboczego przed dniem transakcji (art. 11a ustawy o PIT).' },
-  { term: 'SHA-256', definition: 'Skrót kryptograficzny: „odcisk palca” danych. Zmiana choćby jednego znaku zmienia skrót.' },
+  { term: 'SHA-256', definition: 'Skrót kryptograficzny: 64 znaki wyliczone z treści. Zmiana choćby jednego znaku treści zmienia skrót.' },
   { term: 'KYC', definition: 'Dane identyfikacyjne klienta, które posiada giełda lub inny podmiot obowiązany.' },
 ];
 
@@ -204,7 +176,12 @@ const party = (f: FlowEntry) => {
 
 /** Money that could not be valued is a dash, never 0,00 zł. */
 const money = (pln: number, eur: number, unvalued: number) =>
-  unvalued === 0 ? `${fmtPln(pln)} (${fmtEur(eur)})` : pln === 0 ? `${DASH} (brak wyceny)` : `${fmtPln(pln)} (${fmtEur(eur)}) — częściowo: brak wyceny części transferów`;
+  unvalued === 0 ? `${fmtPln(pln)} (${fmtEur(eur)})` : pln === 0 ? `${DASH} (brak wyceny)` : `${fmtPln(pln)} (${fmtEur(eur)}), częściowo: brak wyceny części transferów`;
+/** The numbers behind a PLN value: the price in USD and the NBP rate with its date. Runs stored by older versions do not have them. */
+const valuation = (f: FlowEntry) => (f.valuePln === null ? `${DASH} (brak wyceny)` : f.calc ? `${fmtPln(f.valuePln)} (${fmtNum(f.calc.usdPrice)} USD × ${fmtNum(f.calc.usdPln)} zł, NBP ${fmtDate(f.calc.rateDate)})` : fmtPln(f.valuePln));
+/** The sum of the transfers to cash-out services; the ones without a price are named, not counted as zero. */
+const cashOutSum = (co: Indicators['cashOut']) =>
+  co.unvalued && co.totalPln === 0 ? `wartości nie ustalono (transfery bez wyceny: ${co.unvalued})` : `${fmtPln(co.totalPln)} (${fmtEur(co.totalEur)})${co.unvalued ? `, a dalsze transfery bez wyceny: ${co.unvalued}` : ''}`;
 
 // ---- builder ----------------------------------------------------------------------------------------------------
 
@@ -246,7 +223,7 @@ export function buildReport(input: ReportInput): ReportDoc {
                 chainName(s.chain),
                 s.known === false ? 'nie ustalono' : label(CATEGORIES_PL, s.category),
                 s.known === false ? DASH : s.exclusions.length > 0 ? `wykluczony: ${s.exclusions.map((e) => `${e.pl} (${e.ruleId})`).join('; ')}` : 'nie wykluczony',
-                lab ? `${lab.name ?? DASH}${lab.source === 'heuristic' ? ' (heurystyka)' : lab.sourceUrl ? ` — ${lab.sourceUrl}` : ''}` : DASH,
+                lab ? `${lab.name ?? DASH}${lab.source === 'heuristic' ? ' (heurystyka)' : lab.sourceUrl ? ` (${lab.sourceUrl})` : ''}` : DASH,
                 c ? String(c.indicators.txCount) : noData,
                 c ? money(c.indicators.totals.inPln, c.indicators.totals.inEur, c.indicators.totals.unvalued) : DASH,
                 c ? money(c.indicators.totals.outPln, c.indicators.totals.outEur, c.indicators.totals.unvalued) : DASH,
@@ -256,7 +233,7 @@ export function buildReport(input: ReportInput): ReportDoc {
           ),
         ];
 
-  // 1 — inputs
+  // 1. inputs
   sections.push({
     id: 'input',
     title: 'Dane wejściowe i parametry wyszukiwania',
@@ -276,7 +253,7 @@ export function buildReport(input: ReportInput): ReportDoc {
           [
             'Przeszukane źródła',
             run.paramsJson.connectors
-              .map((c) => `${c} (${label(METHODS_PL, input.connectors.find((x) => x.id === c)?.policy.method ?? '')})`)
+              .map((c) => `${label(CONNECTORS_PL, c)}: ${label(METHODS_PL, input.connectors.find((x) => x.id === c)?.policy.method ?? '')}`)
               .join('; '),
           ],
           ['Dane z blockchaina', label(CHAIN_MODES_PL, run.paramsJson.chain)],
@@ -286,17 +263,17 @@ export function buildReport(input: ReportInput): ReportDoc {
     ],
   });
 
-  // 2 — sources and traces
+  // 2. sources and traces
   sections.push({
     id: 'sources',
     title: 'Źródła i ślady',
     kind: 'FAKT',
     blocks: [
-      { type: 'text', text: `Znaleziono ${input.evidence.length} ${plural(input.evidence.length, 'dowód', 'dowody', 'dowodów')} i ${input.traces.length} ${plural(input.traces.length, 'ślad', 'ślady', 'śladów')}. Każdy dowód ma adres, czas pobrania i skrót SHA-256 (pełne skróty — w ostatnim rozdziale).`, kind: 'FAKT', basis: 'treść źródeł zapisana w momencie analizy' },
+      { type: 'text', text: `Znaleziono ${input.evidence.length} ${plural(input.evidence.length, 'dowód', 'dowody', 'dowodów')} i ${input.traces.length} ${plural(input.traces.length, 'ślad', 'ślady', 'śladów')}. Każdy dowód ma adres, czas pobrania i skrót SHA-256 (pełne skróty są w ostatnim rozdziale).`, kind: 'FAKT', basis: 'treść źródeł zapisana w momencie analizy' },
       ...(searches.length > 0
         ? ([
             { type: 'text', text: searchSummaryPl(searches, input.traces.length > 0), kind: 'FAKT', basis: 'dziennik wyszukiwania tej analizy' },
-            table(['Źródło', 'Czego szukano', 'Wynik', 'Czas'], searches.map((e) => [e.connector, searchQueryPl(e), searchOutcomePl(e), fmtTime(e.at)]), { kind: 'FAKT', weights: [2, 6, 6, 2] }),
+            table(['Źródło', 'Czego szukano', 'Wynik', 'Czas'], searches.map((e) => [label(CONNECTORS_PL, e.connector), searchQueryPl(e), searchOutcomePl(e), fmtTime(e.at)]), { kind: 'FAKT', weights: [2, 6, 6, 2] }),
           ] as Block[])
         : []),
       input.evidence.length === 0
@@ -319,9 +296,9 @@ export function buildReport(input: ReportInput): ReportDoc {
     ],
   });
 
-  // 3 — linked addresses and the score
+  // 3. linked addresses and the score
   const sec3: Block[] = [
-    { type: 'text', text: 'Wskaźnik Pewności (0–100%) mówi, jak mocno zebrane dowody wiążą adres z identyfikatorem. Wynik to suma punktów z jawnych reguł; poniżej każdy punkt ma uzasadnienie. To nie jest rozstrzygnięcie.', kind: 'OBLICZENIE', basis: `reguły w wersji ${run.rulesVersion}` },
+    { type: 'text', text: 'Wskaźnik Pewności (0-100%) mówi, jak mocno zebrane dowody wiążą adres z identyfikatorem. Wynik to suma punktów z jawnych reguł; poniżej każdy punkt ma uzasadnienie. To nie jest rozstrzygnięcie.', kind: 'OBLICZENIE', basis: `reguły w wersji ${run.rulesVersion}` },
   ];
   if (active.length === 0 && identities.length === 0) sec3.push({ type: 'text', text: 'Żaden adres nie został powiązany z podanymi identyfikatorami.' });
   if (active.length > 0) {
@@ -334,7 +311,7 @@ export function buildReport(input: ReportInput): ReportDoc {
     );
     const MAX_DETAILED = 12;
     for (const l of active.slice(0, MAX_DETAILED)) {
-      sec3.push({ type: 'heading', text: `Adres ${shortAddr(l.address.address)} (${chainName(l.address.chain)}) — ${identityLabel(l)}: ${pct(l.score)}, ${label(BANDS_PL, l.band).toLowerCase()}` });
+      sec3.push({ type: 'heading', text: `Adres ${shortAddr(l.address.address)} (${chainName(l.address.chain)}), ${identityLabel(l)}: ${pct(l.score)}, ${label(BANDS_PL, l.band).toLowerCase()}` });
       sec3.push(
         table(
           ['Reguła', 'Uzasadnienie', 'Dowody', 'Punkty'],
@@ -368,7 +345,7 @@ export function buildReport(input: ReportInput): ReportDoc {
   }
   sections.push({ id: 'links', title: 'Powiązane adresy i Wskaźnik Pewności', kind: 'OBLICZENIE', blocks: sec3 });
 
-  // 4 — rejected attributions
+  // 4. rejected attributions
   const rejectedRows = new Map<string, string[]>();
   for (const l of excluded) {
     const k = addrKey(l.address.chain, l.address.address);
@@ -383,7 +360,7 @@ export function buildReport(input: ReportInput): ReportDoc {
     title: 'Odrzucone przypisania',
     kind: 'OBLICZENIE',
     blocks: [
-      { type: 'text', text: 'Tych adresów nie przypisujemy osobie (0%). Kontakt z nimi jest jednak zapisany i może być tropem — np. kontakt z giełdą to podstawa do zapytania o dane KYC.', kind: 'OBLICZENIE', basis: 'reguły wykluczeń (EXCL_*)' },
+      { type: 'text', text: 'Tych adresów nie przypisujemy osobie (0%). Kontakt z nimi jest jednak zapisany i może być tropem, np. kontakt z giełdą to podstawa do zapytania o dane KYC.', kind: 'OBLICZENIE', basis: 'reguły wykluczeń (EXCL_*)' },
       rejectedRows.size === 0
         ? { type: 'text', text: 'Brak odrzuconych przypisań.' }
         : table(['Adres', 'Rodzaj', 'Powód odrzucenia', 'Identyfikator', 'Dowody'], [...rejectedRows.values()], { kind: 'OBLICZENIE', weights: [9, 3, 5, 4, 1.5], mono: [0] }),
@@ -391,12 +368,12 @@ export function buildReport(input: ReportInput): ReportDoc {
     ],
   });
 
-  // 5 — on-chain
-  const sec5: Block[] = [{ type: 'text', text: 'Wskaźniki liczone z historii transakcji. Kwoty w PLN: kurs średni NBP (tabela A) z ostatniego dnia roboczego przed transakcją. Pozycji bez wyceny nie wliczamy do sum — są oznaczone.', kind: 'OBLICZENIE', basis: 'historia transakcji z blockchaina + kursy NBP' }];
+  // 5. on-chain
+  const sec5: Block[] = [{ type: 'text', text: 'Wskaźniki liczone z historii transakcji. Kwoty w PLN: kurs średni NBP (tabela A) z ostatniego dnia roboczego przed transakcją. Pozycje bez wyceny są oznaczone i nie wchodzą do sum.', kind: 'OBLICZENIE', basis: 'historia transakcji z blockchaina + kursy NBP' }];
   if (input.chain.length === 0) sec5.push({ type: 'text', text: 'Brak danych z blockchaina dla adresów w tej analizie.' });
   for (const c of input.chain) {
     const i = c.indicators;
-    sec5.push({ type: 'heading', text: `${c.address.address} (${chainName(c.address.chain)}; ${label(CATEGORIES_PL, c.address.category).toLowerCase()})` });
+    sec5.push({ type: 'heading', text: `${c.address.address}: ${chainName(c.address.chain)}, ${label(CATEGORIES_PL, c.address.category).toLowerCase()}` });
     sec5.push(
       kv(
         [
@@ -407,19 +384,21 @@ export function buildReport(input: ReportInput): ReportDoc {
           ['Wypływy', money(i.totals.outPln, i.totals.outEur, i.totals.unvalued)],
           ['Stablecoiny: wpływy / wypływy', `${fmtNum(i.stablecoin.inUsd)} USD / ${fmtNum(i.stablecoin.outUsd)} USD`],
           ['Kontrahenci', `${i.counterparties.total} (w tym rozpoznanych: ${i.counterparties.known})`],
-          ['Źródło danych', `${c.provider}, pobrano ${fmtDateTime(c.fetchedAt)}`],
+          ['Źródło danych', `${label(PROVIDERS_PL, c.provider)}, pobrano ${fmtDateTime(c.fetchedAt)}`],
         ],
         'OBLICZENIE',
       ),
     );
     const inter = Object.entries(i.interactions);
-    if (inter.length > 0)
-      sec5.push(table(['Kontakt z', 'Liczba', 'Wpływy (PLN)', 'Wypływy (PLN)'], inter.map(([cat, v]) => [label(CATEGORIES_PL, cat), String(v!.count), fmtPln(v!.inPln), fmtPln(v!.outPln)]), { kind: 'OBLICZENIE', weights: [5, 1.5, 3, 3] }));
+    if (inter.length > 0) {
+      const cell = (pln: number, unvalued = 0) => (pln === 0 && unvalued > 0 ? DASH : fmtPln(pln));
+      sec5.push(table(['Kontakt z', 'Liczba', 'Wpływy (PLN)', 'Wypływy (PLN)', 'Bez wyceny'], inter.map(([cat, v]) => [label(CATEGORIES_PL, cat), String(v!.count), cell(v!.inPln, v!.unvalued), cell(v!.outPln, v!.unvalued), String(v!.unvalued ?? 0)]), { kind: 'OBLICZENIE', weights: [5, 1.5, 3, 3, 2] }));
+    }
     sec5.push({
       type: 'text',
       kind: 'OBLICZENIE',
       text: i.cashOut.detected
-        ? `Wykryto wzorzec wyjścia do gotówki (${i.cashOut.patterns.map((p) => label(TAGS_PL, p)).join(', ')}): łącznie ${fmtPln(i.cashOut.totalPln)} (${fmtEur(i.cashOut.totalEur)}), od ${fmtDate(i.cashOut.firstAt)} do ${fmtDate(i.cashOut.lastAt)}.`
+        ? `Wykryto wzorzec wyjścia do gotówki (${i.cashOut.patterns.map((p) => label(TAGS_PL, p)).join(', ')}): łącznie ${cashOutSum(i.cashOut)}, od ${fmtDate(i.cashOut.firstAt)} do ${fmtDate(i.cashOut.lastAt)}.`
         : 'Nie wykryto wzorca wyjścia do gotówki.',
       basis: 'reguły wskaźników cash-out',
     });
@@ -434,31 +413,31 @@ export function buildReport(input: ReportInput): ReportDoc {
   if (input.chain.length > 0) sec5.push({ type: 'text', text: THRESHOLD_NOTE.pl });
   sections.push({ id: 'chain', title: 'Aktywność w blockchainie i wskaźniki cash-out', kind: 'OBLICZENIE', blocks: sec5 });
 
-  // 6 — chronology
+  // 6. chronology
   const MAX_FLOWS = 40;
-  const sec6: Block[] = [{ type: 'text', text: 'Najważniejsze przepływy w kolejności czasu. Etykiety kontrahentów pochodzą z jawnych list (źródło etykiety — w karcie adresu w programie).', kind: 'FAKT', basis: 'historia transakcji z blockchaina; wartości PLN wg NBP' }];
+  const sec6: Block[] = [{ type: 'text', text: 'Najważniejsze przepływy w kolejności czasu. Etykiety kontrahentów pochodzą z jawnych list (źródło etykiety jest w karcie adresu w programie).', kind: 'FAKT', basis: 'historia transakcji z blockchaina; wartości PLN wg NBP' }];
   if (input.chain.every((c) => c.flows.length === 0)) sec6.push({ type: 'text', text: 'Brak przepływów do pokazania.' });
   for (const c of input.chain.filter((x) => x.flows.length > 0)) {
     sec6.push({ type: 'heading', text: `${shortAddr(c.address.address)} (${chainName(c.address.chain)})` });
     sec6.push(
       table(
-        ['Data', 'Kierunek', 'Kontrahent', 'Kwota', 'Wartość', 'Znaczniki'],
+        ['Data', 'Kierunek', 'Kontrahent', 'Kwota', 'Wartość (cena × kurs NBP)', 'Znaczniki'],
         c.flows.slice(0, MAX_FLOWS).map((f) => [
           fmtDate(f.time),
           f.direction === 'in' ? 'wpływ' : 'wypływ',
           party(f),
           `${fmtNum(f.amount)} ${f.asset}`,
-          fmtPln(f.valuePln),
+          valuation(f),
           f.tags.map((t) => label(TAGS_PL, t)).join(', ') || DASH,
         ]),
-        { kind: 'FAKT', weights: [2.5, 2, 5, 3, 3, 5] },
+        { kind: 'FAKT', weights: [2.5, 2, 4.5, 3, 5, 4.5] },
       ),
     );
     if (c.flows.length > MAX_FLOWS) sec6.push({ type: 'text', text: `Pokazano ${MAX_FLOWS} z ${c.flows.length} przepływów; pełna lista jest w pliku JSON.` });
   }
   sections.push({ id: 'chronology', title: 'Chronologia przepływu środków', kind: 'FAKT', blocks: sec6 });
 
-  // 7 — analyst decisions (kept apart from the algorithm)
+  // 7. analyst decisions (kept apart from the algorithm)
   const decided = input.links.filter((l) => l.analystDecision);
   sections.push({
     id: 'decisions',
@@ -476,10 +455,10 @@ export function buildReport(input: ReportInput): ReportDoc {
     ],
   });
 
-  // 8 — what changed since the previous run
+  // 8. what changed since the previous run
   sections.push(diffSection(input.diff));
 
-  // 9 — conclusions needing verification
+  // 9. conclusions needing verification
   const groups = new Map<string, ReportLink[]>();
   for (const l of active.filter((x) => x.score >= 40)) groups.set(addrKey(l.address.chain, l.address.address), [...(groups.get(addrKey(l.address.chain, l.address.address)) ?? []), l]);
   const sec8: Block[] = [];
@@ -503,13 +482,13 @@ export function buildReport(input: ReportInput): ReportDoc {
   }
   for (const c of input.chain) {
     const i = c.indicators;
-    const cashOutSource = `historia transakcji (${c.provider}, pobrano ${fmtDateTime(c.fetchedAt)}); wartości PLN wg NBP`;
+    const cashOutSource = `historia transakcji (${label(PROVIDERS_PL, c.provider)}, pobrano ${fmtDateTime(c.fetchedAt)}); wartości PLN wg NBP`;
     if (i.cashOut.detected)
       sec8.push({
         type: 'text',
         kind: 'WNIOSEK',
-        text: `Przepływy z adresu ${shortAddr(c.address.address)} wskazują na możliwe wyjście do gotówki (${i.cashOut.patterns.map((p) => label(TAGS_PL, p)).join(', ')}): ${fmtPln(i.cashOut.totalPln)} (${fmtEur(i.cashOut.totalEur)}).`,
-        basis: `${cashOutSource}. Poziom pewności: średni — to przesłanka, a nie dowód wypłaty gotówki.`,
+        text: `Przepływy z adresu ${shortAddr(c.address.address)} wskazują na możliwe wyjście do gotówki (${i.cashOut.patterns.map((p) => label(TAGS_PL, p)).join(', ')}): ${cashOutSum(i.cashOut)}.`,
+        basis: `${cashOutSource}. Poziom pewności: średni. To przesłanka, a nie dowód wypłaty gotówki.`,
       });
     const crossed = i.thresholds.filter((x) => x.singleCrossedAt || x.cumulativeCrossedAt);
     if (crossed.length > 0)
@@ -526,7 +505,7 @@ export function buildReport(input: ReportInput): ReportDoc {
   if (sec8.length === 0) sec8.push({ type: 'text', text: 'Zebrane dane nie pozwalają na wniosek o powiązaniu adresu z osobą. To także wynik analizy.' });
   sections.push({ id: 'conclusions', title: 'Wnioski wymagające weryfikacji', kind: 'WNIOSEK', blocks: sec8 });
 
-  // 10 — recommended next steps
+  // 10. recommended next steps
   const steps: string[] = [];
   for (const c of input.chain) {
     const cexFlows = c.flows.filter((f) => f.counterparty.category === 'CEX_CUSTODIAL' || f.counterparty.category === 'CEX_DEPOSIT');
@@ -541,7 +520,7 @@ export function buildReport(input: ReportInput): ReportDoc {
   steps.push('Zachować dowody razem z ich skrótami SHA-256 i powtórzyć analizę bezpośrednio przed użyciem wyniku w postępowaniu.');
   sections.push({ id: 'next', title: 'Rekomendowane dalsze czynności', kind: 'WNIOSEK', blocks: [{ type: 'list', items: steps }] });
 
-  // 11 — limitations
+  // 11. limitations
   sections.push({
     id: 'limits',
     title: 'Ograniczenia',
@@ -562,10 +541,10 @@ export function buildReport(input: ReportInput): ReportDoc {
     ],
   });
 
-  // 12 — metadata and reproducibility
+  // 12. metadata and reproducibility
   const noteLines = [
-    ...(summary?.connectorErrors ?? []).map((e) => `Źródło „${e.connector}”${e.round > 1 ? ` (runda ${e.round})` : ''}: ${noteTextPl(e.note)}`),
-    ...(summary?.connectorNotes ?? []).map((e) => `Źródło „${e.connector}”: ${noteTextPl(e.note)}`),
+    ...(summary?.connectorErrors ?? []).map((e) => `Źródło „${label(CONNECTORS_PL, e.connector)}”${e.round > 1 ? ` (runda ${e.round})` : ''}: ${noteTextPl(e.note)}`),
+    ...(summary?.connectorNotes ?? []).map((e) => `Źródło „${label(CONNECTORS_PL, e.connector)}”: ${noteTextPl(e.note)}`),
     ...(summary?.chainNotes ?? []).flatMap((n) => n.notes.map((x) => `Adres ${shortAddr(n.address)}: ${noteTextPl(x)}`)),
     ...(summary?.chainWarnings ?? []).flatMap((w) => w.warnings.map((x) => `Adres ${shortAddr(w.address)}: ${noteTextPl(x)}`)),
   ];
@@ -579,9 +558,9 @@ export function buildReport(input: ReportInput): ReportDoc {
           ['Wersja reguł oceny', run.rulesVersion],
           ['Wersja aplikacji', `${input.appName} ${run.appVersion}`],
           ['Status analizy', run.status === 'DONE' ? 'zakończona' : run.status],
-          ['Analiza: początek – koniec', `${fmtDateTime(run.startedAt)} – ${fmtDateTime(run.finishedAt)}`],
-          ['Źródła i ich zasady', input.connectors.filter((c) => run.paramsJson.connectors.includes(c.id)).map((c) => `${c.id} (${label(METHODS_PL, c.policy.method)}; regulamin: ${c.policy.tosUrl})`).join('; ') || DASH],
-          ['Dostawcy danych z blockchaina', unique(input.chain.map((c) => `${c.provider} (pobrano ${fmtDateTime(c.fetchedAt)})`)).join('; ') || DASH],
+          ['Analiza: początek i koniec', `${fmtDateTime(run.startedAt)} - ${fmtDateTime(run.finishedAt)}`],
+          ['Źródła i ich zasady', input.connectors.filter((c) => run.paramsJson.connectors.includes(c.id)).map((c) => `${label(CONNECTORS_PL, c.id)}: ${label(METHODS_PL, c.policy.method)}, regulamin: ${c.policy.tosUrl}`).join('; ') || DASH],
+          ['Dostawcy danych z blockchaina', unique(input.chain.map((c) => `${label(PROVIDERS_PL, c.provider)} (pobrano ${fmtDateTime(c.fetchedAt)})`)).join('; ') || DASH],
           ['Kursy walut', 'NBP, tabela A, kurs średni z ostatniego dnia roboczego przed transakcją (art. 11a ustawy o PIT)'],
           ['Adresy w analizie', String(addresses.length)],
         ],
@@ -622,9 +601,9 @@ export function buildReport(input: ReportInput): ReportDoc {
       ['Wersja reguł', run.rulesVersion],
     ],
     summary: [
-      `Dla sprawy „${kase.title}” przeanalizowano ${kase.identifiers.length} ${plural(kase.identifiers.length, 'identyfikator', 'identyfikatory', 'identyfikatorów')}, przeszukując źródła: ${run.paramsJson.connectors.join(', ')} (analiza z ${fmtDate(run.startedAt)}).`,
+      `Dla sprawy „${kase.title}” przeanalizowano ${kase.identifiers.length} ${plural(kase.identifiers.length, 'identyfikator', 'identyfikatory', 'identyfikatorów')}, przeszukując źródła: ${run.paramsJson.connectors.map((c) => label(CONNECTORS_PL, c)).join(', ')} (analiza z ${fmtDate(run.startedAt)}).`,
       ...(subjects.length > 0
-        ? [`${subjects.length === 1 ? 'Badany adres' : 'Badane adresy'}: ${subjects.map((s) => `${shortAddr(s.address)} (${chainName(s.chain)}) — ${s.known === false ? 'nie ustalono, czym jest ten adres (brak danych)' : `${s.exclusions.length > 0 ? 'wykluczony' : 'nie wykluczony'}, ${label(CATEGORIES_PL, s.category).toLowerCase()}`}`).join('; ')}.`]
+        ? [`${subjects.length === 1 ? 'Badany adres' : 'Badane adresy'}: ${subjects.map((s) => `${shortAddr(s.address)} (${chainName(s.chain)}): ${s.known === false ? 'nie ustalono, czym jest ten adres (brak danych)' : `${s.exclusions.length > 0 ? 'wykluczony' : 'nie wykluczony'}, ${label(CATEGORIES_PL, s.category).toLowerCase()}`}`).join('; ')}.`]
         : []),
       s2,
       s3,
