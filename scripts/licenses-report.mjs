@@ -39,6 +39,8 @@ const ofl = (file) => {
 for (const f of ['apps/api/assets/fonts/ibm-plex-mono/IBMPlexMono-Regular.woff', 'apps/api/assets/fonts/ibm-plex-mono/IBMPlexMono-Bold.woff', 'apps/api/assets/fonts/ibm-plex-mono/IBMPlexMono-Italic.woff', 'apps/api/assets/fonts/ibm-plex-mono/IBMPlexMono-BoldItalic.woff', 'apps/api/assets/fonts/vt323/VT323-Regular.ttf']) readFileSync(root(f)); // must exist
 const plexCopyright = ofl('apps/api/assets/fonts/ibm-plex-mono/OFL.txt');
 const vtCopyright = ofl('apps/api/assets/fonts/vt323/OFL.txt');
+const liberationCopyright = ofl('tools/style/fonts/OFL-Liberation.txt');
+for (const f of ['OFL-IBMPlexMono.txt', 'OFL-VT323.txt']) ofl(`tools/style/fonts/${f}`);
 const webFont = (name) => {
   const p = rows.find((r) => r.name === name);
   if (!/SIL Open Font License, Version 1\.1/.test(readFileSync(join(p.paths[0], 'LICENSE'), 'utf8'))) problems.push(`${name}: LICENSE is not the SIL OFL 1.1 any more`);
@@ -88,12 +90,13 @@ The base images also contain Debian and Alpine system packages under their own l
 
 ## Fonts
 
-All fonts are served locally (no font from a CDN) under the SIL Open Font License 1.1. The script checks on every run that the files and packages still say so. The interface uses the \`@fontsource/*\` packages, the PDF report uses the unmodified files from \`apps/api/assets/fonts/\`, the pictures in the documentation use the files from \`tools/style/fonts/\` (each folder has its licence text).
+All fonts are served locally (no font from a CDN) under the SIL Open Font License 1.1. The script checks on every run that the files and packages still say so. The interface uses the \`@fontsource/*\` packages, the PDF report uses the unmodified files from \`apps/api/assets/fonts/\`, the pictures in the documentation use the files from \`tools/style/fonts/\` (the licence texts lie next to the files).
 
 | Font | Licence | Copyright notice | Used for |
 |---|---|---|---|
 | IBM Plex Mono (\`@fontsource/ibm-plex-mono\`; files \`apps/api/assets/fonts/ibm-plex-mono/*.woff\`) | SIL OFL-1.1 | ${plexCopyright} | the whole interface, the text of the PDF report and of the slides (\`docs/pitch\`) |
 | VT323 (\`@fontsource/vt323\`; file \`apps/api/assets/fonts/vt323/VT323-Regular.ttf\`) | SIL OFL-1.1 | ${vtCopyright} | large headings of the interface, the PDF report and the slides |
+| Liberation Sans and Liberation Mono (files \`tools/style/fonts/Liberation*.ttf\`) | SIL OFL-1.1 | ${liberationCopyright} | only the pictures in the documentation |
 
 ## Data sets and labels
 

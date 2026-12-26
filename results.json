@@ -1,0 +1,200 @@
+{
+  "measuredAt": "2026-12-26T01:20:03.623Z",
+  "machine": "2 cores, Intel(R) Xeon(R) Processor @ 2.10GHz, Node.js v22.24.0",
+  "appVersion": "1.1.0",
+  "rulesVersion": "1.2.0",
+  "rules": {
+    "base": 8,
+    "modifiers": 10,
+    "exclusions": 7
+  },
+  "demoCase": {
+    "identifiers": 3,
+    "pages": 13,
+    "traces": 15,
+    "addressesFound": 10,
+    "attributed": [
+      {
+        "address": "A1",
+        "chain": "ETH",
+        "score": 100,
+        "band": "VERY_HIGH",
+        "points": {
+          "BASE_OFFICIAL_PROFILE": 85,
+          "IDENT_EMAIL_EXACT": 10,
+          "SYNERGY_INDEPENDENT_SOURCES": 15,
+          "CHAIN_ACTIVE_CONSISTENT": 5,
+          "CLAMP": -15
+        }
+      },
+      {
+        "address": "T1",
+        "chain": "TRON",
+        "score": 100,
+        "band": "VERY_HIGH",
+        "points": {
+          "BASE_P2P_OFFER": 70,
+          "IDENT_EXACT_SAME_PLATFORM": 10,
+          "SYNERGY_INDEPENDENT_SOURCES": 15,
+          "CHAIN_ACTIVE_CONSISTENT": 5
+        }
+      },
+      {
+        "address": "A0",
+        "chain": "ETH",
+        "score": 95,
+        "band": "VERY_HIGH",
+        "points": {
+          "BASE_OFFICIAL_PROFILE": 85,
+          "IDENT_EMAIL_EXACT": 10,
+          "CHAIN_ACTIVE_CONSISTENT": 5,
+          "TRACE_OLDER_THAN_3Y": -5
+        }
+      },
+      {
+        "address": "B1",
+        "chain": "BTC",
+        "score": 50,
+        "band": "MEDIUM",
+        "points": {
+          "BASE_FORUM_DISCUSSION": 50
+        }
+      },
+      {
+        "address": "AB",
+        "chain": "ETH",
+        "score": 20,
+        "band": "LOW",
+        "points": {
+          "BASE_FORUM_DISCUSSION": 50,
+          "IDENT_NICK_OTHER_PLATFORM": -10,
+          "ADDRESS_MULTI_IDENTITY": -20
+        }
+      },
+      {
+        "address": "B2",
+        "chain": "BTC",
+        "score": 15,
+        "band": "LOW",
+        "points": {
+          "BASE_GIVEAWAY": 25,
+          "CHAIN_NEVER_USED": -10
+        }
+      }
+    ],
+    "atLeast80": 3,
+    "rejected": [
+      {
+        "address": "Ukraine Crypto Donation",
+        "chain": "ETH",
+        "score": 0,
+        "band": "EXCLUDED",
+        "excludedBy": "EXCL_CHARITY",
+        "category": "CHARITY"
+      },
+      {
+        "address": "Binance 14 (hot wallet)",
+        "chain": "ETH",
+        "score": 0,
+        "band": "EXCLUDED",
+        "excludedBy": "EXCL_CEX",
+        "category": "CEX_CUSTODIAL"
+      },
+      {
+        "address": "Uniswap V2: Router 02",
+        "chain": "ETH",
+        "score": 0,
+        "band": "EXCLUDED",
+        "excludedBy": "EXCL_CONTRACT",
+        "category": "DEX"
+      },
+      {
+        "address": "K1",
+        "chain": "TRON",
+        "score": 0,
+        "band": "EXCLUDED",
+        "excludedBy": "EXCL_SERVICE",
+        "category": "CASP_KANTOR"
+      }
+    ],
+    "links": 17,
+    "excludedLinks": 7,
+    "cashOut": [
+      {
+        "address": "A1",
+        "transfers": 2,
+        "pln": 46109.09,
+        "eur": 10538.24,
+        "thresholdsCrossedEur": [
+          1000,
+          10000
+        ]
+      },
+      {
+        "address": "T1",
+        "transfers": 3,
+        "pln": 68800.35,
+        "eur": 15614.75,
+        "thresholdsCrossedEur": [
+          1000,
+          10000,
+          15000
+        ]
+      }
+    ]
+  },
+  "addressCase": {
+    "publishers": [
+      {
+        "account": "jtestowy",
+        "platform": "git.example.dev",
+        "score": 90
+      },
+      {
+        "account": "jtestowy",
+        "platform": "jtestowy.example.org",
+        "score": 90
+      },
+      {
+        "account": "Jan Testowy",
+        "platform": "listy.example.pl",
+        "score": 75
+      }
+    ],
+    "sameNickElsewhere": 2
+  },
+  "timeOfOneAnalysisMs": {
+    "runs": 10,
+    "median": 156,
+    "min": 117,
+    "max": 327,
+    "note": "local synthetic pages and histories, NBP rates already in the database"
+  },
+  "report": {
+    "sections": 12,
+    "pdfPages": 15,
+    "pdfKB": 135
+  },
+  "webBundleKB": {
+    "js": 563,
+    "jsGzip": 171
+  },
+  "tests": {
+    "core": {
+      "passed": 217,
+      "skipped": 0,
+      "seconds": 5.8
+    },
+    "web": {
+      "passed": 86,
+      "skipped": 0,
+      "seconds": 4.3
+    },
+    "api": {
+      "passed": 227,
+      "skipped": 8,
+      "seconds": 57.5
+    },
+    "passed": 530
+  }
+}

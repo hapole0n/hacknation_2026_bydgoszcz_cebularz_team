@@ -16,6 +16,7 @@
     "test:live": "pnpm --filter api test:live",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
+    "demo:results": "node scripts/demo-results.mjs",
     "licenses:report": "node scripts/licenses-report.mjs"
   },
   "devDependencies": {

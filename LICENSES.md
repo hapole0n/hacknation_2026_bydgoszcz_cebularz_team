@@ -45,12 +45,13 @@ The base images also contain Debian and Alpine system packages under their own l
 
 ## Fonts
 
-All fonts are served locally (no font from a CDN) under the SIL Open Font License 1.1. The script checks on every run that the files and packages still say so. The interface uses the `@fontsource/*` packages, the PDF report uses the unmodified files from `apps/api/assets/fonts/`, the pictures in the documentation use the files from `tools/style/fonts/` (each folder has its licence text).
+All fonts are served locally (no font from a CDN) under the SIL Open Font License 1.1. The script checks on every run that the files and packages still say so. The interface uses the `@fontsource/*` packages, the PDF report uses the unmodified files from `apps/api/assets/fonts/`, the pictures in the documentation use the files from `tools/style/fonts/` (the licence texts lie next to the files).
 
 | Font | Licence | Copyright notice | Used for |
 |---|---|---|---|
 | IBM Plex Mono (`@fontsource/ibm-plex-mono`; files `apps/api/assets/fonts/ibm-plex-mono/*.woff`) | SIL OFL-1.1 | Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" | the whole interface, the text of the PDF report and of the slides (`docs/pitch`) |
 | VT323 (`@fontsource/vt323`; file `apps/api/assets/fonts/vt323/VT323-Regular.ttf`) | SIL OFL-1.1 | Copyright 2011, The VT323 Project Authors | large headings of the interface, the PDF report and the slides |
+| Liberation Sans and Liberation Mono (files `tools/style/fonts/Liberation*.ttf`) | SIL OFL-1.1 | Copyright (c) 2012 Red Hat, Inc. | only the pictures in the documentation |
 
 ## Data sets and labels
 
