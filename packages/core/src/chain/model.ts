@@ -48,7 +48,16 @@ export interface ValuedTransfer extends ChainTransfer {
   fx?: FxRates;
 }
 
+/** Money is rounded to cents. */
 export const round2 = (n: number) => Math.round(n * 100) / 100;
+/** The amount of a coin is not money: it keeps 8 decimals (one satoshi), or 0.0034 BTC would read as 0. */
+export const roundAmount = (n: number) => Math.round(n * 1e8) / 1e8;
+
+/**
+ * Transfers that moved something. A token contract lets anybody emit a transfer of zero tokens "from" somebody else's address
+ * (address poisoning: the victim is meant to copy the look-alike recipient from the history). It is no activity of the owner.
+ */
+export const movedValue = <T extends ChainTransfer>(transfers: readonly T[]): T[] => transfers.filter((t) => t.amount > 0);
 
 /** Stablecoins: 1 USD. Other assets: only when the transfer carries a price (no price source is invented). */
 export function valueTransfer(t: ChainTransfer, fx?: FxRates): ValuedTransfer {
@@ -62,7 +71,7 @@ export function valueTransfer(t: ChainTransfer, fx?: FxRates): ValuedTransfer {
 export const normAddr = (a: string) => (/^(0x|bc1)/i.test(a) ? a.toLowerCase() : a);
 export const sameAddress = (a: string, b: string) => normAddr(a) === normAddr(b);
 
-/** Calendar date (YYYY-MM-DD) of an instant in Poland — the day the PIT rules look at. */
+/** Calendar date (YYYY-MM-DD) of an instant in Poland: the day the PIT rules look at. */
 export function warsawDate(iso: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 }

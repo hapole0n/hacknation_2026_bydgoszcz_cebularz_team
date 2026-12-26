@@ -2,10 +2,10 @@ import { keccak_256 } from '@noble/hashes/sha3.js';
 import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 
 /**
- * ENS (Ethereum Name Service) over plain `eth_call`: the pure part — name hashing and ABI encoding / decoding.
+ * ENS (Ethereum Name Service) over plain `eth_call`: the pure part, name hashing and ABI encoding / decoding.
  * No I/O: the API sends the calls through EgressClient.
  * shortcut: names are lower-cased only (no UTS-46 / ENSIP-15 normalisation) and off-chain (CCIP-read) resolvers are not
- * followed — such names simply yield nothing; add `@adraffy/ens-normalize` when names with emoji / accents matter.
+ * followed: such names simply yield nothing; add `@adraffy/ens-normalize` when names with emoji / accents matter.
  */
 
 /** The ENS registry (same address on mainnet and testnets). */

@@ -144,7 +144,7 @@ describe('TronGrid adapter', () => {
       { tx: 'tt1', time: '2025-10-09T08:53:20Z', from: T_PEER, to: T_ME, asset: 'USDT', amount: 5 },
       { tx: 'tt2', time: '2025-10-09T08:53:21Z', from: T_PEER, to: T_ME, asset: 'USDT(?)', amount: 1 },
     ]);
-    expect(h.isContract).toBe(false); // wallet/getcontract answered {} — an ordinary account
+    expect(h.isContract).toBe(false); // wallet/getcontract answered {}: an ordinary account
     const init = f.mock.calls.find(([u]) => String(u).includes('/transactions?')) as unknown as [string, RequestInit];
     expect((init[1].headers as Record<string, string>)['TRON-PRO-API-KEY']).toBe('tron-secret');
     expect(init[0]).toContain('only_confirmed=true');
@@ -184,7 +184,7 @@ describe('mempool.space adapter', () => {
   });
 
   it('is keyless and reduces UTXO transactions to transfers (change is ignored)', async () => {
-    const f = vi.fn(async () => reply([
+    const f = vi.fn<(url: string) => Promise<Response>>(async () => reply([
       conf('in1', OTHER, [[ADDR, 150_000_000]]),
       conf('out1', ADDR, [[OTHER, 40_000_000], [ADDR, 9_000_000]]), // 0.4 BTC out, change back to ADDR
       { ...conf('mp', OTHER, [[ADDR, 1]]), status: { confirmed: false } },
@@ -335,6 +335,17 @@ describe('ChainAnalysisService (stubbed histories)', () => {
     expect(history.mock.calls.length).toBe(1 + MAX_COUNTERPARTY_LOOKUPS); // the subject + the capped lookups
     expect(analysis?.counterparties).toEqual([expect.objectContaining({ address: recipients[0], category: 'CEX_DEPOSIT', source: 'heuristic' })]);
     expect(analysis?.indicators.tags).toContain('TO_CEX_DEPOSIT');
+  });
+
+  it('transfers of zero tokens do not count: no activity, no counterparty lookups, one note with their number (address poisoning)', async () => {
+    const zero = (tx: string, to: string) => ({ tx, time: '2026-10-01T10:00:00Z', from: ME, to, asset: 'USDT', amount: 0 });
+    const asked: string[] = [];
+    const registry = { history: async (_m: string, chain: string, address: string) => (asked.push(address), { history: { chain, address, provider: 'stub', fetchedAt: '', transfers: address === ME ? [zero('a', PEER), zero('b', PEER)] : [], isContract: false } }) } as unknown as ChainRegistry;
+    const svc = new ChainAnalysisService(registry, new NbpService(egressWith(sandboxFetch())), new LabelService());
+    const { analysis } = await svc.analyse({ mode: 'live', chain: 'ETH', address: ME, adAddresses: new Set(), ctx: {} });
+    expect(analysis).toMatchObject({ everUsed: false, transferTimes: [], indicators: { txCount: 0 } }); // before 1.1.0: "used", 2 transactions
+    expect(analysis!.warnings).toEqual([{ code: 'ZERO_VALUE_TRANSFERS', params: { count: 2 } }]);
+    expect(asked).toEqual([ME]); // the look-alike recipients are not looked up
   });
 
   it('degrades to unvalued transfers with a warning when NBP is down', async () => {

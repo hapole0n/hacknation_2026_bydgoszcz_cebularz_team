@@ -10,9 +10,9 @@ describe('classifyContext', () => {
     ['Oferta P2P: odbiór osobisty w Lublinie', 'P2P'],
     ['Kantor internetowy USDT ↔ gotówka', 'P2P'],
     ['Sprzedam laptopa, cena 2000 PLN, płatność BTC', 'SALE'],
-    ['Wesprzyj projekt — Wsparcie projektu / donate', 'DONATION'],
+    ['Wesprzyj projekt: Wsparcie projektu / donate', 'DONATION'],
     ['Buy me a coffee', 'DONATION'],
-    ['KONKURS! Wygraj 1 BTC — giveaway, zostaw komentarz', 'GIVEAWAY'],
+    ['KONKURS! Wygraj 1 BTC, giveaway, zostaw komentarz', 'GIVEAWAY'],
     ['Rozdajemy nagrody w promocji', 'GIVEAWAY'],
     ['Proszę o rozliczenie faktury, przelew na ten adres', 'SETTLEMENT'],
     ['Please send it to this address, invoice 12/2026', 'SETTLEMENT'],
@@ -22,8 +22,12 @@ describe('classifyContext', () => {
   });
 
   it('ignores case and Polish diacritics', () => {
-    expect(type('SPRZEDAM ZA GOTÓWKĘ — Łódź')).toBe('P2P');
+    expect(type('SPRZEDAM ZA GOTÓWKĘ, Łódź')).toBe('P2P');
     expect(type('wpłata na zaliczkę')).toBe('SETTLEMENT');
+    // "Ł" does not decompose in Unicode, so capitals need their own check: these words were not recognised before 1.1.0
+    expect(type('WPŁATA NA ZALICZKĘ')).toBe('SETTLEMENT');
+    expect(type('PŁATNOŚĆ TYLKO TU')).toBe('SETTLEMENT');
+    expect(type('OGŁOSZENIE')).toBe('SALE');
   });
 
   it('reports the matched keywords as provenance', () => {

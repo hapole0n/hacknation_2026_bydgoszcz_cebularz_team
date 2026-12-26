@@ -1,6 +1,6 @@
 import type { Chain } from '../chain.js';
 import type { AddressCategory } from '../labels.js';
-import { isStablecoin, normAddr, round2, sameAddress, type ValuedTransfer } from './model.js';
+import { isStablecoin, movedValue, normAddr, round2, roundAmount, sameAddress, type ValuedTransfer } from './model.js';
 
 /** AML premises (docs/ethics-and-law.md): analytical, not a legal qualification. */
 export const THRESHOLDS_EUR = [1000, 10000, 15000] as const;
@@ -33,6 +33,8 @@ export interface FlowEntry {
   amount: number;
   valuePln: number | null;
   valueEur: number | null;
+  /** What `valuePln` was computed from: amount × usdPrice × usdPln, the NBP mean rate of `rateDate`. Absent in runs stored before this field. */
+  calc?: { usdPrice: number; usdPln: number; rateDate: string } | null;
   tags: string[];
 }
 
@@ -49,6 +51,8 @@ export interface Interaction {
   count: number;
   inPln: number;
   outPln: number;
+  /** Transfers without a price: they are in `count` but not in the sums. Absent in runs stored before this field. */
+  unvalued?: number;
   addresses: string[];
 }
 
@@ -59,6 +63,8 @@ export interface CashOutEndpoint {
   count: number;
   totalPln: number;
   totalEur: number;
+  /** Transfers without a price (in `count`, not in the sums). */
+  unvalued?: number;
 }
 
 export interface ThresholdResult {
@@ -82,7 +88,7 @@ export interface Indicators {
   counterparties: { total: number; known: number };
   interactions: Partial<Record<AddressCategory, Interaction>>;
   swaps: Swap[];
-  cashOut: { detected: boolean; patterns: string[]; totalPln: number; totalEur: number; firstAt: string | null; lastAt: string | null; endpoints: CashOutEndpoint[] };
+  cashOut: { detected: boolean; patterns: string[]; totalPln: number; totalEur: number; /** transfers to cash-out services without a price */ unvalued?: number; firstAt: string | null; lastAt: string | null; endpoints: CashOutEndpoint[] };
   thresholds: ThresholdResult[];
   /** Distinct flow tags present, e.g. SWAP_DEX, TO_KANTOR, USDT_TO_CASH. */
   tags: string[];
@@ -117,7 +123,7 @@ export function analyseHistory(input: AnalyseInput): { indicators: Indicators; f
   ads.delete(normAddr(address));
 
   // Only movements that involve the subject on exactly one side.
-  const legs = input.transfers
+  const legs = movedValue(input.transfers)
     .filter((t) => !t.failed && sameAddress(t.from, address) !== sameAddress(t.to, address))
     .map((t) => {
       const direction: 'in' | 'out' = sameAddress(t.to, address) ? 'in' : 'out';
@@ -141,6 +147,7 @@ export function analyseHistory(input: AnalyseInput): { indicators: Indicators; f
     for (const l of outs) bump(sold, l.t.asset, l.t.amount);
     for (const l of ins) bump(bought, l.t.asset, l.t.amount);
     const valued = outs.every((l) => l.t.valuePln !== null);
+    for (const side of [sold, bought]) for (const asset of Object.keys(side)) side[asset] = roundAmount(side[asset]!);
     swaps.push({ tx, time: group[0]!.t.time, via: dex.cp.name ?? dex.cp.address, sold, bought, valuePln: valued ? sum(outs.map((l) => l.t.valuePln)) : null });
     for (const l of group) l.tags.add('SWAP_DEX');
     if (!Object.keys(sold).every(isStablecoin)) for (const l of ins) if (isStablecoin(l.t.asset)) l.tags.add('STABLECOIN_CONVERSION');
@@ -182,24 +189,26 @@ export function analyseHistory(input: AnalyseInput): { indicators: Indicators; f
     counterparties.set(normAddr(l.cp.address), l.cp.category !== undefined);
     const c = l.cp.category;
     if (c && INTERACTION_CATEGORIES.includes(c)) {
-      const i = (interactions[c] ??= { count: 0, inPln: 0, outPln: 0, addresses: [] });
+      const i = (interactions[c] ??= { count: 0, inPln: 0, outPln: 0, unvalued: 0, addresses: [] });
       i.count++;
+      if (l.t.valuePln === null) i.unvalued!++;
       if (l.direction === 'in') i.inPln = round2(i.inPln + (l.t.valuePln ?? 0));
       else i.outPln = round2(i.outPln + (l.t.valuePln ?? 0));
       if (!i.addresses.some((x) => sameAddress(x, l.cp.address))) i.addresses.push(l.cp.address);
     }
   }
   for (const a of Object.values(byAsset)) {
-    a.in = round2(a.in);
-    a.out = round2(a.out);
+    a.in = roundAmount(a.in);
+    a.out = roundAmount(a.out);
   }
 
   // Cash-out endpoints and threshold crossing (cumulative value of cash-out outflows).
   const endpoints = new Map<string, CashOutEndpoint>();
   for (const l of cashOutLegs) {
     const k = normAddr(l.cp.address);
-    const e = endpoints.get(k) ?? { address: l.cp.address, kind: l.cp.category && CASH_OUT_CATEGORIES.includes(l.cp.category) ? l.cp.category : ('AD_ADDRESS' as const), name: l.cp.name, count: 0, totalPln: 0, totalEur: 0 };
+    const e = endpoints.get(k) ?? { address: l.cp.address, kind: l.cp.category && CASH_OUT_CATEGORIES.includes(l.cp.category) ? l.cp.category : ('AD_ADDRESS' as const), name: l.cp.name, count: 0, totalPln: 0, totalEur: 0, unvalued: 0 };
     e.count++;
+    if (l.t.valuePln === null) e.unvalued!++;
     e.totalPln = round2(e.totalPln + (l.t.valuePln ?? 0));
     e.totalEur = round2(e.totalEur + (l.t.valueEur ?? 0));
     endpoints.set(k, e);
@@ -230,9 +239,10 @@ export function analyseHistory(input: AnalyseInput): { indicators: Indicators; f
     direction: l.direction,
     counterparty: l.cp,
     asset: l.t.asset,
-    amount: round2(l.t.amount),
+    amount: roundAmount(l.t.amount),
     valuePln: l.t.valuePln,
     valueEur: l.t.valueEur,
+    calc: l.t.valuePln === null || !l.t.fx ? null : { usdPrice: isStablecoin(l.t.asset) ? 1 : l.t.usdPrice!, usdPln: l.t.fx.usdPln, rateDate: l.t.fx.usdDate },
     tags: natural(l.tags),
   }));
 
@@ -259,6 +269,7 @@ export function analyseHistory(input: AnalyseInput): { indicators: Indicators; f
       patterns,
       totalPln: sum(cashOutLegs.map((l) => l.t.valuePln)),
       totalEur: sum(cashOutLegs.map((l) => l.t.valueEur)),
+      unvalued: cashOutLegs.filter((l) => l.t.valuePln === null).length,
       firstAt: cashOutLegs[0]?.t.time ?? null,
       lastAt: cashOutLegs.at(-1)?.t.time ?? null,
       endpoints: [...endpoints.values()],

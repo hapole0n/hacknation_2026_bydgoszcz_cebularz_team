@@ -27,7 +27,7 @@ const EXACT = ['IDENT_EXACT_SAME_PLATFORM'] as const;
 
 describe('parseRules', () => {
   it('loads config/scoring-rules.v1.yaml', () => {
-    expect(rules.version).toBe('1.1.0');
+    expect(rules.version).toBe('1.2.0');
     expect(Object.keys(rules.base)).toHaveLength(8);
     expect(Object.keys(rules.modifiers)).toHaveLength(10);
     expect(Object.keys(rules.exclusions)).toHaveLength(7);
@@ -50,7 +50,7 @@ describe('parseRules', () => {
     expect(broken('delta: 15,', 'delta: "15",')).toThrow(/expected a number/);
     expect(broken('id: EXCLUDED', 'id: NOPE')).toThrow(/missing band "EXCLUDED"/);
     expect(broken('clamp: { min: 0, max: 100 }', 'clamp: { min: 100, max: 0 }')).toThrow(/clamp/);
-    expect(broken('version: "1.1.0"', 'version: ""')).toThrow(/version/);
+    expect(broken('version: "1.2.0"', 'version: ""')).toThrow(/version/);
   });
 
   it('validates hint conditions at load time', () => {
@@ -70,10 +70,10 @@ describe('parseRules', () => {
   });
 });
 
-describe('Confidence Score — synthetic persona "Jan Testowy"', () => {
+describe('Confidence Score: synthetic persona "Jan Testowy"', () => {
   it('own personal site with the address, exact handle → 95, very high', () => {
     const r = score({ traces: [trace('ev-site', 'jtestowy.example.org', 'OFFICIAL_PROFILE', { identity: [...EXACT] })] });
-    expect(r).toMatchObject({ score: 95, band: 'VERY_HIGH', excluded: false, rulesVersion: '1.1.0' });
+    expect(r).toMatchObject({ score: 95, band: 'VERY_HIGH', excluded: false, rulesVersion: '1.2.0' });
     expect(r.bandLabel.pl).toBe('Bardzo wysokie prawdopodobieństwo');
     expect(deltas(r)).toEqual([
       ['BASE_OFFICIAL_PROFILE', 85],
@@ -177,7 +177,7 @@ describe('Confidence Score — synthetic persona "Jan Testowy"', () => {
   });
 });
 
-describe('Confidence Score — on-chain consistency', () => {
+describe('Confidence Score: on-chain consistency', () => {
   const sale = [trace('e', 'a.pl', 'SALE_AD')];
 
   it('never used on-chain → −10', () => {
@@ -194,7 +194,7 @@ describe('Confidence Score — on-chain consistency', () => {
   });
 });
 
-describe('Confidence Score — exclusions (false positives → 0)', () => {
+describe('Confidence Score: exclusions (false positives → 0)', () => {
   it.each(EXCLUSION_IDS)('%s → 0, band EXCLUDED, reason recorded', (id) => {
     const r = score({ exclusions: [id], traces: [trace('ev-1', 'forum.example.pl', 'P2P_OFFER', { identity: [...EXACT] })] });
     expect(r).toMatchObject({ score: 0, band: 'EXCLUDED', excluded: true, excludedReason: id });
@@ -219,14 +219,14 @@ describe('Confidence Score — exclusions (false positives → 0)', () => {
   });
 });
 
-describe('Confidence Score — engine properties', () => {
+describe('Confidence Score: engine properties', () => {
   it('clamps to 0 without becoming "excluded"', () => {
     const r = score({ chain: { everUsed: false }, traces: [trace('e', 'a.pl', 'GIVEAWAY', { identity: ['IDENT_NAME_ONLY'] })] });
     expect(r).toMatchObject({ score: 0, excluded: false, band: 'LOW' }); // 25 − 20 − 10 = −5 → 0
     expect(deltas(r).at(-1)).toEqual(['CLAMP', 5]);
   });
 
-  it('scores 1–9 (a gap in the published scale) fall into the lowest live band', () => {
+  it('scores 1 to 9 (a gap in the published scale) fall into the lowest live band', () => {
     const r = score({ chain: { everUsed: false }, traces: [trace('e', 'a.pl', 'GIVEAWAY', { identity: ['IDENT_NICK_OTHER_PLATFORM'] })] });
     expect(r).toMatchObject({ score: 5, band: 'LOW', excluded: false });
   });

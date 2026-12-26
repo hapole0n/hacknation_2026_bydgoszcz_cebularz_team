@@ -17,7 +17,7 @@ export interface Band extends Localized {
   max: number;
 }
 
-/** Hint condition AST — compiled once from the YAML `when` string. */
+/** Hint condition AST, compiled once from the YAML `when` string. */
 export type Condition =
   | { t: 'or' | 'and'; l: Condition; r: Condition }
   | { t: 'not'; e: Condition }
@@ -128,7 +128,7 @@ export function evalCondition(c: Condition, band: string, applied: ReadonlySet<s
   }
 }
 
-/** Parses and validates config/scoring-rules.v1.yaml (the caller reads the file — core does no I/O). */
+/** Parses and validates config/scoring-rules.v1.yaml (the caller reads the file: core does no I/O). */
 export function parseRules(yamlText: string): Rules {
   const doc = obj(parse(yamlText), 'root');
 

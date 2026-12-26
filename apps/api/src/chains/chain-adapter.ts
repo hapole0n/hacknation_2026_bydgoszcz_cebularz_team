@@ -21,7 +21,7 @@ export interface ChainAdapter {
 }
 
 /**
- * Well-known stablecoin contracts. A token only counts as a stablecoin when symbol AND contract match —
+ * Well-known stablecoin contracts. A token only counts as a stablecoin when symbol AND contract match:
  * anyone can deploy a token called "USDT". Other stablecoin symbols stay unverified (and unvalued).
  */
 export const STABLE_CONTRACTS: Partial<Record<Chain, Record<string, string>>> = {

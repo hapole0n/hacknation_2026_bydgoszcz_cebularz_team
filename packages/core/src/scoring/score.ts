@@ -22,7 +22,7 @@ export interface ScoringInput {
   chain?: { everUsed: boolean; activeNearTrace?: boolean };
   /** Number of unrelated identities the same address is attributed to (copy-paste / scam). */
   unrelatedIdentities?: number;
-  /** "Now" as an ISO date — core has no clock, so runs stay reproducible. */
+  /** "Now" as an ISO date: core has no clock, so runs stay reproducible. */
   asOf: string;
 }
 
@@ -39,7 +39,7 @@ export interface BreakdownEntry {
 }
 
 export interface ScoreResult {
-  /** 0–100; always equals the sum of `breakdown[].delta` (clamp included). */
+  /** 0 to 100; always equals the sum of `breakdown[].delta` (clamp included). */
   score: number;
   band: string;
   bandLabel: Localized;
@@ -47,7 +47,7 @@ export interface ScoreResult {
   excluded: boolean;
   excludedReason?: ExclusionId;
   breakdown: BreakdownEntry[];
-  /** "What would change the score" — shown next to the result. */
+  /** "What would change the score", shown next to the result. */
   hints: Localized[];
 }
 
@@ -64,7 +64,7 @@ const olderThanThreeYears = (date: string, asOf: string): boolean => {
 
 function bandFor(rules: Rules, score: number, excluded: boolean) {
   if (excluded) return rules.bands.find((b) => b.id === EXCLUDED_BAND)!;
-  // The scale has no band for 1–9 (neither does the task annex): a non-excluded score never becomes
+  // The scale has no band for 1 to 9 (neither does the task annex): a non-excluded score never becomes
   // "excluded", it falls into the lowest live band.
   const live = rules.bands.filter((b) => b.id !== EXCLUDED_BAND).sort((a, b) => a.min - b.min);
   return live.filter((b) => b.min <= score).at(-1) ?? live[0]!;
@@ -99,7 +99,7 @@ export function scoreLink(rules: Rules, input: ScoringInput): ScoreResult {
     breakdown.push({ ruleId: baseRuleId(primary.sourceType), kind: 'base', delta: b.score, reasonPl: b.pl, reasonEn: b.en, evidenceIds: [primary.evidenceId] });
     for (const id of identityOf(primary)) mod(id, 'identity', [primary.evidenceId]);
 
-    // One evidence per distinct origin (the first seen) — repeats inside one service add nothing.
+    // One evidence per distinct origin (the first seen): repeats inside one service add nothing.
     const perOrigin = new Map<string, string>();
     for (const t of traces) if (!perOrigin.has(t.originKey)) perOrigin.set(t.originKey, t.evidenceId);
     if (perOrigin.size >= 2) mod('SYNERGY_INDEPENDENT_SOURCES', 'synergy', [...perOrigin.values()]);
@@ -124,8 +124,8 @@ export function scoreLink(rules: Rules, input: ScoringInput): ScoreResult {
         ruleId: 'CLAMP',
         kind: 'clamp',
         delta: score - raw,
-        reasonPl: `Wynik ograniczony do zakresu ${rules.clamp.min}–${rules.clamp.max}`,
-        reasonEn: `Score limited to the range ${rules.clamp.min}–${rules.clamp.max}`,
+        reasonPl: `Wynik ograniczony do zakresu ${rules.clamp.min}-${rules.clamp.max}`,
+        reasonEn: `Score limited to the range ${rules.clamp.min}-${rules.clamp.max}`,
         evidenceIds: [],
       });
     }

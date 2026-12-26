@@ -25,7 +25,7 @@ export interface AddressCandidate {
   /** Offsets in `ExtractionResult.text` (the normalised input). */
   position: number;
   end: number;
-  /** Text window around the match (± contextRadius), taken from the normalised text. */
+  /** Text window around the match (± contextRadius, narrowed to whole words), taken from the normalised text. */
   context: string;
   analyzable: boolean;
   isExample: boolean;
@@ -41,7 +41,7 @@ export interface RejectedCandidate {
 }
 
 export interface ExtractionResult {
-  /** The normalised text all offsets refer to — store this as the evidence text. */
+  /** The normalised text all offsets refer to: store this as the evidence text. */
   text: string;
   addresses: AddressCandidate[];
   rejected: RejectedCandidate[];
@@ -53,9 +53,9 @@ export function normalizeText(text: string, stripInvisible = true): string {
 }
 
 const B58 = '[1-9A-HJ-NP-Za-km-z]';
-const HEX64 = /^(?:0x)?[0-9a-fA-F]{64}$/;
+const HEX64 = /^(?:0x)?[0-9a-f]{64}$/i;
 const SHAPES: { re: RegExp; opaque?: AddressKind }[] = [
-  { re: /^0x[0-9a-fA-F]{40}$/ },
+  { re: /^0x[0-9a-f]{40}$/i },
   { re: /^bc1[0-9a-z]{11,71}$/i },
   { re: new RegExp(`^T${B58}{33}$`) },
   { re: new RegExp(`^[13]${B58}{25,34}$`) },
@@ -68,12 +68,27 @@ const LIGHTNING_HINT = /lightning|lnurl|lud16|⚡|\bzap|\bsats\b|\bln\b/i;
 
 // Can `s` still grow into an address of its prefix kind? Prunes prose quickly in the re-join pass.
 function feasible(s: string): boolean {
-  if (/^0x/i.test(s)) return /^0x[0-9a-fA-F]*$/.test(s) && s.length <= 42;
+  if (/^0x/i.test(s)) return /^0x[0-9a-f]*$/i.test(s) && s.length <= 42;
   if (/^bc1/i.test(s)) return /^bc1[02-9ac-hj-np-z]*$/i.test(s) && s.length <= 62;
   if (s.startsWith('T')) return new RegExp(`^T${B58}*$`).test(s) && s.length <= 34;
   return new RegExp(`^[13]${B58}*$`).test(s) && s.length <= 35;
 }
-const startsAddress = (s: string) => s === '0x' || (s.length >= 4 && /^(?:0x[0-9a-fA-F]|bc1|BC1|[13T])/.test(s));
+const startsAddress = (s: string) => /^0x$/i.test(s) || (s.length >= 4 && /^(?:0[xX][0-9a-fA-F]|bc1|BC1|[13T])/.test(s));
+
+/** ±radius characters around a match, without half a word at either end: the text is quoted to a reader. */
+function windowOf(text: string, start: number, end: number, radius: number): string {
+  let a = Math.max(0, start - radius);
+  let b = Math.min(text.length, end + radius);
+  if (a > 0 && /\S/.test(text[a - 1]!)) {
+    const space = text.slice(a, start).search(/\s/);
+    if (space >= 0) a += space + 1;
+  }
+  if (b < text.length && /\S/.test(text[b]!)) {
+    const half = /\s\S*$/.exec(text.slice(end, b));
+    if (half) b = end + half.index;
+  }
+  return text.slice(a, b);
+}
 
 export function extractAddresses(input: string, options: ExtractOptions = {}): ExtractionResult {
   const { contextRadius = 200, joinSplitLines = true, handleObfuscation = true, stripInvisible = true } = options;
@@ -91,7 +106,7 @@ export function extractAddresses(input: string, options: ExtractOptions = {}): E
   const add = (c: { chain: Chain | null; kind: AddressKind; address: string; raw: string; position: number; end: number; repaired?: boolean }) =>
     addresses.push({
       ...c,
-      context: text.slice(Math.max(0, c.position - contextRadius), Math.min(text.length, c.end + contextRadius)),
+      context: windowOf(text, c.position, c.end, contextRadius),
       analyzable: c.chain !== null,
       isExample: exampleKeys.has(addressKey(c.kind, c.address)),
       repaired: c.repaired ?? false,
@@ -99,7 +114,7 @@ export function extractAddresses(input: string, options: ExtractOptions = {}): E
   const addParsed = (p: Extract<ParseResult, { ok: true }>, raw: string, position: number, end: number, repaired = false) =>
     add({ chain: p.chain, kind: p.kind, address: p.address, raw, position, end, repaired });
 
-  // Pass 1 — maximal alphanumeric runs, classified by shape, then validated.
+  // Pass 1: maximal alphanumeric runs, classified by shape, then validated.
   const tokens = [...text.matchAll(/[0-9A-Za-z]+/g)].map((m) => ({ s: m[0], start: m.index, end: m.index + m[0].length }));
   const used = tokens.map(() => false);
   // Address-shaped tokens that failed validation. Reported only after the re-join pass, because the
@@ -136,7 +151,7 @@ export function extractAddresses(input: string, options: ExtractOptions = {}): E
     if (LIGHTNING_HINT.test(near)) add({ chain: null, kind: 'LIGHTNING_ADDRESS', address: m[0].toLowerCase(), raw: m[0], position: m.index, end: m.index + m[0].length });
   }
 
-  // Pass 2 — re-join split / obfuscated addresses. Only accepted when the join validates (checksum),
+  // Pass 2: re-join split / obfuscated addresses. Only accepted when the join validates (checksum),
   // except ETH without mixed case, which has none: there the join must be exactly `0x` + 40 hex.
   if (joinSplitLines || handleObfuscation) {
     for (let i = 0; i < tokens.length; i++) {

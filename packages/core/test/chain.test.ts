@@ -5,6 +5,7 @@ import {
   analyseHistory,
   detectCexDeposit,
   looksLikeService,
+  movedValue,
   previousRate,
   tronAddressFromHex,
   valueTransfer,
@@ -88,7 +89,7 @@ describe('looksLikeService / activeNearTrace', () => {
   });
 });
 
-describe('analyseHistory — ETH → DEX swap → USDT → exchange deposit (persona A1 pattern)', () => {
+describe('analyseHistory: ETH → DEX swap → USDT → exchange deposit (persona A1 pattern)', () => {
   const history = valued([
     tr('0xa', '2026-09-20T09:00:00Z', synthEth('donor'), S, 'ETH', 3, { usdPrice: 2000 }),
     tr('0xb', '2026-10-12T10:00:00Z', S, ROUTER, 'ETH', 6, { usdPrice: 2000 }),
@@ -115,7 +116,7 @@ describe('analyseHistory — ETH → DEX swap → USDT → exchange deposit (per
 
   it('treats outflows to the deposit address as cash-out and finds when each threshold was crossed', () => {
     expect(ind.cashOut).toMatchObject({ detected: true, totalEur: 11800, firstAt: '2026-10-14T08:00:00Z', lastAt: '2026-10-20T08:00:00Z', patterns: ['TO_CEX_DEPOSIT'] });
-    expect(ind.cashOut.endpoints).toEqual([{ address: DEPOSIT, kind: 'CEX_DEPOSIT', name: undefined, count: 2, totalPln: 11800 * 4, totalEur: 11800 }]);
+    expect(ind.cashOut.endpoints).toEqual([{ address: DEPOSIT, kind: 'CEX_DEPOSIT', name: undefined, count: 2, totalPln: 11800 * 4, totalEur: 11800, unvalued: 0 }]);
     const by = Object.fromEntries(ind.thresholds.map((t) => [t.eur, t]));
     expect(by[1000]).toMatchObject({ singleCrossedAt: '2026-09-20T09:00:00Z', cumulativeCrossedAt: '2026-10-14T08:00:00Z' });
     expect(by[10000]).toMatchObject({ singleCrossedAt: '2026-10-12T10:00:00Z', cumulativeCrossedAt: '2026-10-20T08:00:00Z' });
@@ -136,7 +137,7 @@ describe('analyseHistory — ETH → DEX swap → USDT → exchange deposit (per
   });
 });
 
-describe('analyseHistory — many small USDT in, then to a kantor (persona T1 pattern)', () => {
+describe('analyseHistory: many small USDT in, then to a kantor (persona T1 pattern)', () => {
   const KANTOR = synthTron('kantor');
   const AD = synthTron('ad-address');
   const T = synthTron('subject');
@@ -165,7 +166,7 @@ describe('analyseHistory — many small USDT in, then to a kantor (persona T1 pa
   });
 });
 
-describe('analyseHistory — edge cases', () => {
+describe('analyseHistory: edge cases', () => {
   it('ignores failed transfers, self-transfers and unrelated legs; empty history is fine', () => {
     const ts = valued([tr('f', '2026-10-01T00:00:00Z', S, HOT, 'USDT', 9999, { failed: true }), tr('s', '2026-10-01T00:00:00Z', S, S, 'ETH', 1), tr('u', '2026-10-01T00:00:00Z', HOT, DEPOSIT, 'ETH', 1)]);
     expect(analyseHistory({ chain: 'ETH', address: S, transfers: ts, categoryOf: cats({}) }).indicators).toMatchObject({ txCount: 0, firstActivity: null, cashOut: { detected: false, patterns: [] } });
@@ -180,6 +181,42 @@ describe('analyseHistory — edge cases', () => {
     expect(indicators.interactions.MIXER?.count).toBe(2);
     expect(flows.every((f) => f.tags.includes('MIXER'))).toBe(true);
     expect(indicators.cashOut.detected).toBe(false);
+  });
+
+  it('keeps small amounts: a transfer of 0.00345678 BTC is not shown as 0 (amounts keep 8 decimals, only money is rounded to cents)', () => {
+    const ts = valued([tr('1', '2026-10-01T00:00:00Z', HOT, S, 'BTC', 0.00345678, { usdPrice: 60000 }), tr('2', '2026-10-02T00:00:00Z', S, HOT, 'BTC', 0.0021)]);
+    const { indicators, flows } = analyseHistory({ chain: 'BTC', address: S, transfers: ts, categoryOf: cats({}) });
+    expect(flows.map((f) => f.amount)).toEqual([0.00345678, 0.0021]);
+    expect(indicators.byAsset.BTC).toEqual({ in: 0.00345678, out: 0.0021 });
+    expect(flows[0]!.valuePln).toBe(829.63); // 0.00345678 × 60 000 USD × 4 PLN = 829.6272
+  });
+
+  it('a transfer of zero tokens is no activity of the address: anybody can emit one "from" it (address poisoning)', () => {
+    const fake = tr('p', '2026-10-01T00:00:00Z', S, synthEth('look-alike'), 'USDT', 0);
+    const real = tr('r', '2026-10-05T00:00:00Z', HOT, S, 'USDT', 25);
+    expect(movedValue([fake, real])).toEqual([real]);
+    const { indicators, flows } = analyseHistory({ chain: 'ETH', address: S, transfers: valued([fake, real]), categoryOf: cats({}) });
+    expect(indicators).toMatchObject({ txCount: 1, firstActivity: '2026-10-05T00:00:00Z', counterparties: { total: 1 } });
+    expect(flows.map((f) => f.tx)).toEqual(['r']);
+  });
+
+  it('says how many transfers have no price, also inside the cash-out sum and the contacts with a service', () => {
+    const DEP = synthEth('exchange');
+    const ts = valued([tr('1', '2026-10-01T00:00:00Z', S, DEP, 'ETH', 2), tr('2', '2026-10-02T00:00:00Z', S, DEP, 'USDT', 100)]);
+    const { indicators } = analyseHistory({ chain: 'ETH', address: S, transfers: ts, categoryOf: cats({ [DEP]: { category: 'CEX_CUSTODIAL', name: 'Exchange' } }) });
+    expect(indicators.cashOut).toMatchObject({ detected: true, totalPln: 400, unvalued: 1 });
+    expect(indicators.cashOut.endpoints[0]).toMatchObject({ count: 2, unvalued: 1 });
+    expect(indicators.interactions.CEX_CUSTODIAL).toMatchObject({ count: 2, outPln: 400, unvalued: 1 });
+  });
+
+  it('every valued flow carries what its value was computed from: price in USD, NBP rate and the day of that rate', () => {
+    const rate: FxRates = { usdPln: 3.7998, eurPln: 4.36, usdDate: '2026-09-18', eurDate: '2026-09-18' };
+    const eth = valueTransfer(tr('1', '2026-09-20T09:00:00Z', HOT, S, 'ETH', 3, { usdPrice: 2000 }), rate);
+    const usdt = valueTransfer(tr('2', '2026-09-20T10:00:00Z', HOT, S, 'USDT', 50), rate);
+    const none = valueTransfer(tr('3', '2026-09-20T11:00:00Z', HOT, S, 'ETH', 1), rate);
+    const { flows } = analyseHistory({ chain: 'ETH', address: S, transfers: [eth, usdt, none], categoryOf: cats({}) });
+    expect(flows.map((f) => f.calc)).toEqual([{ usdPrice: 2000, usdPln: 3.7998, rateDate: '2026-09-18' }, { usdPrice: 1, usdPln: 3.7998, rateDate: '2026-09-18' }, null]);
+    for (const f of flows.filter((x) => x.calc)) expect(f.valuePln).toBeCloseTo(f.amount * f.calc!.usdPrice * f.calc!.usdPln, 2); // the line can be recomputed by hand
   });
 
   it('a swap needs a DEX and a different asset coming back', () => {

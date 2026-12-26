@@ -35,6 +35,10 @@ describe('extraction of valid addresses', () => {
     expect(addresses.map((a) => a.address)).toEqual([A1, SEGWIT]);
   });
 
+  it('accepts an address written in capitals together with its prefix (0X...)', () => {
+    expect(extractAddresses(`WPŁATY: ${A1.toUpperCase()}`).addresses.map((a) => a.address)).toEqual([A1]);
+  });
+
   it('reports every occurrence, sorted by position', () => {
     const { addresses } = extractAddresses(`${T1} i jeszcze raz ${T1}`);
     expect(addresses).toHaveLength(2);
@@ -64,6 +68,15 @@ describe('context window', () => {
     const { addresses } = extractAddresses(`${left}${A1}${right}`);
     expect(addresses[0]!.context).toHaveLength(200 + A1.length + 200);
     expect(addresses[0]!.context).toContain(A1);
+  });
+
+  it('never starts or ends in the middle of a word: the excerpt is quoted to a reader', () => {
+    const { addresses } = extractAddresses(`${'pozdrawiam '.repeat(40)}${A1}${' zapraszam'.repeat(40)}`);
+    const words = addresses[0]!.context.trim().split(/\s+/);
+    expect(words[0]).toBe('pozdrawiam');
+    expect(words.at(-1)).toBe('zapraszam');
+    expect(addresses[0]!.context.length).toBeLessThanOrEqual(400 + A1.length);
+    expect(addresses[0]!.context.length).toBeGreaterThan(400 + A1.length - 22);
   });
 
   it('is cut at the text boundaries and the radius is configurable', () => {

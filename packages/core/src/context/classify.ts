@@ -18,11 +18,12 @@ export interface ContextClassification {
   contextType: ContextType;
   /** The matched keywords (provenance shown to the analyst). */
   matchedKeywords: string[];
-  /** True when no keyword matched and DISCUSSION is only the default — a hook for the optional local-LLM fallback. */
+  /** True when no keyword matched and DISCUSSION is only the default: the hook for the optional language model. */
   fallback: boolean;
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l').toLowerCase();
+// "Ł" has no canonical decomposition (NFD keeps it), so the text is lower-cased first: adverts are often written in capitals.
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
 
 export function classifyContext(context: string): ContextClassification {
   const text = fold(context);

@@ -7,7 +7,7 @@ export const SERVICE_MIN_NEWNESS = 0.5; // distinct counterparties / transfers
 
 /**
  * Exchange deposit address: it only forwards what it receives to a labelled exchange wallet (a sweep).
- * Custodial — the exchange holds the keys — but a strong lead for a KYC request.
+ * Custodial (the exchange holds the keys), but a strong lead for a KYC request.
  */
 export function detectCexDeposit(
   address: string,

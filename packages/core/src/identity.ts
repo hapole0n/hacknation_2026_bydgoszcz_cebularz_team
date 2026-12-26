@@ -27,7 +27,7 @@ export function normalizeIdentifier(type: IdentifierType, value: string): string
     case 'SOCIAL_LOGIN':
     case 'MESSENGER': {
       const handle = v.replace(/^(?:https?:\/\/)?(?:t\.me\/)?@?/i, '').toLowerCase();
-      return /^[\p{L}\p{N}_.-]{2,64}$/u.test(handle) ? handle : bad('expected 2–64 letters, digits, "_", "." or "-"');
+      return /^[\p{L}\p{N}_.-]{2,64}$/u.test(handle) ? handle : bad('expected 2 to 64 letters, digits, "_", "." or "-"');
     }
     case 'NAME': {
       const name = v.normalize('NFKC').replace(/\s+/g, ' ').toLowerCase();
@@ -47,7 +47,7 @@ export function normalizeIdentifier(type: IdentifierType, value: string): string
  */
 export function detectIdentifierType(text: string): IdentifierType {
   const v = text.trim();
-  if (parseAddress(v).ok || /^(0x[0-9a-fA-F]{40}|T[1-9A-HJ-NP-Za-km-z]{33}|bc1[0-9a-zA-Z]{20,80}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(v)) return 'ADDRESS';
+  if (parseAddress(v).ok || /^(0[xX][0-9a-fA-F]{40}|T[1-9A-HJ-NP-Za-km-z]{33}|bc1[0-9a-zA-Z]{20,80}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(v)) return 'ADDRESS';
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'EMAIL';
   if (/^(@|(?:https?:\/\/)?t\.me\/)/i.test(v)) return 'MESSENGER';
   if (/\s/.test(v)) return 'NAME';
@@ -76,6 +76,21 @@ export function findIdentifierInText(identifier: IdentifierRef, text: string): b
   return re.test(t);
 }
 
+const MESSENGERS = 'telegram|tg|signal|whatsapp|threema|session|wire|viber|discord|messenger|komunikator';
+/**
+ * Is a messenger handle written as a contact? `@name`, `t.me/name`, or the bare name after the name of a messenger ("Telegram: name").
+ * A handle with a digit or "_" cannot be an ordinary word, so it counts on its own. Any other bare word does not: the handle `@kantor`
+ * must not match every advert of a kantor.
+ */
+export function isContactHandle(handle: string, text: string): boolean {
+  const h = escapeRe(handle.toLowerCase());
+  const end = '(?![\\w-]|\\.\\w)';
+  const t = text.toLowerCase();
+  if (new RegExp(`(?<![\\w.-])@${h}${end}`).test(t) || new RegExp(`\\b(?:t|telegram)\\.me/(?:s/)?${h}${end}`).test(t)) return true;
+  if (new RegExp(`\\b(?:${MESSENGERS})\\s*[:=-]?\\s*${h}${end}`).test(t)) return true;
+  return /[\d_]/.test(handle) && findIdentifierInText({ type: 'MESSENGER', normalized: handle }, text);
+}
+
 /** "jan_kowalski", "jan.kowalski" and "JanKowalski" squash to the same string. */
 export const nickSquash = (s: string) => s.toLowerCase().replace(/[._-]/g, '');
 
@@ -98,7 +113,7 @@ const NONE: IdentityMatch = { matched: false, rules: [] };
 /**
  * How does `identifier` relate to this evidence?
  *  - e-mail present                                   → IDENT_EMAIL_EXACT
- *  - messenger handle present (a declared contact)    → IDENT_EXACT_SAME_PLATFORM
+ *  - messenger handle written as a contact (`isContactHandle`), or the author's own → IDENT_EXACT_SAME_PLATFORM
  *  - nick / login equal to the author's handle:
  *      corroborated by another case identifier in the same evidence → IDENT_EXACT_SAME_PLATFORM
  *      handle only (could be another person on another platform)    → IDENT_NICK_OTHER_PLATFORM
@@ -109,7 +124,7 @@ const NONE: IdentityMatch = { matched: false, rules: [] };
 export function evaluateIdentity(identifier: IdentifierRef, evidence: EvidenceSignals, caseIdentifiers: IdentifierRef[]): IdentityMatch {
   const author = evidence.authorHandle ? normalizeIdentifier('NICK', evidence.authorHandle) : undefined;
   const present = (id: IdentifierRef) =>
-    findIdentifierInText(id, evidence.text) ||
+    (id.type === 'MESSENGER' ? isContactHandle(id.normalized, evidence.text) : findIdentifierInText(id, evidence.text)) ||
     (HANDLE_TYPES.includes(id.type) && author === id.normalized) ||
     (id.type === 'NAME' && evidence.authorName !== undefined && normalizeIdentifier('NAME', evidence.authorName) === id.normalized);
 
@@ -135,18 +150,19 @@ export function evaluateIdentity(identifier: IdentifierRef, evidence: EvidenceSi
 }
 
 /**
- * Number of distinct identities that publish the same address. Authors whose handle equals one of the case's
- * own handles are one identity (the subject); every other (platform, handle) is one more. Feeds ADDRESS_MULTI_IDENTITY.
+ * Number of unrelated identities that publish the same address. The case's own handles are one identity (the subject); every other
+ * nick is one more, on however many platforms it is used: the same nick with the same address is one claim, not several.
+ * Feeds ADDRESS_MULTI_IDENTITY.
  */
 export function countClaimants(authors: { platform: string; handle?: string }[], caseIdentifiers: IdentifierRef[]): number {
-  const own = new Set(caseIdentifiers.filter((i) => HANDLE_TYPES.includes(i.type)).map((i) => i.normalized));
+  const own = new Set(caseIdentifiers.filter((i) => HANDLE_TYPES.includes(i.type)).map((i) => nickSquash(i.normalized)));
   const others = new Set<string>();
   let subject = false;
   for (const a of authors) {
     if (!a.handle) continue;
-    const h = normalizeIdentifier('NICK', a.handle);
+    const h = nickSquash(normalizeIdentifier('NICK', a.handle));
     if (own.has(h)) subject = true;
-    else others.add(`${a.platform}|${h}`);
+    else others.add(h);
   }
   return others.size + (subject ? 1 : 0);
 }
