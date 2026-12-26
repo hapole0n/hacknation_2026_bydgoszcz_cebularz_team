@@ -1,6 +1,8 @@
 {
   "name": "kropka",
   "version": "1.1.0",
+  "description": "Finds who stands behind a crypto address from public sources: evidence, a rule-based confidence score, on-chain cash-out signals and a report.",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.21.0",
@@ -11,22 +13,18 @@
     "dev": "pnpm --parallel --filter api --filter web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
+    "test:live": "pnpm --filter api test:live",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
-    "licenses:report": "node scripts/licenses-report.mjs",
-    "pitch": "node scripts/pitch/build.mjs",
-    "pitch:capture": "node scripts/pitch/capture.mjs"
+    "licenses:report": "node scripts/licenses-report.mjs"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/vt323": "^5.3.0",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@scure/base": "^2.4.0",
     "@types/node": "^22.20.5",
     "eslint": "^10.15.0",
     "playwright-core": "^1.65.1",
-    "qrcode": "^1.5.4",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0"
   }

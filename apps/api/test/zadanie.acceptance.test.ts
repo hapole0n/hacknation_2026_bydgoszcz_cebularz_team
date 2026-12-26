@@ -342,10 +342,10 @@ describe('Z-21 to Z-28: technical requirements (task section 5)', () => {
     const names = new Set(['package.json', 'apps/api/package.json', 'apps/web/package.json', 'packages/core/package.json'].flatMap(deps).filter((n) => !n.startsWith('@kropka/')));
     expect(names.size).toBeGreaterThan(30);
     for (const n of names) expect(licenses, `${n} is in LICENSES.md (run pnpm licenses:report)`).toContain(`| ${n} |`);
-    const npmRows = licenses.slice(licenses.indexOf('## Pakiety npm')).split('\n').filter((l) => /^\| [^|]+ \| [^|]+ \| [^|]+ \|/.test(l)).slice(1); // without the header row
+    const npmRows = licenses.slice(licenses.indexOf('## npm packages')).split('\n').filter((l) => /^\| [^|]+ \| [^|]+ \| [^|]+ \|/.test(l)).slice(1); // without the header row
     expect(npmRows.length).toBeGreaterThan(300);
-    for (const row of npmRows) expect(row.split('|')[3]!.trim(), row).toMatch(/^[^\s]+.*$/); // every package has a licence …
-    expect(npmRows.filter((r) => /\|\s*\(?(A?GPL|SSPL|UNKNOWN|UNLICENSED|SEE LICENSE)/i.test(r.split('|')[3]!))).toEqual([]); // … and none is strong copyleft or unknown
+    for (const row of npmRows) expect(row.split('|')[3]!.trim(), row).toMatch(/^[^\s]+.*$/); // every package has a licence
+    expect(npmRows.filter((r) => /\|\s*\(?(A?GPL|SSPL|UNKNOWN|UNLICENSED|SEE LICENSE)/i.test(r.split('|')[3]!))).toEqual([]); // and none is strong copyleft or unknown
     for (const s of app.labels.sources) expect(licenses, s.file).toContain(`\`${s.file}\``);
     for (const font of ['IBM Plex Mono', 'VT323']) expect(licenses, font).toContain(font);
   });
@@ -358,14 +358,17 @@ describe('Z-21 to Z-28: technical requirements (task section 5)', () => {
     expect(read('tsconfig.base.json')).toMatch(/"strict":\s*true/);
   });
 
-  it('Z-23 AI is optional, local, off by default and swappable through a universal (OpenAI-compatible) API: only base URL and model name are configuration', async () => {
+  it('Z-23 the language model is optional, local, off by default and replaceable: only the base URL and the model name are configuration', async () => {
     expect(app.ai.enabled()).toBe(false); // off without AI_ENABLED
     const env = read('.env.example');
     expect(env).toMatch(/AI_ENABLED=false/);
     expect(env).toMatch(/AI_BASE_URL=/);
     expect(env).toMatch(/AI_MODEL=/);
-    expect(read('apps/api/src/ai/ai.service.ts')).toContain('/chat/completions'); // the OpenAI-compatible endpoint (Ollama, vLLM, LM Studio …)
-    expect(deps('apps/api/package.json').filter((d) => /openai|anthropic|langchain|google|cohere/i.test(d))).toEqual([]); // no vendor SDK
+    expect(read('apps/api/src/ai/ai.service.ts')).toContain('/chat/completions'); // the endpoint that local model servers share
+    // no vendor SDK: the runtime dependencies of the API are exactly these
+    expect(Object.keys(JSON.parse(read('apps/api/package.json')).dependencies).sort()).toEqual([
+      '@kropka/core', '@nestjs/common', '@nestjs/core', '@nestjs/platform-express', '@prisma/adapter-pg', '@prisma/client', 'pdfmake', 'reflect-metadata', 'rxjs', 'yaml',
+    ]);
   });
 
   it('Z-24 no unapproved external services: the allowlist is the only way out, the web app loads nothing from a CDN and carries no telemetry', () => {

@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { EgressBlockedError, EgressClient, EgressConfig, type AllowedHost } from '../src/egress/egress.client.js';
+import { repoPath } from '../src/paths.js';
 import type { PrismaService } from '../src/prisma.service.js';
 
 function setup(fetchImpl: typeof fetch, allowlist?: AllowedHost[]) {
@@ -14,6 +17,14 @@ const ok = (body = 'hello') => vi.fn(async () => new Response(body, { status: 20
 const req = { connectorId: 't', caseId: 'case-1', runId: 'run-1' };
 
 describe('allowlist', () => {
+  it('every external host on the list is used by the code: an entry nobody needs is a door left open', () => {
+    const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+    const code = [...walk(repoPath('apps/api/src')).filter((f) => f.endsWith('.ts') && !f.includes('generated')), repoPath('.env.example')].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const external = new EgressConfig().allowlist.map((h) => h.host).filter((h) => h.includes('.'));
+    expect(external.length).toBeGreaterThanOrEqual(10);
+    for (const host of external) expect(code, host).toContain(`https://${host}`);
+  });
+
   it('loads config/egress-allowlist.yaml', () => {
     const hosts = new EgressConfig().allowlist.map((h) => h.host);
     expect(hosts).toEqual(expect.arrayContaining(['api.github.com', 'api.etherscan.io', 'sandbox-web', 'localhost']));
