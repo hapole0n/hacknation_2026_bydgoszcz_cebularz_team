@@ -1,6 +1,6 @@
 [English](README.md) | Polski
 
-![KROPKA: okno z nazwą, graf powiązań sprawy demonstracyjnej, który rośnie strona po stronie, i hala HackNation 2026](docs/assets/banner.gif)
+![KROPKA: okno z nazwą, graf powiązań sprawy demonstracyjnej, który rośnie strona po stronie, i ja na scenie HackNation 2026](docs/assets/banner.webp)
 
 [![CI](https://github.com/hapole0n/hacknation_2026_bydgoszcz_cebularz_team/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/hacknation_2026_bydgoszcz_cebularz_team/actions/workflows/ci.yml)
 [![TypeScript: NestJS, React, PostgreSQL](https://img.shields.io/badge/TypeScript-NestJS%2C%20React%2C%20PostgreSQL-1c2f7a)](docs/architecture.md)
@@ -8,13 +8,13 @@
 
 # KROPKA
 
-KROPKA szuka osoby, która stoi za adresem kryptowalutowym, i korzysta tylko z jawnych źródeł. Wpisuje się to, co o kimś wiadomo: nick, e-mail, nazwę w komunikatorze, imię i nazwisko albo adres. Program przeszukuje otwarte strony i API, wyciąga z tekstu adresy krypto, ocenia każde powiązanie od 0 do 100 i pokazuje, dokąd poszły pieniądze.
+KROPKA szuka osoby, która stoi za adresem kryptowalutowym, i korzysta tylko z jawnych źródeł. W sprawie demonstracyjnej czyta 13 stron, znajduje 10 adresów i trzy z nich łączy z osobą z oceną co najmniej 95 na 100, a każdy punkt ma swoje uzasadnienie. Tak wygląda jedna analiza, nagrana w działającym programie:
 
-W sprawie demonstracyjnej czyta 13 stron i znajduje 10 adresów. Trzy dostają ocenę 95 lub wyższą, a cztery odpadają, bo należą do giełdy, smart kontraktu, zbiórki i kantoru. Osoba, strony i przelewy w tej sprawie są syntetyczne.
+![Jedna analiza od formularza do raportu: wpisywanie identyfikatorów, wynik, uzasadnienie oceny, graf, karta adresu, raport](docs/assets/demo.pl.webp)
 
-Projekt jest moim zgłoszeniem na HackNation 2026 w Bydgoszczy, do zadania Ministerstwa Finansów i Krajowej Administracji Skarbowej (KAS).
+Wpisuje się to, co o kimś wiadomo: nick, e-mail, nazwę w komunikatorze, imię i nazwisko albo adres. Program przeszukuje otwarte strony i API, wyciąga z tekstu adresy krypto, ocenia każde powiązanie i pokazuje, dokąd poszły pieniądze. Osoba, strony i przelewy w tej sprawie są syntetyczne.
 
-![Jedna analiza od formularza do raportu: wpisywanie identyfikatorów, wynik, uzasadnienie oceny, graf, karta adresu, raport](docs/assets/demo.pl.gif)
+To moje zgłoszenie na HackNation 2026 w Bydgoszczy, do zadania Ministerstwa Finansów i Krajowej Administracji Skarbowej (KAS).
 
 ## Wyniki sprawy demonstracyjnej
 
@@ -28,7 +28,8 @@ Projekt jest moim zgłoszeniem na HackNation 2026 w Bydgoszczy, do zadania Minis
 | W drugą stronę, od adresu do kont | 3 konta, które go opublikowały, z ocenami 90, 90 i 75 |
 | Czas jednej analizy | 0,2 s, mediana z 10 przebiegów na 2 rdzeniach, strony lokalne |
 | Raport | 12 rozdziałów, 15 stron w PDF, ta sama treść w JSON |
-| Testy | 530 zaliczonych, 8 testów na żywo uruchamia się osobno |
+| Testy | 531 zaliczonych, 8 testów na żywo uruchamia się osobno |
+| Ta sama sprawa w prawdziwej przeglądarce | 7 sprawdzeń, od formularza do pliku PDF |
 
 Liczby pochodzą z pliku [`results.json`](results.json), który zapisuje `pnpm demo:results --tests`. Strony tworzą mały syntetyczny internet, który jest częścią repozytorium. Tabela mówi więc, jak metoda działa na sprawie o znanej odpowiedzi, a nie, ile znalazłaby o prawdziwej osobie.
 
@@ -47,12 +48,16 @@ flowchart LR
 - **Szukanie.** GitHub, Gravatar, ENS i Wayback Machine, a po włączeniu także Telegram. Każde zapytanie przechodzi przez jedną klasę, która ma listę dozwolonych serwerów, limity i dziennik widoczny dla analityka.
 - **Wyciąganie adresów.** Adresy Bitcoin, Ethereum i TRON są przyjmowane tylko z poprawną sumą kontrolną. Testy sprawdzają to na 1200 losowych tekstach z poprawnymi adresami i na 1200 z jednym błędnym znakiem.
 - **Blockchain.** Przelewy pochodzą z Etherscan, TronGrid i mempool.space. Ich wartość w złotych liczona jest po średnim kursie NBP z ostatniego dnia roboczego przed przelewem. Przelewy do giełd, kantorów, bramek płatniczych i wydawców kart są przesłanką wypłaty do gotówki. Program porównuje je z progami z ustawy AML: 1 000, 10 000 i 15 000 EUR.
-- **Powtarzanie.** Sprawę można analizować ponownie co 15 minut, co godzinę albo co dobę. Program porównuje przebiegi i zgłasza na przykład, że adres w profilu został podmieniony.
+- **Powtarzanie.** Sprawę można analizować ponownie co 15 minut, co godzinę albo co dobę. Program porównuje przebiegi i zgłasza różnice.
 - **Raport.** Każde zdanie jest oznaczone jako fakt ze źródła, obliczenie albo wniosek do sprawdzenia. Raport jest po polsku, interfejs po polsku i po angielsku.
 
 Więcej w dokumentach (po angielsku): [architektura](docs/architecture.md), [źródła](docs/sources.md), [etyka i prawo](docs/ethics-and-law.md).
 
 ![Graf powiązań: po lewej identyfikatory, w środku adresy, po prawej strony i kontrahenci, adresy wykluczone na czerwono](docs/assets/screens/3-graph.pl.png)
+
+Na drugim filmie ktoś między dwiema analizami podmienia adres na stronie profilu. Następna analiza podaje stronę, stary adres i nowy:
+
+![Dwie analizy jednej sprawy: po pierwszej adres na stronie profilu zostaje podmieniony, druga podaje stronę ze starym i nowym adresem](docs/assets/swap.pl.webp)
 
 ## Jak liczony jest wskaźnik pewności
 
@@ -75,6 +80,7 @@ Po wydarzeniu porównałem każde zdanie dokumentacji z kodem. To są prawdziwe 
 | Kwoty były zaokrąglane do dwóch miejsc, więc 0,00345678 BTC pokazywało się jako 0 | Kwoty mają 8 miejsc po przecinku |
 | Przelew tokenów o wartości zero liczył się jako aktywność, a każdy może go wysłać w cudzym imieniu | Takie przelewy są pomijane, a program podaje, ile ich było |
 | Nazwa w komunikatorze `@kantor` pasowała do zwykłego słowa „kantor” i dostawała 10 punktów | Nazwa musi być zapisana jak kontakt: `@nazwa`, `t.me/nazwa` albo po nazwie komunikatora |
+| Strony w grafie powiązań miały losową kolejność, więc ta sama sprawa po każdej analizie wyglądała inaczej | Są w kolejności, w jakiej program je czytał, a test porównuje dwa przebiegi |
 | Jeden nick w trzech serwisach liczył się jako trzy obce osoby, co odejmowało 20 punktów | Reguła liczy różne nicki |
 | Archiwum stron odmówiło odpowiedzi (HTTP 429), a wynik mówił „brak wcześniejszych kopii” | Odmowa jest błędem widocznym w wyniku |
 | Przekierowanie na inny serwer zabierało ze sobą klucz API | Klucz odpada, gdy zmienia się serwer |
@@ -100,11 +106,13 @@ Do pracy nad kodem, z Node.js 22.12 lub nowszym:
 ```bash
 corepack enable
 pnpm install
-docker compose up -d db sandbox
+docker compose up -d db    # albo dowolny PostgreSQL 16, jego adres trafia do .env
 pnpm build
 pnpm --filter api exec prisma migrate deploy
+pnpm sandbox &    # syntetyczne strony na porcie 8088
 pnpm dev          # http://localhost:5173
 pnpm test         # core, web i API, potrzebna baza
+pnpm test:e2e     # sprawa demonstracyjna w Chrome, potrzebne `pnpm build` i baza
 pnpm test:live    # pyta NBP, mempool.space, węzeł Ethereum i archiwum stron
 ```
 
@@ -119,6 +127,7 @@ Prawdziwe źródła zaznacza się w formularzu, osobno dla każdej analizy. Ethe
 | `apps/web` | interfejs w React po polsku i po angielsku |
 | `config` | reguły oceny, dozwolone serwery, listy etykiet adresów |
 | `fixtures` | syntetyczne strony i przelewy, oczekiwane wyniki, zapisane przebiegi |
+| `e2e` | sprawa demonstracyjna w prawdziwej przeglądarce |
 | `docs` | architektura, ocena, źródła, etyka i prawo, [wymagania zadania](docs/requirements.md), [interfejs](docs/interface.md) |
 | `docs/pitch` | [slajdy](docs/pitch/KROPKA_HackNation2026.pdf) i [dwuminutowy film](docs/pitch/KROPKA_demo.mp4), po polsku |
 | `scripts`, `tools` | dane syntetyczne, licencje, wyniki, obrazy |
@@ -135,7 +144,7 @@ Prawdziwe źródła zaznacza się w formularzu, osobno dla każdej analizy. Ethe
 
 ## O projekcie
 
-![Na scenie HackNation 2026](docs/assets/stage.jpg)
+![HackNation 2026: ja na scenie z laptopem, z maskotką wydarzenia i hala pełna drużyn](docs/assets/event.webp)
 
 HackNation 2026, Bydgoszcz, 21-22 listopada 2026, zespół cebularz, czyli jedna osoba: ja, Oleh Kropyva, student studiów magisterskich Politechniki Lubelskiej. Tagi do `v1.0.1` pochodzą z wydarzenia, wersja 1.1.0 z grudnia 2026 ([historia zmian](CHANGELOG.md), po angielsku).
 

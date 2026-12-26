@@ -7,7 +7,7 @@ The tool looks for people. These are the limits I set for it, and where they are
 - It reads official APIs and pages that anybody can open. It never logs in, never uses leaked data, never gets around a protection.
 - Real sources are off by default. The analyst ticks them for one analysis and sees a warning that requests will leave the computer.
 - Telegram is off twice: its terms limit the use of user content, so the live access also needs `TELEGRAM_LIVE=true` in `.env`.
-- I checked the terms of use and `robots.txt` of each source by hand when I added it. The program does not read `robots.txt` by itself.
+- I checked the terms of use and `robots.txt` of each source when I added it. The program does not read `robots.txt` by itself.
 
 ## Where requests can go
 

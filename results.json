@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-26T01:20:03.623Z",
+  "measuredAt": "2026-12-26T15:32:37.194Z",
   "machine": "2 cores, Intel(R) Xeon(R) Processor @ 2.10GHz, Node.js v22.24.0",
   "appVersion": "1.1.0",
   "rulesVersion": "1.2.0",
@@ -165,9 +165,9 @@
   },
   "timeOfOneAnalysisMs": {
     "runs": 10,
-    "median": 156,
-    "min": 117,
-    "max": 327,
+    "median": 103,
+    "min": 81,
+    "max": 164,
     "note": "local synthetic pages and histories, NBP rates already in the database"
   },
   "report": {
@@ -183,18 +183,21 @@
     "core": {
       "passed": 217,
       "skipped": 0,
-      "seconds": 5.8
+      "seconds": 6.2
     },
     "web": {
       "passed": 86,
       "skipped": 0,
-      "seconds": 4.3
+      "seconds": 5.1
     },
     "api": {
-      "passed": 227,
+      "passed": 228,
       "skipped": 8,
-      "seconds": 57.5
+      "seconds": 52.6
     },
-    "passed": 530
+    "passed": 531,
+    "browser": {
+      "passed": 7
+    }
   }
 }
