@@ -19,7 +19,7 @@ interface Recorded {
 const rec: Recorded = JSON.parse(readFileSync(repoPath('fixtures/recorded/real-addresses.json'), 'utf8'));
 const addressOf = (name: string) => rec.addresses.find((a) => a.name === name)!;
 
-/** The expected verdict per address, written by hand (not derived from the recording). `via`: which step rejects it. */
+/** The expected verdict per address, not derived from the recording. `via`: which step rejects it. */
 const EXPECTED = [
   { name: 'BINANCE_14', category: 'CEX_CUSTODIAL', exclusion: 'EXCL_CEX', via: 'label', isContract: false },
   { name: 'OKX_TRON_PoR', category: 'CEX_CUSTODIAL', exclusion: 'EXCL_CEX', via: 'label', isContract: false },

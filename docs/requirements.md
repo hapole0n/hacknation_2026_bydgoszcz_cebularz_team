@@ -43,6 +43,6 @@ The task came from the Polish Ministry of Finance and the National Revenue Admin
 
 - **Z-02.** Forums, P2P adverts and social networks are only simulated. See [sources.md](sources.md).
 - **Z-07.** A new source is a class in the code, not a file dropped into a folder. A new indicator also needs code.
-- **Z-08.** The report is in Polish only. The interface has unit tests and tests of the graph layout. I check the screens with a scripted browser when I make the pictures, there is no end-to-end test in CI apart from one run of the demo case in containers.
+- **Z-08.** The report is in Polish only. The interface has unit tests, tests of the graph layout and one test in a real browser (`pnpm test:e2e`), which goes through the demo case in English. Other screens and the Polish version are not covered by it.
 - **Z-12, Z-13.** The rules work on synthetic histories, but there are no real lists of payment gateways, card issuers, exchange offices and mixers.
 - **Z-23.** Tested with a stand-in for the model server. I have not run it with a real model.

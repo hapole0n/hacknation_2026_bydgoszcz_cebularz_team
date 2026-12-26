@@ -60,6 +60,7 @@ describe('the two READMEs', () => {
       expect(cell(6)).toMatch(new RegExp(`^${dec(seconds, 1).replace('.', '\\.')} s, .* ${results.timeOfOneAnalysisMs.runs} `));
       expect(cell(7)).toMatch(new RegExp(`^${results.report.sections} .*, ${results.report.pdfPages} `));
       expect(cell(8)).toMatch(new RegExp(`^${results.tests.passed} .*, ${results.tests.api.skipped} `));
+      expect(cell(9)).toMatch(new RegExp(`^${results.tests.browser.passed} `));
       expect(text).toContain(`${rules} ${and === 'and' ? 'written rules' : 'spisanych reguł'}`);
       expect(text).toContain(`${results.webBundleKB.js} kB`);
     }

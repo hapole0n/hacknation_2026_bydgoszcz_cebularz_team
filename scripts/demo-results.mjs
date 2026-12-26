@@ -1,7 +1,7 @@
 // Runs both demo cases on a running program and writes down every number that the README quotes.
 //
 //   pnpm demo:results            the demo cases, their timing and the report  (needs the API: `docker compose up` or `pnpm dev`)
-//   pnpm demo:results --tests    also runs all test suites and counts them    (needs DATABASE_URL, the build and a Postgres)
+//   pnpm demo:results --tests    also runs all test suites and counts them    (needs DATABASE_URL, the build, a Postgres and Chrome)
 //
 // It writes results.json and fixtures/runs/*.json (the two analyses as the API returned them, used by the web tests and the pictures).
 import { spawnSync } from 'node:child_process';
@@ -128,6 +128,9 @@ if (process.argv.includes('--tests')) {
     tests[name] = { passed: r.numPassedTests + failed.length, skipped: r.numPendingTests + (r.numTodoTests ?? 0), seconds: Math.round((performance.now() - t0) / 100) / 10 };
   }
   tests.passed = tests.core.passed + tests.web.passed + tests.api.passed;
+  const browser = spawnSync('node', ['scripts/with-program.mjs', 'node', '--test', '--test-reporter=tap', 'e2e/demo.test.mjs'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  if (browser.status !== 0) throw new Error(`the browser test failed:\n${browser.stdout}`);
+  tests.browser = { passed: Number(/^# pass (\d+)/m.exec(browser.stdout)[1]) };
   results.tests = tests;
 } else if (previous.tests) results.tests = previous.tests;
 

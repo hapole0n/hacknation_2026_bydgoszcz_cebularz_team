@@ -1,6 +1,6 @@
 name: CI
 
-# Lint, types, build and the tests of core, web and API on every pull request and on pushes to main and develop.
+# Lint, types, build, the tests of core, web and API and the demo case in a browser on every pull request and on pushes to main and develop.
 # No secrets are passed in: the tests never reach the internet (the synthetic pages are served from disk),
 # the live checks run only with `pnpm test:live`.
 on:
@@ -47,6 +47,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm test
+      - run: pnpm test:e2e # with the Chrome that is installed on the runner
 
   # The same commands a visitor copies from the README: the images are built, the stack starts and the demo case gives its result.
   containers:
