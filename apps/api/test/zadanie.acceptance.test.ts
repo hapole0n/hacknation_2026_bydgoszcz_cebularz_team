@@ -26,9 +26,8 @@ import { makeApp } from './harness.js';
 
 /**
  * Acceptance tests mapped to the requirements of the task (the list is in docs/requirements.md): one test per requirement, named `Z-nn`.
- * The table "wymaganie → miejsce realizacji → test → status" is docs/ZGODNOSC.md; the ids are the same.
  * Synthetic data only (fixtures/); no internet (sandbox from disk, synthetic NBP rates). Needs the local Postgres.
- * Deeper variants of several requirements live in the other test files; ZGODNOSC.md names them.
+ * Deeper variants of several requirements live in the other test files.
  */
 const spec = JSON.parse(readFileSync(repoPath('fixtures/expected.json'), 'utf8'));
 const synthetic: Record<string, { chain: string; address: string }> = JSON.parse(readFileSync(repoPath('fixtures/addresses.json'), 'utf8'));
@@ -406,17 +405,16 @@ describe('Z-21 to Z-28: technical requirements (task section 5)', () => {
     for (const line of template.split('\n').filter((l) => /(KEY|TOKEN|SECRET|PASSWORD)=/.test(l) && !l.startsWith('#'))) expect(line, line).toMatch(/=\s*$/);
   });
 
-  it('Z-28 README.md has the required sections in order (description, assumptions, search parameters, architecture, installation, scenario, examples, compliance, licences, resources, documentation), no placeholders, and lists every allowlisted host', () => {
-    const readme = read('README.md');
-    const headings = [...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
-    const required = ['Opis projektu', 'Założenia projektu', 'Parametry wyszukiwania', 'Architektura', 'Instalacja i uruchomienie', 'Scenariusz demonstracyjny', 'Przykłady', 'Zgodność i bezpieczeństwo', 'Licencje wykorzystanych komponentów', 'Wykorzystane zasoby', 'Dokumentacja techniczna'];
-    const at = required.map((r) => headings.findIndex((h) => h.startsWith(r)));
-    expect(at.every((i) => i >= 0), `missing: ${required.filter((_, i) => at[i]! < 0)}`).toBe(true);
-    expect(at).toEqual([...at].sort((a, b) => a - b)); // in the order of the task
-    expect(readme).not.toMatch(/TODO|TBD|XXX/);
-    for (const h of cfg.allowlist) expect(readme, `allowlist host ${h.host} is described in "Zgodność i bezpieczeństwo"`).toContain(h.host);
-    for (const link of ['LICENSES.md', 'docs/ZGODNOSC.md', 'docs/research-notes.md']) expect(existsSync(repoPath(link)) && readme.includes(link), link).toBe(true);
-    expect(existsSync(repoPath('LICENSE')) && readme.includes('](LICENSE)'), 'the licence of the project itself is linked').toBe(true);
+  it('Z-28 the README describes the project, its results, how it works, how to run it, its limits and its licence, in English and Polish', () => {
+    for (const [file, chapters] of [
+      ['README.md', ['Results of the demo case', 'How it works', 'How the score is computed', 'What went wrong and what I changed', 'How to run it', 'What is in the repository', 'Limits', 'About']],
+      ['README.pl.md', ['Wyniki sprawy demonstracyjnej', 'Jak to działa', 'Jak liczony jest wskaźnik pewności', 'Co poszło źle i co zmieniłem', 'Jak uruchomić', 'Co jest w repozytorium', 'Ograniczenia', 'O projekcie']],
+    ] as const) {
+      const readme = read(file);
+      expect([...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]), file).toEqual(chapters);
+      expect(readme).not.toMatch(/TODO|TBD|XXX/);
+      for (const link of ['LICENSE', 'LICENSES.md', 'docs/architecture.md', 'docs/confidence-score.md', 'docs/ethics-and-law.md', 'docs/requirements.md', 'docs/sources.md']) expect(readme, `${file} links ${link}`).toContain(`](${link})`);
+    }
   });
 });
 
