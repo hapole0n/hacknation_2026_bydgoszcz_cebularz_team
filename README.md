@@ -26,7 +26,7 @@ It is my entry for HackNation 2026 in Bydgoszcz, for a task of the Polish Minist
 | Ruled out with score 0 | 4: exchange wallet, DEX router, donation address, exchange office |
 | Cash-out signals | 2: PLN 46,109.09 to a deposit address of an exchange, PLN 68,800.35 to an exchange office |
 | The other direction, from an address to accounts | 3 accounts that published it, with scores 90, 90 and 75 |
-| Time of one analysis | 0.2 s, median of 10 runs on 2 cores, local pages |
+| Time of one analysis | 0.1 s, median of 10 runs on 2 cores, local pages |
 | Report | 12 chapters, 15 pages in PDF, the same content as JSON |
 | Tests | 531 passed, 8 live ones run on request |
 | The same case in a real browser | 7 checks, from the form to the PDF |

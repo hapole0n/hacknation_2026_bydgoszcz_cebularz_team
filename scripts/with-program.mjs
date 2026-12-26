@@ -12,6 +12,11 @@ import pg from 'pg';
 import { serveFixtures } from './serve-fixtures.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+try {
+  process.loadEnvFile(`${root}/.env`);
+} catch {
+  /* no .env: the defaults of docker-compose.yml */
+}
 const base = process.env.DATABASE_URL ?? 'postgresql://olcys:olcys@localhost:5432/olcys';
 const name = `kropka_tmp_${process.pid}`;
 const own = new URL(base);
