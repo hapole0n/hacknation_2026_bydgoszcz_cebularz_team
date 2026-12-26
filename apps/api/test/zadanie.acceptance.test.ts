@@ -389,6 +389,10 @@ describe('Z-21 to Z-28: technical requirements (task section 5)', () => {
     expect(existsSync(repoPath('apps/api/package.json')) && existsSync(repoPath('apps/web/package.json')) && existsSync(repoPath('packages/core/package.json'))).toBe(true);
     const compose = read('docker-compose.yml');
     for (const service of ['db', 'sandbox', 'api', 'web']) expect(compose, service).toMatch(new RegExp(`^  ${service}:`, 'm'));
+    // there is no login, so nothing listens on the network of the computer
+    const ports = [...compose.matchAll(/ports: \["([^"]+)"\]/g)].map((m) => m[1]!);
+    expect(ports).toHaveLength(4);
+    for (const p of ports) expect(p).toMatch(/^127\.0\.0\.1:/);
   });
 
   it('Z-26 label lists carry their provenance: source, licence and retrieval date', () => {

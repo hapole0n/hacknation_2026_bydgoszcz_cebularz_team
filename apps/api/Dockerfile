@@ -5,4 +5,5 @@ COPY . .
 RUN pnpm install --frozen-lockfile --filter @kropka/api...
 RUN pnpm --filter @kropka/api build # prebuild hook builds @kropka/core first
 WORKDIR /app/apps/api
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy && node dist/main.js"]
+USER node
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/main.js"]

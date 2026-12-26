@@ -1,8 +1,8 @@
 name: CI
 
-# Lint, type-check/build and the tests of core, web and api on every pull request and on pushes to main / develop.
-# No secrets are passed in: the tests never touch the internet (the sandbox is served from disk) and the one live
-# smoke test skips itself when ETHERSCAN_API_KEY is absent.
+# Lint, types, build and the tests of core, web and API on every pull request and on pushes to main and develop.
+# No secrets are passed in: the tests never reach the internet (the synthetic pages are served from disk),
+# the live checks run only with `pnpm test:live`.
 on:
   pull_request:
   push:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     services:
       db:
         image: postgres:16-alpine
@@ -44,5 +44,23 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
+      - run: pnpm typecheck
       - run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm test
+
+  # The same commands a visitor copies from the README: the images are built, the stack starts and the demo case gives its result.
+  containers:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build
+      - name: Run the demo case through the web container
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:5173/api/health
+          id=$(curl -fsS -X POST http://localhost:5173/api/demo/case | jq -r .id)
+          curl -fsS -X POST -H 'content-type: application/json' -d '{}' "http://localhost:5173/api/cases/$id/runs" > run.json
+          jq -e '.run.status == "DONE" and (.links | length) == 17 and (.evidence | length) == 13' run.json
+      - if: always()
+        run: docker compose logs --tail 50 api
