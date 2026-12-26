@@ -37,6 +37,8 @@ export interface CaseResult {
   bands: { VERY_HIGH: number; PROBABLE: number; MEDIUM: number; LOW: number };
   excluded: number;
   cashOut: number;
+  /** Address case: the accounts that published the examined address. */
+  accounts: number;
 }
 
 export interface CaseDetail {
@@ -47,6 +49,8 @@ export interface CaseDetail {
   createdAt: string;
   createdBy: string;
   identifiers: { id: string; type: IdentifierType; value: string; normalized: string }[];
+  /** Days after which the case is deleted, counted from its creation; null = kept until somebody deletes it. */
+  retentionDays: number | null;
   /** Monitoring: re-run every N minutes (15 / 60 / 1440), null = off. */
   scheduleEveryMin: number | null;
   nextRunAt: string | null;
@@ -133,7 +137,7 @@ export interface EvidenceDto {
     title: string | null;
     snapshotOf: string | null;
     round: 1 | 2 | 3 | 4;
-    /** "Sugestia AI": a local model's opinion on the context — shown next to the evidence, never part of the score. */
+    /** What the optional language model thinks the context is: shown next to the evidence, never part of the score. */
     aiSuggestions?: { address: string; contextType: string; model: string }[];
   };
 }
@@ -227,5 +231,6 @@ export interface AuditLogPage {
 export interface CaseInput {
   title: string;
   basis?: string;
+  retentionDays?: number;
   identifiers: { type: IdentifierType; value: string }[];
 }

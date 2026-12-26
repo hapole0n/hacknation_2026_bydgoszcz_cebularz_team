@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCase, useRun, useSetSchedule, useStartRun } from '@/api/client';
 import type { AddressDto, Band, ChainDto, Identity, RunResults, SearchLogEntry } from '@/api/types';
@@ -7,12 +7,12 @@ import { DecisionBox, EvidenceItem, Ledger } from '@/components/Ledger';
 import { RunChanges } from '@/components/RunChanges';
 import { BandName, CategoryTag } from '@/components/shared';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, BevelLink, CheckField, ChildWindow, DataTable, EmptyState, ErrorNote, GroupBox, LoadState, MeterBlocks, ScoreBlocks, VtHeading, leader } from '@/components/win/controls';
+import { BevelButton, BevelLink, CheckField, ChildWindow, DataTable, EmptyState, ErrorNote, GroupBox, Key, LoadState, MeterBlocks, ScoreBlocks, VtHeading, leader } from '@/components/win/controls';
 import { BAND_ORDER, BAND_RANGE } from '@/lib/bands';
-import { formatDate, formatDateTime, formatEur, formatEurInt, formatPln, loc, shortAddress, shortHash } from '@/lib/format';
+import { formatDateTime, formatEur, formatEurInt, formatPln, loc, shortAddress, shortHash } from '@/lib/format';
 import { useShortcuts } from '@/lib/keys';
 import { noteText } from '@/lib/notes';
-import { deriveRun, downloadPdf, formatTime, keyOf, verdictOf, type AddressRow, type RunView } from '@/lib/run';
+import { crossedHow, deriveRun, downloadPdf, formatTime, keyOf, verdictOf, type AddressRow, type RunView } from '@/lib/run';
 import { openDialog } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { addressPath, navigate } from '@/router';
@@ -53,7 +53,7 @@ export function RunPage({ id }: { id: string }) {
 
   const c = kase.data;
   const ordinal = c && data ? c.runs.length - c.runs.findIndex((r) => r.id === id) : null;
-  const signature = c?.signature ?? '…';
+  const signature = c?.signature ?? '...';
 
   const body =
     !data || !view ? (
@@ -71,18 +71,18 @@ export function RunPage({ id }: { id: string }) {
       shortcuts={shortcuts}
       status={
         data
-          ? t('result.status', { n: ordinal ?? '—', time: formatDateTime(data.run.finishedAt ?? data.run.startedAt, lang), rules: data.run.rulesVersion, sources: data.run.paramsJson.connectors.length, errors: data.run.summaryJson?.connectorErrors.length ?? 0 })
+          ? t('result.status', { n: ordinal ?? '-', time: formatDateTime(data.run.finishedAt ?? data.run.startedAt, lang), rules: data.run.rulesVersion, sources: data.run.paramsJson.connectors.length, errors: data.run.summaryJson?.connectorErrors.length ?? 0 })
           : t('common.loading')
       }
       toolbar={
         <>
-          <BevelButton onClick={() => navigate('/')}>F2 · {t('keys.short.F2')}</BevelButton>
+          <BevelButton onClick={() => navigate('/')}><Key id="F2" />{t('keys.short.F2')}</BevelButton>
           <BevelButton disabled={!data || startRun.isPending} onClick={rerun}>
-            F5 · {t('result.rerun')}
+            <Key id="F5" />{t('result.rerun')}
           </BevelButton>
-          <BevelButton onClick={() => navigate(`/runs/${id}/graph`)}>F6 · {t('keys.short.F6')}</BevelButton>
-          <BevelButton primary onClick={() => downloadPdf(id)}>F7 · {t('keys.short.F7')}</BevelButton>
-          <BevelButton onClick={() => navigate('/audit')}>F8 · {t('keys.short.F8')}</BevelButton>
+          <BevelButton onClick={() => navigate(`/runs/${id}/graph`)}><Key id="F6" />{t('keys.short.F6')}</BevelButton>
+          <BevelButton primary onClick={() => downloadPdf(id)}><Key id="F7" />{t('keys.short.F7')}</BevelButton>
+          <BevelButton onClick={() => navigate('/audit')}><Key id="F8" />{t('keys.short.F8')}</BevelButton>
           <CheckField id="monitor24" checked={monitored !== null} disabled={!c || setSchedule.isPending} onChange={(v) => setSchedule.mutate(v ? 1440 : null)}>
             {monitored && monitored !== 1440 ? t('result.monitorOther', { minutes: monitored }) : t('result.monitor24')}
           </CheckField>
@@ -115,7 +115,7 @@ function RunBody({ data, view, id, lang, signature, caseTitle, ordinal, selected
     <>
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[14px]">
         <span className="font-semibold">
-          {t('result.caseLine', { signature, title: caseTitle ?? '…', n: ordinal ?? '—', date: formatDateTime(head.startedAt, lang) })}
+          {t('result.caseLine', { signature, title: caseTitle ?? '...', n: ordinal ?? '-', date: formatDateTime(head.startedAt, lang) })}
         </span>
         <span>[1] {t('result.steps.data')} ✓</span>
         <span>[2] {t('result.steps.search')} ✓</span>
@@ -134,10 +134,10 @@ function RunBody({ data, view, id, lang, signature, caseTitle, ordinal, selected
         </VtHeading>
         {head.status === 'FAILED' && summary?.error && <ErrorNote title={t('run.failed')} message={noteText(t, summary.error)} />}
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3.5">
-          <pre className="sunken m-0 px-[18px] py-2.5 font-[inherit] text-[15px] leading-[1.6]">
+          <pre className="sunken m-0 max-w-full overflow-x-auto px-[18px] py-2.5 font-[inherit] text-[15px] leading-[1.6] max-sm:px-3 max-sm:text-[13px]">
             {leader(t('result.counters.found'), view.found)}
             {'\n'}
-            {leader(t('result.counters.band', { range: bestBand ? BAND_RANGE[bestBand] : '80–100' }), bestBand ? view.counts[bestBand] : 0)}
+            {leader(t('result.counters.band', { range: bestBand ? BAND_RANGE[bestBand] : '80-100' }), bestBand ? view.counts[bestBand] : 0)}
             {'\n'}
             <span className={cn(view.cashOut.length > 0 && 'font-semibold text-alert')}>{leader(t('result.counters.cashOut'), view.cashOut.length)}</span>
             {'\n'}
@@ -162,10 +162,11 @@ function RunBody({ data, view, id, lang, signature, caseTitle, ordinal, selected
       {identities.length > 0 && <IdentitiesSection identities={identities} view={view} runId={id} />}
 
       {(view.rows.length > 0 || identities.length === 0) && (
-        <AssignedSection view={view} runId={id} selectedKey={selectedKey} setSelectedKey={setSelectedKey} linkId={linkId} setLinkId={setLinkId} assignedCount={assignedCount} />
+        <AssignedSection view={view} runId={id} selectedKey={selectedKey} setSelectedKey={setSelectedKey} linkId={linkId} setLinkId={setLinkId} assignedCount={assignedCount}>
+          {view.cashOut.length > 0 && <CashOutSection snapshots={view.cashOut} runId={id} lang={lang} />}
+        </AssignedSection>
       )}
-
-      {view.cashOut.length > 0 && <CashOutSection snapshots={view.cashOut} runId={id} lang={lang} />}
+      {view.rows.length === 0 && identities.length > 0 && view.cashOut.length > 0 && <CashOutSection snapshots={view.cashOut} runId={id} lang={lang} />}
 
       <RejectedSection view={view} runId={id} />
       <SearchedSection run={head} foundAddresses={data.traces.length > 0} />
@@ -185,7 +186,7 @@ function Link5({ id, label }: { id: string; label: string }) {
 
 // ---- the addresses assigned to the person, with the reasoning ---------------------------------------------------------
 
-function AssignedSection({ view, runId, selectedKey, setSelectedKey, linkId, setLinkId, assignedCount }: { view: RunView; runId: string; selectedKey: string | null; setSelectedKey: (k: string) => void; linkId: string | null; setLinkId: (id: string) => void; assignedCount: number }) {
+function AssignedSection({ view, runId, selectedKey, setSelectedKey, linkId, setLinkId, assignedCount, children }: { view: RunView; runId: string; selectedKey: string | null; setSelectedKey: (k: string) => void; linkId: string | null; setLinkId: (id: string) => void; assignedCount: number; children?: ReactNode }) {
   const { t } = useTranslation();
   const rows = view.rows;
   const selected = rows.find((r) => r.key === selectedKey) ?? rows[0];
@@ -193,32 +194,35 @@ function AssignedSection({ view, runId, selectedKey, setSelectedKey, linkId, set
 
   return (
     <div className="flex flex-wrap items-start gap-[22px]">
-      <GroupBox id="adresy" title={t('result.assigned', { count: assignedCount })} className="min-w-0 flex-[999_1_600px]">
-        {rows.length === 0 ? (
-          <EmptyState title={t('links.empty')}>{t('links.emptyHint')}</EmptyState>
-        ) : (
-          <div className="sunken overflow-x-auto">
-            <div className="min-w-[720px]">
-              <div className="grid grid-cols-[196px_138px_56px_minmax(0,1fr)_112px] gap-x-3 border-b-[3px] border-double border-ink px-3 py-[9px] text-[13px] font-semibold">
-                <span>{t('result.cols.score')}</span>
-                <span>{t('result.cols.address')}</span>
-                <span>{t('result.cols.network')}</span>
-                <span>{t('result.cols.basis')}</span>
-                <span />
+      <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-[22px]">
+        <GroupBox id="adresy" title={t('result.assigned', { count: assignedCount })}>
+          {rows.length === 0 ? (
+            <EmptyState title={t('links.empty')}>{t('links.emptyHint')}</EmptyState>
+          ) : (
+            <div className="sunken overflow-x-auto">
+              <div className="min-w-[720px]">
+                <div className="grid grid-cols-[196px_138px_56px_minmax(0,1fr)_112px] gap-x-3 border-b-[3px] border-double border-ink px-3 py-[9px] text-[13px] font-semibold">
+                  <span>{t('result.cols.score')}</span>
+                  <span>{t('result.cols.address')}</span>
+                  <span>{t('result.cols.network')}</span>
+                  <span>{t('result.cols.basis')}</span>
+                  <span />
+                </div>
+                {rows.map((r) => (
+                  <AssignedRow key={r.key} row={r} selected={r.key === selected?.key} onPick={() => setSelectedKey(r.key)} />
+                ))}
               </div>
-              {rows.map((r) => (
-                <AssignedRow key={r.key} row={r} selected={r.key === selected?.key} onPick={() => setSelectedKey(r.key)} />
-              ))}
             </div>
-          </div>
-        )}
-      </GroupBox>
+          )}
+        </GroupBox>
+        {children}
+      </div>
 
       {selected && link && (
         <ChildWindow id="dlaczego" title={t('result.reasoning', { address: shortAddress(selected.address.address, 6, 4) })} className="min-w-0 flex-[1_1_380px]">
           <div className="flex flex-col gap-0.5">
             <span className="font-bold [overflow-wrap:anywhere]">
-              {selected.address.address} · {selected.address.chain}
+              {selected.address.address} ({selected.address.chain})
             </span>
             <span className="text-sub">
               {t('result.identifier')}: {t(`identifierTypes.${link.identifier.type}`)}, {link.identifier.value}
@@ -228,7 +232,7 @@ function AssignedSection({ view, runId, selectedKey, setSelectedKey, linkId, set
             <div role="group" aria-label={t('result.pickIdentifier')} className="flex flex-wrap gap-1.5">
               {selected.links.map((l) => (
                 <BevelButton key={l.id} compact pressed={l.id === link.id} className="px-2 text-[12px]" onClick={() => setLinkId(l.id)}>
-                  {l.identifier.value} · {l.score}
+                  {l.identifier.value}: {l.score}
                 </BevelButton>
               ))}
             </div>
@@ -264,7 +268,7 @@ function AssignedRow({ row, selected, onPick }: { row: AddressRow; selected: boo
       <span className="font-semibold">{shortAddress(row.address.address, 6, 4)}</span>
       <span>{row.address.chain}</span>
       <span className="leading-snug">
-        {row.sourceTypes.map((s) => t(`sourceTypes.${s}`, { defaultValue: s })).join(', ') || '—'}
+        {row.sourceTypes.map((s) => t(`sourceTypes.${s}`, { defaultValue: s })).join(', ') || '-'}
         {row.platforms.length > 0 && <span className={cn('block text-[12px]', selected ? 'text-white' : 'text-sub')}>{row.platforms.join(', ')}</span>}
         {best.analystDecision && <span className="block text-[12px] font-semibold">{t(`decision.state.${best.analystDecision}`)}</span>}
       </span>
@@ -295,14 +299,19 @@ function CashOutSection({ snapshots, runId, lang }: { snapshots: ChainDto[]; run
           return (
             <div key={s.address.address} className="sunken flex flex-wrap items-start gap-x-[18px] gap-y-3 px-3.5 py-3 text-[14px] leading-[1.6]">
               <span aria-hidden="true" className="flex size-[34px] flex-none items-center justify-center bg-alert text-[18px] font-bold text-white">!</span>
-              <div className="min-w-0 flex-[1_1_520px]">
+              <div className="min-w-0 flex-[1_1_420px]">
                 <div>
                   <b>{shortAddress(s.address.address, 6, 4)} → {where}</b>
                 </div>
-                <div>{t('result.cashOutText', { count: co.endpoints.reduce((n, e) => n + e.count, 0), pln: formatPln(co.totalPln, lang), eur: formatEur(co.totalEur, lang) })}</div>
+                <div>
+                  {co.unvalued && co.totalPln === 0
+                    ? t('result.cashOutNoValue', { count: co.endpoints.reduce((n, e) => n + e.count, 0) })
+                    : t('result.cashOutText', { count: co.endpoints.reduce((n, e) => n + e.count, 0), pln: formatPln(co.totalPln, lang), eur: formatEur(co.totalEur, lang) })}
+                  {!!co.unvalued && ` ${t('address.unvalued', { count: co.unvalued })}`}
+                </div>
                 {crossed.map((th) => (
                   <div key={th.eur} className="font-semibold text-alert">
-                    [ {t('result.thresholdCrossed', { eur: formatEurInt(th.eur, lang) })} ] {th.singleCrossedAt ? t('result.single', { date: formatDate(th.singleCrossedAt, lang), max: formatEur(th.maxSingleEur, lang) }) : t('result.cumulative', { date: formatDate(th.cumulativeCrossedAt, lang) })}
+                    [ {t('result.thresholdCrossed', { eur: formatEurInt(th.eur, lang) })} ] {crossedHow(t, th, lang)}
                   </div>
                 ))}
                 <a href={addressPath(runId, s.address.chain, s.address.address)} onClick={(e) => { e.preventDefault(); navigate(addressPath(runId, s.address.chain, s.address.address)); }} className="inline-flex min-h-[44px] items-center font-semibold">
@@ -352,11 +361,11 @@ function RejectedSection({ view, runId }: { view: RunView; runId: string }) {
                   <td>{address.chain}</td>
                   <td>
                     <CategoryTag category={address.category} />
-                    <span className="block text-[13px] leading-snug">{reason ? loc({ pl: reason.reasonPl, en: reason.reasonEn }, lang) : '—'}</span>
+                    <span className="block text-[13px] leading-snug">{reason ? loc({ pl: reason.reasonPl, en: reason.reasonEn }, lang) : '-'}</span>
                     <span className="block text-[12px] text-sub">{reason?.ruleId}; {t('rejected.recorded').toLowerCase()}</span>
                   </td>
                   <td>
-                    {label?.name ?? '—'}
+                    {label?.name ?? '-'}
                     {label?.sourceUrl && (
                       <a href={label.sourceUrl} target="_blank" rel="noopener noreferrer" className="block text-[12px]">{t('rejected.labelSource')}</a>
                     )}
@@ -417,7 +426,7 @@ function SearchedSection({ run, foundAddresses }: { run: RunResults['run']; foun
             <tr key={i} className={cn(e.outcome === 'UNSUPPORTED' && 'text-sub')}>
               <td>{t(`form.connectorNames.${e.connector}`, { defaultValue: e.connector })}</td>
               <td className="[overflow-wrap:anywhere]">{query(e)}</td>
-              <td className={cn(e.outcome === 'FOUND' && 'font-semibold text-navy', e.outcome === 'ERROR' && 'font-semibold text-alert')}>[ {result(e)} ]</td>
+              <td className={cn(e.outcome === 'FOUND' && 'font-semibold text-navy', e.outcome === 'ERROR' && 'font-semibold text-alert')}>{result(e)}</td>
               <td className="whitespace-nowrap">{formatTime(e.at)}</td>
             </tr>
           ))}
@@ -435,7 +444,7 @@ function SubjectsSection({ run, chainOf, runId }: { run: RunResults['run']; chai
   const subjects = run.summaryJson?.subjects ?? [];
   if (subjects.length === 0) return null;
   // Money that could not be valued is never shown as 0,00 zł.
-  const money = (pln: number, unvalued: number) => (unvalued === 0 ? formatPln(pln, lang) : pln === 0 ? t('address.noValuation') : `${formatPln(pln, lang)} — ${t('address.partialValuation')}`);
+  const money = (pln: number, unvalued: number) => (unvalued === 0 ? formatPln(pln, lang) : pln === 0 ? t('address.noValuation') : `${formatPln(pln, lang)} (${t('address.partlyValued')})`);
   return (
     <GroupBox id="badane" title={t('run.subjects.title')}>
       <DataTable minWidth={900} caption={t('run.subjects.title')}>
@@ -469,10 +478,10 @@ function SubjectsSection({ run, chainOf, runId }: { run: RunResults['run']; chai
                   {s.isContract && s.category !== 'CONTRACT' && <p className="m-0 mt-1 text-[12px] text-sub">{t('run.subjects.contract')}</p>}
                 </td>
                 <td className="max-w-xs">
-                  {s.known === false ? '—' : s.exclusions.length === 0 ? t('run.subjects.notExcluded') : s.exclusions.map((e) => <p key={e.ruleId} className="m-0"><b>{t('run.subjects.excluded')}:</b> {loc(e, lang)} <span className="text-[12px] text-sub">({e.ruleId})</span></p>)}
+                  {s.known === false ? '-' : s.exclusions.length === 0 ? t('run.subjects.notExcluded') : s.exclusions.map((e) => <p key={e.ruleId} className="m-0"><b>{t('run.subjects.excluded')}:</b> {loc(e, lang)} <span className="text-[12px] text-sub">({e.ruleId})</span></p>)}
                 </td>
                 <td>
-                  {!label ? '—' : (
+                  {!label ? '-' : (
                     <>
                       {label.name}
                       {label.source === 'heuristic' && <span className="text-sub"> ({t('address.labelHeuristic')})</span>}

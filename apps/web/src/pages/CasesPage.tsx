@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCases } from '@/api/client';
 import { ResultLine } from '@/components/shared';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, DataTable, EmptyState, GroupBox, LoadState, VtHeading, inputClass } from '@/components/win/controls';
+import { BevelButton, DataTable, EmptyState, GroupBox, Key, LoadState, VtHeading, inputClass } from '@/components/win/controls';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { openDialog } from '@/lib/ui';
 import { Link, navigate } from '@/router';
@@ -35,9 +35,9 @@ export function CasesPage() {
       status={t('cases.status', { count: cases.data?.length ?? 0 })}
       toolbar={
         <>
-          <BevelButton onClick={() => navigate('/')}>F2 · {t('keys.short.F2')}</BevelButton>
-          <BevelButton pressed onClick={() => navigate('/cases')}>F4 · {t('keys.short.F4')}</BevelButton>
-          <BevelButton onClick={() => navigate('/audit')}>F8 · {t('keys.short.F8')}</BevelButton>
+          <BevelButton onClick={() => navigate('/')}><Key id="F2" />{t('keys.short.F2')}</BevelButton>
+          <BevelButton pressed onClick={() => navigate('/cases')}><Key id="F4" />{t('keys.short.F4')}</BevelButton>
+          <BevelButton onClick={() => navigate('/audit')}><Key id="F8" />{t('keys.short.F8')}</BevelButton>
         </>
       }
     >
@@ -85,7 +85,7 @@ export function CasesPage() {
                       </Link>
                     </td>
                     <td>{c.title}</td>
-                    <td>{c.basis ?? <span className="text-sub">—</span>}</td>
+                    <td>{c.basis ?? <span className="text-sub">-</span>}</td>
                     <td className="text-sub">
                       {c.identifiers.slice(0, 3).map((i) => i.value).join(', ')}
                       {c.identifiers.length > 3 && ` ${t('cases.moreIdentifiers', { count: c.identifiers.length - 3 })}`}

@@ -20,8 +20,8 @@ function TitleBar({ title }: { title: string }) {
   const box = 'flex h-[22px] w-6 items-center justify-center bevel text-[11px] text-ink';
   return (
     <div className="flex items-center gap-2 bg-navy px-1 py-[3px] text-[15px] font-semibold text-white">
-      <span aria-hidden="true" className={cn(box, 'text-[12px]')}>
-        —
+      <span aria-hidden="true" className={box}>
+        <span className="h-[5px] w-3.5 border border-ink bg-paper" />
       </span>
       <h1 className="m-0 min-w-0 flex-1 text-[15px] font-semibold">{title}</h1>
       <span aria-hidden="true" className={box}>
@@ -271,7 +271,7 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
           ))}
           <tr>
             <td className="font-semibold">Esc</td>
-            <td>—</td>
+            <td>-</td>
             <td>{t('keys.Esc')}</td>
           </tr>
         </tbody>
@@ -311,7 +311,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <div className="font-semibold">{t('settings.keys')}</div>
-      <p className="m-0 text-[13px] text-sub">{reserved.length === 0 ? t('settings.keysNone') : t('settings.keysTaken', { list: reserved.map((k) => `${k} → ${altCombo(k)}`).join(', ') })}</p>
+      <p className="m-0 text-[13px] text-sub">{reserved.length === 0 ? t('settings.keysNone') : t('settings.keysTaken', { list: reserved.map((k) => `${k}: ${altCombo(k)}`).join(', ') })}</p>
       {reserved.length > 0 && (
         <div>
           <BevelButton onClick={clearReserved}>{t('settings.keysReset')}</BevelButton>
@@ -377,13 +377,13 @@ export function Screen({ title, windowLabel, toolbar, shortcuts, status, runId, 
   const path = usePath();
   useOpenWindow(path, windowLabel);
   useEffect(() => {
-    document.title = `${title} — ${APP_NAME}`;
+    document.title = `${title} - ${APP_NAME}`;
   }, [title]);
   return (
     <div className="flex min-h-screen flex-col bg-desktop text-ink">
       <div className="mx-auto flex w-full max-w-[1320px] flex-1 px-6 pb-5 pt-6 max-sm:px-2 max-sm:pt-2">
         <div className="bevel flex min-w-0 flex-1 flex-col p-[3px]">
-          <TitleBar title={`${APP_NAME} — ${title}`} />
+          <TitleBar title={`${APP_NAME} - ${title}`} />
           <div className="no-print">
             <MenuBar runId={runId} />
             <div className="flex flex-wrap items-center gap-1.5 border-t border-white p-2">

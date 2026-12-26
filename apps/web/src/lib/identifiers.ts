@@ -7,7 +7,7 @@ export interface ParsedIdentifier {
   /** The kind in use: the analyst's choice from the advanced settings, else the detected one. */
   type: IdentifierType;
   detected: IdentifierType;
-  /** Set when the text cannot be an identifier of that kind (an address with a broken checksum, a too short name …). */
+  /** Set when the text cannot be an identifier of that kind (an address with a broken checksum, a name that is too short). */
   error?: 'address' | 'format';
 }
 

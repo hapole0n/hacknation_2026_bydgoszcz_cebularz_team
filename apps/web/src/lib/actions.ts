@@ -13,7 +13,7 @@ const unique = <T,>(xs: T[]) => [...new Set(xs)];
 /** A few dates are listed; many are a range with their count. */
 const dates = (iso: string[], lang: string) => {
   const days = unique([...iso].sort().map((i) => formatDay(i, lang)));
-  return days.length <= 3 ? days.join(', ') : `${days[0]} – ${days[days.length - 1]} (${days.length}${lang === 'en' ? ' days' : ' dni'})`;
+  return days.length <= 3 ? days.join(', ') : `${days[0]} - ${days[days.length - 1]} (${days.length}${lang === 'en' ? ' days' : ' dni'})`;
 };
 
 /**

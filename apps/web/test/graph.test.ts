@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { LinkDto, RunResults } from '../src/api/types';
-import { buildGraph } from '../src/lib/graph';
+import { buildGraph, type GraphLabels } from '../src/lib/graph';
 
-const labels = { others: (n: number) => `+${n} others`, pln: (v: number) => `${v} PLN` };
+const labels: GraphLabels = { others: (n) => `+${n} others`, pln: (v) => `${v} PLN`, category: (c) => c.toLowerCase(), unvalued: 'not valued' };
 const all = { showExcluded: true, showCounterparties: true, showSources: true };
 const A = '0x1111111111111111111111111111111111111111';
 const B = '0x2222222222222222222222222222222222222222';
@@ -28,7 +28,7 @@ const link = (id: string, identifier: string, type: 'NICK' | 'EMAIL', address: s
   }) as LinkDto;
 
 let n = 0;
-const flow = (direction: 'in' | 'out', address: string, valuePln: number, category?: string, name?: string) => ({
+const flow = (direction: 'in' | 'out', address: string, valuePln: number | null, category?: string, name?: string) => ({
   time: '2026-10-01T00:00:00Z',
   tx: `t${n++}`,
   direction,
@@ -42,7 +42,7 @@ const flow = (direction: 'in' | 'out', address: string, valuePln: number, catego
 
 const base = (): RunResults =>
   ({
-    run: { id: 'r', caseId: 'c', status: 'DONE', startedAt: '', finishedAt: '', rulesVersion: '1.1.0', appVersion: '0', paramsJson: { connectors: ['sandbox'], asOf: '', chain: 'fixture' }, summaryJson: null },
+    run: { id: 'r', caseId: 'c', status: 'DONE', startedAt: '', finishedAt: '', rulesVersion: '1.2.0', appVersion: '0', paramsJson: { connectors: ['sandbox'], asOf: '', chain: 'fixture' }, summaryJson: null },
     links: [
       link('l1', 'jtestowy', 'NICK', A, 100),
       link('l2', 'jtestowy', 'NICK', B, 0, { excludedReason: 'EXCL_CEX', address: { chain: 'ETH', address: B, category: 'CEX_CUSTODIAL', labels: [], isContract: false } }),
@@ -104,6 +104,39 @@ describe('buildGraph', () => {
     expect(transfers.find((e) => e.data.target === `a:ETH:${B}`)?.data).toMatchObject({ dir: 'out', label: '100 PLN' });
   });
 
+  it('the second line of a box says what it is: network and score, or network and category when excluded', () => {
+    const g = buildGraph(base(), all, labels);
+    const sub = (id: string) => g.nodes.find((x) => x.data.id === id)?.data.sub;
+    expect(sub(`a:ETH:${A}`)).toBe('ETH 100%');
+    expect(sub(`a:ETH:${B}`)).toBe('ETH cex_custodial');
+    expect(sub(`a:ETH:${K}`)).toBe('casp_kantor');
+    expect(sub('s:e1')).toBeUndefined(); // the only page of its site
+  });
+
+  it('two pages of one site carry their titles, so they can be told apart', () => {
+    const r = base();
+    r.evidence.push({ ...r.evidence[0]!, id: 'e2', metaJson: { ...r.evidence[0]!.metaJson, title: 'Archive 2021' } });
+    r.evidence[0]!.metaJson.title = 'Home page';
+    r.traces.push({ ...r.traces[0]!, id: 't3', evidenceId: 'e2' });
+    const g = buildGraph(r, all, labels);
+    expect(g.nodes.filter((x) => x.data.kind === 'source').map((x) => [x.data.label, x.data.sub])).toEqual([['site.example', 'Home page'], ['site.example', 'Archive 2021']]);
+  });
+
+  it('a transfer without a price keeps its direction and is never drawn as zero', () => {
+    const r = base();
+    r.chain[0]!.flows = [flow('out', K, null, 'CASP_KANTOR', 'Kantor'), flow('in', B, 100, 'CEX_CUSTODIAL')] as never;
+    const g = buildGraph(r, all, labels);
+    expect(g.edges.find((e) => e.data.target === `a:ETH:${K}`)?.data).toMatchObject({ dir: 'out', label: 'not valued' });
+    expect(g.edges.find((e) => e.data.target === `a:ETH:${B}` && e.data.kind === 'transfer')?.data).toMatchObject({ dir: 'in', label: '100 PLN' });
+  });
+
+  it('a transfer between two analysed addresses is drawn once', () => {
+    const r = base();
+    r.chain.push({ ...r.chain[0]!, address: { chain: 'ETH', address: B, category: 'CEX_CUSTODIAL' }, flows: [flow('in', A, 100)] } as never);
+    const between = buildGraph(r, all, labels).edges.filter((e) => e.data.kind === 'transfer' && [e.data.source, e.data.target].includes(`a:ETH:${A}`) && [e.data.source, e.data.target].includes(`a:ETH:${B}`));
+    expect(between).toHaveLength(1);
+  });
+
   it('filters: excluded addresses, sources and counterparties can be hidden', () => {
     const noExcluded = buildGraph(base(), { ...all, showExcluded: false }, labels);
     expect(noExcluded.edges.some((e) => e.data.kind === 'linked' && e.data.excluded)).toBe(false);
@@ -113,7 +146,7 @@ describe('buildGraph', () => {
     expect(bare.edges.every((e) => e.data.kind === 'linked')).toBe(true);
   });
 
-  it('address case: the searched address → accounts that published it → their other addresses', () => {
+  it('address case: the searched address, the accounts that published it, their other addresses', () => {
     const r = base();
     r.links = [];
     r.run.summaryJson = {

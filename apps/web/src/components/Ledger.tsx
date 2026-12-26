@@ -27,8 +27,8 @@ export function EvidenceItem({ evidence, context }: { evidence: EvidenceDto; con
       )}
       <p className="m-0 text-sub">
         {t('evidence.columns.fetched')}: {formatDateTime(evidence.fetchedAt, i18n.language)}
-        {m.publishedAt && ` — ${t('evidence.columns.published')}: ${m.publishedAt}`}
-        {m.author && ` — ${t('evidence.author')}: ${m.author.handle ?? m.author.name}`}
+        {m.publishedAt && `; ${t('evidence.columns.published')}: ${m.publishedAt}`}
+        {m.author && `; ${t('evidence.author')}: ${m.author.handle ?? m.author.name}`}
       </p>
       <p className="m-0 text-sub" title={evidence.sha256}>
         SHA-256: {shortHash(evidence.sha256)}
@@ -55,7 +55,7 @@ export function Ledger({ entries, total, band, evidence, hints }: { entries: Bre
   return (
     <div className="flex flex-col gap-2.5">
       <span className="font-semibold text-navy">
-        {t('result.scoreLine', { score: total })} — <BandRange band={band} />
+        {t('result.scoreLine', { score: total })}, <BandRange band={band} />
       </span>
       <div className="flex flex-col border-t-[3px] border-double border-ink">
         {lines.map((e, i) => (
@@ -133,7 +133,7 @@ export function DecisionBox({ link, runId }: { link: LinkDto; runId: string }) {
         <b>{link.analystDecision ? t(`decision.state.${link.analystDecision}`) : t('decision.state.none')}</b>
         {link.analystDecision && (
           <>
-            {' — '}
+            {', '}
             {t('decision.by', { name: link.analystName, date: formatDateTime(link.decidedAt, i18n.language) })}
             {link.analystNote && <span className="block text-sub">„{link.analystNote}”</span>}
           </>

@@ -5,12 +5,12 @@ import type { ChainDto, FlowEntry, Indicators, RunResults } from '@/api/types';
 import { EvidenceItem } from '@/components/Ledger';
 import { BandRange, CategoryTag } from '@/components/shared';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, BevelLink, DataTable, EmptyState, GroupBox, LoadState, MeterBlocks, StepList, SunkenPanel, VtHeading } from '@/components/win/controls';
+import { BevelButton, BevelLink, DataTable, EmptyState, GroupBox, Key, LoadState, MeterBlocks, StepList, SunkenPanel, VtHeading } from '@/components/win/controls';
 import { recommendedActions } from '@/lib/actions';
-import { daysInMonth, formatAmount, formatDate, formatDateTime, formatDay, formatEur, formatEurInt, formatPln, monthTitle, shortAddress, warsawDayOfMonth, warsawYearMonth } from '@/lib/format';
+import { daysInMonth, formatAmount, formatDate, formatDateTime, formatDay, formatEur, formatEurInt, formatPln, formatRate, monthTitle, shortAddress, warsawDayOfMonth, warsawYearMonth } from '@/lib/format';
 import { useShortcuts } from '@/lib/keys';
 import { noteText } from '@/lib/notes';
-import { deriveRun, downloadPdf, keyOf } from '@/lib/run';
+import { crossedHow, deriveRun, downloadPdf, keyOf } from '@/lib/run';
 import { openDialog, showNotice } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { navigate } from '@/router';
@@ -53,7 +53,7 @@ export function AddressPage({ runId, chain, address }: { runId: string; chain: s
     { id: 'F7', label: t('keys.short.F7'), onClick: () => downloadPdf(runId) },
     { id: 'Esc', label: t('keys.short.back'), to: back },
   ];
-  const signature = kase.data?.signature ?? '…';
+  const signature = kase.data?.signature ?? '...';
   const short = shortAddress(address, 6, 4);
 
   return (
@@ -65,10 +65,10 @@ export function AddressPage({ runId, chain, address }: { runId: string; chain: s
       status={run.data ? t('address.status', { chain: t(`chains.${chain}`, { defaultValue: chain }), time: formatDateTime(run.data.run.finishedAt ?? run.data.run.startedAt, lang) }) : t('common.loading')}
       toolbar={
         <>
-          <BevelLink to={back}>← Esc · {t('address.backToResult')}</BevelLink>
-          <BevelButton onClick={() => void copy()}>F3 · {copied ? t('address.copied') : t('address.copy')}</BevelButton>
-          <BevelButton onClick={() => navigate(`/runs/${runId}/graph`)}>F6 · {t('keys.short.F6g')}</BevelButton>
-          <BevelButton primary onClick={() => downloadPdf(runId)}>F7 · {t('keys.short.F7')}</BevelButton>
+          <BevelLink to={back}><Key id="Esc" />{t('address.backToResult')}</BevelLink>
+          <BevelButton onClick={() => void copy()}><Key id="F3" />{copied ? t('address.copied') : t('address.copy')}</BevelButton>
+          <BevelButton onClick={() => navigate(`/runs/${runId}/graph`)}><Key id="F6" />{t('keys.short.F6g')}</BevelButton>
+          <BevelButton primary onClick={() => downloadPdf(runId)}><Key id="F7" />{t('keys.short.F7')}</BevelButton>
         </>
       }
     >
@@ -107,7 +107,7 @@ function Card({ run, info, runId, lang, monitored, evidence }: { run: RunResults
           {address.isContract && address.category !== 'CONTRACT' && <span>[ {t('address.contract')} ]</span>}
           {best && (
             <span className="text-navy">
-              [ {t('address.scoreTag', { score: best.score })} · <BandRange band={best.band} /> ]
+              [ {t('address.scoreTag', { score: best.score })}, <BandRange band={best.band} /> ]
             </span>
           )}
           {exclusion && <span className="text-alert">[ {t('address.excludedTag')} ]</span>}
@@ -115,7 +115,7 @@ function Card({ run, info, runId, lang, monitored, evidence }: { run: RunResults
         </div>
         <p className="m-0 max-w-[860px] text-[14px] leading-relaxed">
           {best
-            ? t('address.basisText', { sources: sources.join(', ') || '—', date: formatDateTime(fetched, lang) })
+            ? t('address.basisText', { sources: sources.join(', ') || '-', date: formatDateTime(fetched, lang) })
             : exclusion
               ? t('address.excludedText', { reason: reasonText(exclusion, lang) })
               : t('address.noBasis')}
@@ -138,7 +138,10 @@ function Card({ run, info, runId, lang, monitored, evidence }: { run: RunResults
               <ul className="sunken m-0 list-none px-3.5 py-2 text-[14px]">
                 {links.map((l) => (
                   <li key={l.id} className="flex flex-wrap items-center gap-2 py-1">
-                    <span className="font-bold">{l.score}</span> <BandRange band={l.band} /> · {t(`identifierTypes.${l.identifier.type}`)}: {l.identifier.value}
+                    <span className="font-bold">{l.score}</span>
+                    <span>
+                      <BandRange band={l.band} />; {t(`identifierTypes.${l.identifier.type}`)}: {l.identifier.value}
+                    </span>
                     {l.excludedReason && <span className="text-alert">[ {t('address.excludedTag')} ]</span>}
                   </li>
                 ))}
@@ -198,13 +201,13 @@ function Totals({ ind, lang }: { ind: Indicators; lang: string }) {
     Object.entries(ind.byAsset)
       .filter(([, v]) => v[dir] > 0)
       .map(([a, v]) => `${formatAmount(v[dir], lang)} ${a}`)
-      .join(', ') || '—';
+      .join(', ') || '-';
   const left =
     Object.entries(ind.byAsset)
-      .map(([a, v]) => [a, Math.round((v.in - v.out) * 100) / 100] as const)
+      .map(([a, v]) => [a, Math.round((v.in - v.out) * 1e8) / 1e8] as const)
       .filter(([, n]) => n > 0)
       .map(([a, n]) => `${formatAmount(n, lang)} ${a}`)
-      .join(', ') || '—';
+      .join(', ') || '-';
   // Money that could not be valued is never shown as 0,00 zł.
   const money = (pln: number, eur: number) => (ind.totals.unvalued > 0 && pln === 0 ? t('address.noValuation') : `≈ ${formatPln(pln, lang)}${eur ? ` (≈ ${formatEur(eur, lang)})` : ''}`);
   const tile = (label: string, big: string, small: string, alert = false) => (
@@ -220,7 +223,11 @@ function Totals({ ind, lang }: { ind: Indicators; lang: string }) {
         {tile(t('address.tiles.in'), assets('in'), money(ind.totals.inPln, ind.totals.inEur))}
         {tile(t('address.tiles.out'), assets('out'), money(ind.totals.outPln, ind.totals.outEur))}
         {tile(t('address.tiles.left'), left, t('address.tiles.onAddress'))}
-        {tile(t('address.tiles.toService'), ind.cashOut.detected ? formatPln(ind.cashOut.totalPln, lang) : '—', ind.cashOut.detected ? `≈ ${formatEur(ind.cashOut.totalEur, lang)}` : t('address.cashOutNone'), ind.cashOut.detected)}
+        {!ind.cashOut.detected
+          ? tile(t('address.tiles.toService'), '-', t('address.cashOutNone'))
+          : ind.cashOut.unvalued && ind.cashOut.totalPln === 0
+            ? tile(t('address.tiles.toService'), t('address.noValuation'), t('address.unvalued', { count: ind.cashOut.unvalued }), true)
+            : tile(t('address.tiles.toService'), formatPln(ind.cashOut.totalPln, lang), `≈ ${formatEur(ind.cashOut.totalEur, lang)}${ind.cashOut.unvalued ? `, ${t('address.partlyValued')}` : ''}`, true)}
       </SunkenPanel>
       {ind.totals.unvalued > 0 && <p className="m-0 text-[13px] text-sub">{t('address.unvalued', { count: ind.totals.unvalued })}</p>}
     </div>
@@ -266,7 +273,14 @@ function Course({ chain, lang }: { chain: ChainDto; lang: string }) {
   const { t } = useTranslation();
   const flows = chain.flows;
   const months = [...new Set(flows.map((f) => warsawYearMonth(f.time)))].sort().slice(-3);
-  const range = months.length === 0 ? '' : months.length === 1 ? monthTitle(months[0]!, lang) : `${monthTitle(months[0]!, lang)} – ${monthTitle(months[months.length - 1]!, lang)}`;
+  const range = months.length === 0 ? '' : months.length === 1 ? monthTitle(months[0]!, lang) : `${monthTitle(months[0]!, lang)} - ${monthTitle(months[months.length - 1]!, lang)}`;
+  // The numbers the value was multiplied from. A run stored by an older version does not have them.
+  const calcText = (f: FlowEntry) =>
+    f.valuePln === null
+      ? t('address.noValuation')
+      : f.calc
+        ? t('address.tx.calc', { amount: formatAmount(f.amount, lang), asset: f.asset, usd: formatRate(f.calc.usdPrice, lang, f.calc.usdPrice === 1 ? 0 : 2), rate: formatRate(f.calc.usdPln, lang), date: formatDay(f.calc.rateDate, lang) })
+        : t('address.tx.calcOlder');
   const party = (f: FlowEntry) => {
     const name = f.counterparty.name ?? (f.counterparty.category ? t(`categories.${f.counterparty.category}`, { defaultValue: f.counterparty.category }).toLowerCase() : undefined);
     return name ? `${name} (${shortAddress(f.counterparty.address, 6, 4)})` : t(f.direction === 'in' ? 'address.unknownSender' : 'address.unknownRecipient');
@@ -289,7 +303,6 @@ function Course({ chain, lang }: { chain: ChainDto; lang: string }) {
           </SunkenPanel>
           <ol className="sunken m-0 list-none px-3 py-1">
             {flows.map((f, i) => {
-              const rate = f.valuePln !== null && f.amount > 0 ? f.valuePln / f.amount : null;
               const alertTags = f.tags.filter((x) => CASH_TAGS.includes(x) || x.startsWith('OVER_'));
               const cashOut = f.tags.some((x) => CASH_TAGS.includes(x));
               return (
@@ -305,17 +318,18 @@ function Course({ chain, lang }: { chain: ChainDto; lang: string }) {
                     </span>
                     <span>
                       {f.valuePln !== null ? `≈ ${formatPln(f.valuePln, lang)}` : t('address.noValuation')}
-                      {f.valueEur !== null && f.valuePln !== null && ` · ≈ ${formatEur(f.valueEur, lang)}`}
+                      {f.valueEur !== null && f.valuePln !== null && ` (≈ ${formatEur(f.valueEur, lang)})`}
                     </span>
                     <span className="text-[12px] leading-normal">
-                      <b className="text-navy">[{t('statement.fact')}]</b> {t('address.tx.fact', { chain: t(`chains.${chain.address.chain}`, { defaultValue: chain.address.chain }) })} ·{' '}
-                      <b className="text-navy">[{t('statement.calc')}]</b>{' '}
-                      {rate !== null ? t('address.tx.calc', { amount: formatAmount(f.amount, lang), rate: new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'pl-PL', { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(rate), date: formatDay(f.time, lang) }) : t('address.noValuation')}
+                      <b className="text-navy">[{t('statement.fact')}]</b> {t('address.tx.fact', { chain: t(`chains.${chain.address.chain}`, { defaultValue: chain.address.chain }) })}
+                      <span className="block">
+                        <b className="text-navy">[{t('statement.calc')}]</b> {calcText(f)}
+                      </span>
                     </span>
                     {cashOut && (
-                      <span className="self-start bg-alert px-2 py-0.5 text-[12px] font-bold text-white">! {alertTags.map((x) => t(`tags.${x}`, { defaultValue: x })).join(' · ')}</span>
+                      <span className="self-start bg-alert px-2 py-0.5 text-[12px] font-bold text-white">! {alertTags.map((x) => t(`tags.${x}`, { defaultValue: x })).join(', ')}</span>
                     )}
-                    {!cashOut && f.tags.length > 0 && <span className="text-[12px] text-sub">{f.tags.map((x) => t(`tags.${x}`, { defaultValue: x })).join(' · ')}</span>}
+                    {!cashOut && f.tags.length > 0 && <span className="text-[12px] text-sub">{f.tags.map((x) => t(`tags.${x}`, { defaultValue: x })).join(', ')}</span>}
                   </div>
                 </li>
               );
@@ -338,15 +352,15 @@ function Thresholds({ ind, lang }: { ind: Indicators; lang: string }) {
         {ind.thresholds.filter((th) => THRESHOLDS.includes(th.eur)).map((th) => {
           const crossed = !!(th.singleCrossedAt || th.cumulativeCrossedAt);
           const pct = Math.min(100, Math.floor((ind.cashOut.totalEur / th.eur) * 100));
-          const state = th.singleCrossedAt
-            ? t('address.thState.single', { date: formatDate(th.singleCrossedAt, lang), max: formatEur(th.maxSingleEur, lang) })
-            : th.cumulativeCrossedAt
-              ? t('address.thState.cumulative', { date: formatDate(th.cumulativeCrossedAt, lang) })
+          const state = crossed
+            ? t('address.thState.exceeded', { how: crossedHow(t, th, lang) })
+            : ind.cashOut.unvalued
+              ? t('address.thState.unknown', { count: ind.cashOut.unvalued })
               : t('address.thState.below', { pct, eur: formatEur(ind.cashOut.totalEur, lang) });
           return (
             <div key={th.eur} className="flex flex-col gap-1.5">
               <span>
-                <b>{formatEurInt(th.eur, lang)}</b> — {t(`address.thresholdDesc.${th.eur}`)}
+                <b>{formatEurInt(th.eur, lang)}</b>: {t(`address.thresholdDesc.${th.eur}`)}
               </span>
               <span className="flex flex-wrap items-center gap-2.5">
                 <MeterBlocks blocks={crossed ? 10 : Math.floor(pct / 10)} alert={crossed} />
@@ -388,7 +402,7 @@ function Counterparties({ flows, lang }: { flows: FlowEntry[]; lang: string }) {
               <b>{f.counterparty.name ?? (f.counterparty.category ? t(`categories.${f.counterparty.category}`) : t('address.unknownParty'))}</b> {f.counterparty.category && <CategoryTag category={f.counterparty.category} />}
             </span>
             <span className="text-[13px]">
-              {shortAddress(f.counterparty.address, 6, 4)} · {[nIn > 0 && t('address.cpIn', { count: nIn }), nOut > 0 && t('address.cpOut', { count: nOut })].filter(Boolean).join(', ')} · {[...amounts].map(([a, n]) => `${formatAmount(n, lang)} ${a}`).join(', ')}
+              {shortAddress(f.counterparty.address, 6, 4)}; {[nIn > 0 && t('address.cpIn', { count: nIn }), nOut > 0 && t('address.cpOut', { count: nOut })].filter(Boolean).join(', ')}: {[...amounts].map(([a, n]) => `${formatAmount(n, lang)} ${a}`).join(', ')}
             </span>
           </div>
         ))}
@@ -396,7 +410,7 @@ function Counterparties({ flows, lang }: { flows: FlowEntry[]; lang: string }) {
           <div className="flex flex-col gap-[3px] border-b border-dashed border-rule py-[9px] last:border-b-0">
             <span><b>{t('address.unknownParties', { count: unknown.n.size })}</b></span>
             <span className="text-[13px]">
-              {[unknown.in > 0 && t('address.cpIn', { count: unknown.in }), unknown.out > 0 && t('address.cpOut', { count: unknown.out })].filter(Boolean).join(', ')} · {[...unknown.amounts].map(([a, n]) => `${formatAmount(n, lang)} ${a}`).join(', ')}
+              {[unknown.in > 0 && t('address.cpIn', { count: unknown.in }), unknown.out > 0 && t('address.cpOut', { count: unknown.out })].filter(Boolean).join(', ')}: {[...unknown.amounts].map(([a, n]) => `${formatAmount(n, lang)} ${a}`).join(', ')}
             </span>
           </div>
         )}
@@ -431,6 +445,9 @@ function Interactions({ chain, lang }: { chain: ChainDto; lang: string }) {
   const ind = chain.indicators;
   const kinds = Object.entries(ind.interactions);
   if (kinds.length === 0 && ind.swaps.length === 0) return null;
+  const anyUnvalued = kinds.some(([, i]) => (i!.unvalued ?? 0) > 0);
+  // A zero next to transfers without a price would read as "nothing was moved".
+  const money = (pln: number, unvalued = 0) => (pln === 0 && unvalued > 0 ? '-' : formatPln(pln, lang));
   return (
     <GroupBox id="interakcje" title={t('address.interactions')}>
       <div className="flex flex-col gap-3">
@@ -442,6 +459,7 @@ function Interactions({ chain, lang }: { chain: ChainDto; lang: string }) {
                 <th scope="col">{t('address.interactionColumns.count')}</th>
                 <th scope="col">{t('address.interactionColumns.inPln')}</th>
                 <th scope="col">{t('address.interactionColumns.outPln')}</th>
+                {anyUnvalued && <th scope="col">{t('address.interactionColumns.unvalued')}</th>}
               </tr>
             </thead>
             <tbody>
@@ -449,8 +467,9 @@ function Interactions({ chain, lang }: { chain: ChainDto; lang: string }) {
                 <tr key={kind}>
                   <td><CategoryTag category={kind} /></td>
                   <td>{i!.count}</td>
-                  <td>{formatPln(i!.inPln, lang)}</td>
-                  <td>{formatPln(i!.outPln, lang)}</td>
+                  <td>{money(i!.inPln, i!.unvalued)}</td>
+                  <td>{money(i!.outPln, i!.unvalued)}</td>
+                  {anyUnvalued && <td>{i!.unvalued ?? 0}</td>}
                 </tr>
               ))}
             </tbody>

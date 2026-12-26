@@ -15,7 +15,7 @@ describe('recommendedActions (the "Rekomendowane dalsze czynności" of the addre
     const inflows = Array.from({ length: 5 }, (_, i) => flow({ direction: 'in', time: `2026-10-0${i + 1}T10:00:00Z` }));
     const a = recommendedActions(chainOf([flow({ counterparty: { address: 'G', category: 'PAYMENT_GATEWAY' } }), ...inflows]), { monitored: true, lang: 'pl' });
     expect(a.map((x) => x.key)).toEqual(['askOperatorAny', 'traceInflows', 'monitoringOn', 'keepEvidence']);
-    expect(a[1]!.params!.dates).toBe('01.10.2026 – 05.10.2026 (5 dni)');
+    expect(a[1]!.params!.dates).toBe('01.10.2026 - 05.10.2026 (5 dni)');
   });
 
   it('without chain data only monitoring and keeping the evidence remain; unvalued transfers ask for a repeat', () => {

@@ -14,12 +14,12 @@ describe('format', () => {
   it('formats PLN per language and shows a dash for unknown values', () => {
     expect(formatPln(70440, 'pl').replace(/\s/g, ' ')).toBe('70 440,00 zł');
     expect(formatPln(70440, 'en').replace(/\s/g, ' ')).toBe('PLN 70,440.00');
-    expect(formatPln(null, 'pl')).toBe('—');
+    expect(formatPln(null, 'pl')).toBe('-');
   });
 
   it('shows dates in Polish time whatever the machine zone is', () => {
     expect(formatDate('2026-11-04T23:30:00Z', 'pl')).toMatch(/5 lis 2026/); // already the 5th in Warsaw
-    expect(formatDate(null, 'pl')).toBe('—');
+    expect(formatDate(null, 'pl')).toBe('-');
   });
 
   it('keys addresses like the backend: EVM and bech32 case-insensitively, base58 exactly', () => {

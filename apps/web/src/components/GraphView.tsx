@@ -1,99 +1,156 @@
-import cytoscape, { type Core, type NodeDataDefinition } from 'cytoscape';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Band, EvidenceDto, RunResults } from '@/api/types';
 import { EvidenceItem } from '@/components/Ledger';
 import { CategoryTag } from '@/components/shared';
 import { BevelButton, CheckField, GroupBox, SunkenPanel } from '@/components/win/controls';
 import { GRAPH_COLOR as C } from '@/lib/bands';
-import { formatPln } from '@/lib/format';
-import { buildGraph, type GraphNode } from '@/lib/graph';
+import { formatPlnInt } from '@/lib/format';
+import { buildGraph, type GraphEdge, type GraphNode } from '@/lib/graph';
+import { FONT_PX, LABEL_PX, layoutGraph, type PlacedNode, type Wire } from '@/lib/graph-layout';
 
-const FONT = 'IBM Plex Mono, ui-monospace, monospace';
-/** Categories of cash-out services: their nodes and transfers use the alert colour. */
+type NodeData = GraphNode['data'];
+/** Categories of cash-out services: their boxes use the alert colour. */
 const CASH_CATEGORIES = ['CEX_CUSTODIAL', 'CEX_DEPOSIT', 'CASP_KANTOR', 'PAYMENT_GATEWAY', 'CRYPTO_CARD'];
 
-const STYLE: cytoscape.StylesheetJson = [
-  { selector: 'node', style: { label: 'data(label)', 'font-family': FONT, 'font-size': 11, color: C.ink, 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': '120px' } },
-  { selector: 'node[kind = "identifier"]', style: { shape: 'rectangle', 'background-color': C.navy, color: '#ffffff', width: 'label', height: 'label', padding: '10px' } },
-  { selector: 'node[kind = "identity"]', style: { shape: 'rectangle', 'background-color': C.face, 'border-width': 2, 'border-color': C.navy, width: 'label', height: 'label', padding: '10px' } },
-  { selector: 'node[kind = "source"]', style: { shape: 'rectangle', 'background-color': C.paper, 'border-width': 1, 'border-color': C.shadow, 'font-size': 10, width: 'label', height: 'label', padding: '7px' } },
-  { selector: 'node[kind = "address"]', style: { shape: 'ellipse', 'background-color': C.paper, 'border-width': 3, 'border-color': C.navy, width: 'label', height: 'label', padding: '12px' } },
-  { selector: 'node[kind = "counterparty"]', style: { shape: 'octagon', 'background-color': C.paper, 'border-width': 2, 'border-color': (n: cytoscape.NodeSingular) => (CASH_CATEGORIES.includes(n.data('category')) ? C.alert : C.shadow), width: 'label', height: 'label', padding: '12px', 'font-size': 10 } },
-  { selector: 'node[kind = "others"]', style: { shape: 'ellipse', 'background-color': C.face, 'border-width': 1, 'border-color': C.shadow, 'font-size': 10, width: 'label', height: 'label', padding: '10px' } },
-  { selector: 'node[?excluded]', style: { 'background-color': C.paper, 'border-style': 'dashed', 'border-color': C.alert, color: C.alert } },
-  { selector: 'node:selected', style: { 'underlay-color': C.navy, 'underlay-opacity': 0.25, 'underlay-padding': 6 } },
+function boxStyle(n: NodeData): { fill: string; stroke: string; text: string; width: number; dash?: string } {
+  if (n.excluded) return { fill: C.paper, stroke: C.alert, text: C.alert, width: 2, dash: '4 3' };
+  switch (n.kind) {
+    case 'identifier':
+      return { fill: C.navy, stroke: C.navy, text: C.paper, width: 1 };
+    case 'identity':
+      return { fill: C.face, stroke: C.navy, text: C.ink, width: 2 };
+    case 'address':
+      return { fill: C.paper, stroke: C.navy, text: C.ink, width: 2 };
+    case 'counterparty':
+      return { fill: C.paper, stroke: CASH_CATEGORIES.includes(String(n.category)) ? C.alert : C.shadow, text: C.ink, width: 2 };
+    case 'others':
+      return { fill: C.face, stroke: C.shadow, text: C.ink, width: 1 };
+    case 'source':
+      return { fill: C.paper, stroke: C.shadow, text: C.ink, width: 1 };
+  }
+}
 
-  { selector: 'edge', style: { 'curve-style': 'bezier', width: 1.5, 'line-color': C.shadow, 'target-arrow-color': C.shadow, 'source-arrow-color': C.shadow, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'font-size': 10, 'font-family': FONT, color: C.ink, 'text-background-color': C.face, 'text-background-opacity': 1, 'text-background-padding': '2px', 'text-rotation': 'autorotate' } },
-  { selector: 'edge[label]', style: { label: 'data(label)' } },
-  { selector: 'edge[kind = "linked"]', style: { width: 2.5, 'line-color': C.navy, 'target-arrow-color': C.navy } },
-  { selector: 'edge[kind = "mentioned_in"]', style: { width: 1, 'line-color': C.rule, 'target-arrow-color': C.rule } },
-  { selector: 'edge[kind = "transfer"]', style: { width: 1.5, 'line-color': C.shadow, 'target-arrow-color': C.shadow, 'source-arrow-color': C.shadow, 'target-arrow-shape': 'triangle' } },
-  { selector: 'edge[kind = "transfer"][dir = "in"]', style: { 'target-arrow-shape': 'none', 'source-arrow-shape': 'triangle' } },
-  { selector: 'edge[kind = "transfer"][dir = "both"]', style: { 'source-arrow-shape': 'triangle' } },
-  { selector: 'edge[kind = "published"]', style: { width: 2, 'line-color': C.navy, 'target-arrow-color': C.navy, 'line-style': 'dotted' } },
-  { selector: 'edge[?excluded]', style: { 'line-style': 'dashed', 'line-color': C.alert, 'target-arrow-color': C.alert, 'source-arrow-color': C.alert, color: C.alert } },
-];
+function wireStyle(e: GraphEdge['data']): { stroke: string; width: number; dash?: string } {
+  if (e.excluded) return { stroke: C.alert, width: 1, dash: '4 3' };
+  if (e.kind === 'linked' || e.kind === 'published') return { stroke: C.navy, width: 2 };
+  return e.kind === 'transfer' ? { stroke: C.ink, width: 1 } : { stroke: C.rule, width: 1 };
+}
 
-/** The link graph: identifiers, sources, addresses by category and counterparties; click a node for details. */
+/** A small filled arrow head at the end of a wire; money points to whoever received it. */
+function Head({ at, from, color }: { at: [number, number]; from: [number, number]; color: string }) {
+  const dir = Math.sign(at[0] - from[0]) || 1;
+  return <path d={`M${at[0]} ${at[1]} l${-7 * dir} -4 v8 z`} fill={color} />;
+}
+
+function WireView({ wire, faded }: { wire: Wire; faded: boolean }) {
+  const s = wireStyle(wire.edge);
+  const p = wire.points;
+  const money = wire.edge.kind === 'transfer';
+  return (
+    <g opacity={faded ? 0.2 : 1}>
+      <polyline points={p.map((q) => q.join(',')).join(' ')} fill="none" stroke={s.stroke} strokeWidth={s.width} strokeDasharray={s.dash} />
+      {money && wire.edge.dir !== 'in' && <Head at={p[p.length - 1]!} from={p[p.length - 2]!} color={s.stroke} />}
+      {money && wire.edge.dir !== 'out' && <Head at={p[0]!} from={p[1]!} color={s.stroke} />}
+    </g>
+  );
+}
+
+function LabelView({ wire, faded }: { wire: Wire; faded: boolean }) {
+  if (!wire.label) return null;
+  const { x, y, w, text } = wire.label;
+  return (
+    <g opacity={faded ? 0.2 : 1}>
+      <rect x={x - w / 2} y={y - 7} width={w} height={14} fill={C.paper} />
+      <text x={x} y={y + LABEL_PX * 0.35} textAnchor="middle" fontSize={LABEL_PX} fill={wire.edge.excluded ? C.alert : C.ink}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+function NodeView({ placed, selected, faded, onSelect, name }: { placed: PlacedNode; selected: boolean; faded: boolean; onSelect: () => void; name: string }) {
+  const { node, x, y, w, h, lines } = placed;
+  const s = boxStyle(node);
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      aria-label={`${name}: ${node.label}${node.sub ? `, ${node.sub}` : ''}`}
+      className="cursor-pointer outline-none [&:focus-visible>.ring]:opacity-100"
+      opacity={faded ? 0.35 : 1}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        onSelect();
+      }}
+    >
+      <rect className={`ring ${selected ? 'opacity-100' : 'opacity-0'}`} x={x - 3.5} y={y - 3.5} width={w + 7} height={h + 7} fill="none" stroke={C.ink} strokeWidth={1} strokeDasharray="1 1" />
+      <rect x={x + s.width / 2} y={y + s.width / 2} width={w - s.width} height={h - s.width} fill={s.fill} stroke={s.stroke} strokeWidth={s.width} strokeDasharray={s.dash} />
+      {lines.map((line, i) => (
+        <text key={i} x={x + w / 2} y={y + 5 + 15 * i + 11.5} textAnchor="middle" fontSize={FONT_PX} fontWeight={i === 0 && node.kind !== 'source' ? 600 : 400} fill={s.text}>
+          {line}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+/** The link graph: identifiers, addresses, sources and counterparties in columns. Select a box (mouse, Tab and Enter) for its details. */
 export function GraphView({ results, onOpenAddress }: { results: RunResults; onOpenAddress: (key: string) => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const container = useRef<HTMLDivElement>(null);
-  const cyRef = useRef<Core | null>(null);
   const [opts, setOpts] = useState({ showExcluded: true, showCounterparties: true, showSources: true });
-  const [selected, setSelected] = useState<NodeDataDefinition | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
 
-  const graph = useMemo(() => buildGraph(results, opts, { others: (count) => t('graph.others', { count }), pln: (v) => formatPln(v, lang) }), [results, opts, lang]);
-
-  useEffect(() => {
-    if (!container.current || graph.nodes.length === 0) return;
-    const cy = cytoscape({
-      container: container.current,
-      elements: [...graph.nodes, ...graph.edges],
-      style: STYLE,
-      // shortcut: force-directed layout is fine up to ~100 nodes; beyond that fold more counterparties into "others".
-      layout: { name: 'cose', animate: false, randomize: false, fit: true, padding: 30, nodeDimensionsIncludeLabels: true, idealEdgeLength: () => 90, nodeRepulsion: () => 12000, numIter: 1500 } as cytoscape.LayoutOptions,
-      minZoom: 0.2,
-      maxZoom: 2.5,
-    });
-    cy.on('tap', 'node', (e) => setSelected(e.target.data()));
-    cy.on('tap', (e) => e.target === cy && setSelected(null));
-    cyRef.current = cy;
-    setSelected(null);
-    return () => {
-      cy.destroy();
-      cyRef.current = null;
-    };
-  }, [graph]);
+  const layout = useMemo(
+    () =>
+      layoutGraph(
+        buildGraph(results, opts, {
+          others: (count) => t('graph.others', { count }),
+          pln: (v) => formatPlnInt(v, lang),
+          category: (c) => t(`categoryTags.${c}`, { defaultValue: c }),
+          unvalued: t('address.noValuation'),
+        }),
+      ),
+    [results, opts, lang, t],
+  );
+  const selected = layout.nodes.find((n) => n.node.id === picked)?.node ?? null;
+  const touches = (e: GraphEdge['data']) => !selected || e.source === selected.id || e.target === selected.id;
+  const near = new Set(selected ? [selected.id, ...layout.wires.filter((w) => touches(w.edge)).flatMap((w) => [w.edge.source, w.edge.target])] : []);
 
   return (
     <div className="flex flex-col gap-3.5">
-      <p className="m-0 max-w-[80ch] text-[14px] leading-relaxed">{t('graph.lead')}</p>
+      <p className="m-0 max-w-[100ch] text-[14px] leading-relaxed">{t('graph.lead')}</p>
       <div className="flex flex-wrap items-center gap-x-6">
         {(['showExcluded', 'showCounterparties', 'showSources'] as const).map((k) => (
           <CheckField key={k} id={`g-${k}`} checked={opts[k]} onChange={(v) => setOpts((o) => ({ ...o, [k]: v }))}>
             {t(`graph.${k}`)}
           </CheckField>
         ))}
-        <BevelButton onClick={() => cyRef.current?.fit(undefined, 30)}>{t('graph.fit')}</BevelButton>
       </div>
 
-      <div className="flex flex-wrap items-start gap-[22px]">
-        <SunkenPanel className="min-w-0 flex-[999_1_560px] overflow-hidden">
-          {graph.nodes.length === 0 ? (
-            <p className="m-0 p-10 text-center text-[14px] text-sub">{t('graph.empty')}</p>
-          ) : (
-            <div ref={container} className="h-[640px] w-full bg-paper" role="img" aria-label={t('graph.title')} data-testid="graph-canvas" />
-          )}
-        </SunkenPanel>
+      <SunkenPanel className="overflow-auto">
+        {layout.nodes.length === 0 ? (
+          <p className="m-0 p-10 text-center text-[14px] text-sub">{t('graph.empty')}</p>
+        ) : (
+          <svg width={layout.width} height={layout.height} role="group" aria-label={t('graph.title')} data-testid="graph-canvas" className="mx-auto block select-none" onClick={(e) => e.target === e.currentTarget && setPicked(null)}>
+            {layout.wires.map((w) => <WireView key={w.edge.id} wire={w} faded={!touches(w.edge)} />)}
+            {layout.wires.map((w) => <LabelView key={w.edge.id} wire={w} faded={!touches(w.edge)} />)}
+            {layout.nodes.map((n) => (
+              <NodeView key={n.node.id} placed={n} name={t(`graph.kind.${n.node.kind}`)} selected={n.node.id === picked} faded={!!selected && !near.has(n.node.id)} onSelect={() => setPicked((p) => (p === n.node.id ? null : n.node.id))} />
+            ))}
+          </svg>
+        )}
+      </SunkenPanel>
 
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-[22px]">
-          <GroupBox id="g-details" title={t('graph.details')}>
-            {selected ? <NodeDetails node={selected} results={results} onOpenAddress={onOpenAddress} /> : <p className="m-0 text-[14px] text-sub">{t('graph.selectHint')}</p>}
-          </GroupBox>
-          <Legend />
-        </div>
+      <div className="flex flex-wrap items-start gap-[22px]">
+        <GroupBox id="g-details" title={t('graph.details')} className="min-w-0 flex-[2_1_420px]">
+          <div aria-live="polite">{selected ? <NodeDetails node={selected} results={results} onOpenAddress={onOpenAddress} /> : <p className="m-0 text-[14px] text-sub">{t('graph.selectHint')}</p>}</div>
+        </GroupBox>
+        <Legend />
       </div>
     </div>
   );
@@ -106,16 +163,16 @@ function Legend() {
     ['identifier', <span key="a" className={`${sw} h-3.5 w-6 bg-navy`} />],
     ['identity', <span key="a" className={`${sw} h-3.5 w-6 border-2 border-navy bg-face`} />],
     ['source', <span key="a" className={`${sw} h-3.5 w-6 border border-shadow bg-paper`} />],
-    ['address', <span key="a" className={`${sw} size-4 rounded-full border-[3px] border-navy bg-paper`} />],
-    ['counterparty', <span key="a" className={`${sw} size-4 border-2 border-alert bg-paper`} />],
+    ['address', <span key="a" className={`${sw} h-3.5 w-6 border-2 border-navy bg-paper`} />],
+    ['counterparty', <span key="a" className={`${sw} h-3.5 w-6 border-2 border-alert bg-paper`} />],
     ['linked', <span key="a" className={`${sw} h-0 w-6 border-t-[3px] border-navy`} />],
     ['mentioned', <span key="a" className={`${sw} h-0 w-6 border-t border-rule`} />],
-    ['transfer', <span key="a" className={`${sw} h-0 w-6 border-t-2 border-shadow`} />],
-    ['excluded', <span key="a" className={`${sw} h-0 w-6 border-t-2 border-dashed border-alert`} />],
+    ['transfer', <span key="a" className={`${sw} h-0 w-6 border-t border-ink`} />],
+    ['excluded', <span key="a" className={`${sw} h-3.5 w-6 border-2 border-dashed border-alert bg-paper`} />],
   ];
   return (
-    <GroupBox id="g-legend" title={t('graph.legend')}>
-      <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[12px]">
+    <GroupBox id="g-legend" title={t('graph.legend')} className="min-w-0 flex-[3_1_560px]">
+      <ul className="m-0 grid list-none gap-x-6 gap-y-1.5 p-0 text-[12px] sm:grid-cols-2">
         {items.map(([k, swatch]) => (
           <li key={k} className="flex items-center gap-2">
             <span className="flex w-7 justify-center">{swatch}</span>
@@ -127,9 +184,8 @@ function Legend() {
   );
 }
 
-function NodeDetails({ node, results, onOpenAddress }: { node: NodeDataDefinition; results: RunResults; onOpenAddress: (key: string) => void }) {
+function NodeDetails({ node: d, results, onOpenAddress }: { node: NodeData; results: RunResults; onOpenAddress: (key: string) => void }) {
   const { t } = useTranslation();
-  const d = node as GraphNode['data'];
   const evidence = new Map<string, EvidenceDto>(results.evidence.map((e) => [e.id, e]));
   let body: React.ReactNode = null;
 
@@ -145,7 +201,7 @@ function NodeDetails({ node, results, onOpenAddress }: { node: NodeDataDefinitio
       <div className="flex flex-col gap-1 text-[14px]">
         <p className="m-0 font-semibold">{id.handle ?? id.name} <span className="font-normal text-sub">({id.platform})</span></p>
         <p className="m-0 text-sub">{t(`identities.relation.${id.relation}`)}</p>
-        {id.score && <p className="m-0">{t('graph.bestScore')}: <b>{id.score.score}</b> — {t(`bandNames.${id.score.band as Band}`)}</p>}
+        {id.score && <p className="m-0">{t('graph.bestScore')}: <b>{id.score.score}</b>, {t(`bandNames.${id.score.band as Band}`)}</p>}
       </div>
     );
   } else if (d.kind === 'address' || d.kind === 'counterparty') {
@@ -156,7 +212,7 @@ function NodeDetails({ node, results, onOpenAddress }: { node: NodeDataDefinitio
         <p className="m-0 font-semibold [overflow-wrap:anywhere]">{address}</p>
         <p className="m-0 text-sub">{t(`chains.${chain}`, { defaultValue: chain })}</p>
         {d.category && <p className="m-0"><CategoryTag category={String(d.category)} /></p>}
-        {d.score !== undefined && d.band && <p className="m-0">{t('graph.bestScore')}: <b>{d.score}</b> — {t(`bandNames.${d.band}`)}</p>}
+        {d.score !== undefined && d.band && <p className="m-0">{t('graph.bestScore')}: <b>{d.score}</b>, {t(`bandNames.${d.band}`)}</p>}
         {d.excluded && <p className="m-0 text-alert">{t('graph.excludedNote')}</p>}
         <div>
           <BevelButton compact onClick={() => onOpenAddress(d.ref)}>{t('graph.openAddress')}</BevelButton>

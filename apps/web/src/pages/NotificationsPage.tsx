@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useMarkNotificationsRead, useNotifications } from '@/api/client';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, EmptyState, GroupBox, LoadState, VtHeading } from '@/components/win/controls';
+import { BevelButton, EmptyState, GroupBox, Key, LoadState, VtHeading } from '@/components/win/controls';
 import { formatDateTime } from '@/lib/format';
 import { notificationText } from '@/lib/notifications';
 import { useShortcuts } from '@/lib/keys';
@@ -9,7 +9,7 @@ import { openDialog } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { navigate } from '@/router';
 
-/** "Powiadomienia" (F9): in-app notifications — a new address, a changed address, a threshold, a cash-out signal. Nothing is sent outside. */
+/** "Powiadomienia" (F9): in-app notifications (a new address, a changed address, a threshold, a cash-out signal). Nothing is sent outside. */
 export function NotificationsPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -32,8 +32,8 @@ export function NotificationsPage() {
       status={t('notifications.status', { count: unread })}
       toolbar={
         <>
-          <BevelButton onClick={() => navigate('/')}>F2 · {t('keys.short.F2')}</BevelButton>
-          <BevelButton onClick={() => navigate('/cases')}>F4 · {t('keys.short.F4')}</BevelButton>
+          <BevelButton onClick={() => navigate('/')}><Key id="F2" />{t('keys.short.F2')}</BevelButton>
+          <BevelButton onClick={() => navigate('/cases')}><Key id="F4" />{t('keys.short.F4')}</BevelButton>
           <BevelButton disabled={unread === 0 || markRead.isPending} onClick={() => markRead.mutate(undefined)}>
             {t('notifications.markAll')}
           </BevelButton>
@@ -66,7 +66,7 @@ export function NotificationsPage() {
                     {notificationText(t, lang, n)}
                   </span>
                   <span className="mt-0.5 block text-[12px] text-sub">
-                    {n.caseTitle ?? '—'} · {formatDateTime(n.createdAt, lang)}
+                    {n.caseTitle ? `${n.caseTitle}, ` : ''}{formatDateTime(n.createdAt, lang)}
                   </span>
                 </button>
               </li>

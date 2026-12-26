@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { useCase, useDemoChange, useDemoState, useSetSchedule, useStartRun } from '@/api/client';
+import { useCase, useDeleteCase, useDemoChange, useDemoState, useSetSchedule, useStartRun } from '@/api/client';
 import { SCHEDULE_OPTIONS, type CaseDetail } from '@/api/types';
 import { DEFAULT_RUN_OPTIONS, SourcePicker } from '@/components/SourcePicker';
 import { Particulars } from '@/components/shared';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, DataTable, EmptyState, ErrorNote, GroupBox, LoadState, VtHeading, inputClass } from '@/components/win/controls';
+import { BevelButton, DataTable, EmptyState, ErrorNote, GroupBox, Key, LoadState, VtHeading, inputClass } from '@/components/win/controls';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { useShortcuts } from '@/lib/keys';
 import { openDialog } from '@/lib/ui';
@@ -47,16 +47,16 @@ export function CasePage({ id }: { id: string }) {
   return (
     <Screen
       title={c ? t('case.windowTitle', { signature: c.signature }) : t('common.loading')}
-      windowLabel={c?.signature ?? '…'}
+      windowLabel={c?.signature ?? t('common.loading')}
       shortcuts={shortcuts}
       status={startRun.isPending ? t('start.busy') : t('start.ready')}
       toolbar={
         <>
-          <BevelButton onClick={() => navigate('/')}>F2 · {t('keys.short.F2')}</BevelButton>
+          <BevelButton onClick={() => navigate('/')}><Key id="F2" />{t('keys.short.F2')}</BevelButton>
           <BevelButton primary disabled={!canRun} onClick={run}>
-            F5 · {c && c.runs.length > 0 ? t('case.runAgain') : t('case.runNow')}
+            <Key id="F5" />{c && c.runs.length > 0 ? t('case.runAgain') : t('case.runNow')}
           </BevelButton>
-          <BevelButton onClick={() => navigate('/cases')}>Esc · {t('keys.short.F4')}</BevelButton>
+          <BevelButton onClick={() => navigate('/cases')}><Key id="Esc" />{t('keys.short.F4')}</BevelButton>
         </>
       }
     >
@@ -69,8 +69,9 @@ export function CasePage({ id }: { id: string }) {
             <p className="m-0 text-[15px] font-semibold">{c.title}</p>
             <Particulars
               items={[
-                { label: t('case.basis'), value: c.basis ?? '—' },
+                { label: t('case.basis'), value: c.basis ?? '-' },
                 { label: t('case.createdAt'), value: `${formatDate(c.createdAt, lang)}; ${t('case.createdBy').toLowerCase()}: ${c.createdBy}` },
+                { label: t('case.kept'), value: c.retentionDays ? t('case.keptUntil', { date: formatDate(new Date(Date.parse(c.createdAt) + c.retentionDays * 86_400_000).toISOString(), lang) }) : t('case.keptForever') },
               ]}
             />
           </div>
@@ -164,6 +165,7 @@ export function CasePage({ id }: { id: string }) {
                   </div>
                 </GroupBox>
               )}
+              <RemoveCase id={id} signature={c.signature} />
             </div>
           </div>
 
@@ -177,5 +179,32 @@ export function CasePage({ id }: { id: string }) {
         </>
       )}
     </Screen>
+  );
+}
+
+/** Deleting a case with everything found for it: one question first, because it cannot be undone. */
+function RemoveCase({ id, signature }: { id: string; signature: string }) {
+  const { t } = useTranslation();
+  const [asked, setAsked] = useState(false);
+  const remove = useDeleteCase();
+  return (
+    <GroupBox id="c-remove" title={t('case.remove.title')}>
+      <p className="m-0 mb-2 text-[13px] leading-relaxed">{t('case.remove.hint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {asked ? (
+          <>
+            <BevelButton autoFocus onClick={() => setAsked(false)}>
+              {t('case.remove.cancel')}
+            </BevelButton>
+            <BevelButton className="text-alert" disabled={remove.isPending} onClick={() => remove.mutate(id, { onSuccess: () => navigate('/cases') })}>
+              {t('case.remove.confirm', { signature })}
+            </BevelButton>
+          </>
+        ) : (
+          <BevelButton onClick={() => setAsked(true)}>{t('case.remove.ask')}</BevelButton>
+        )}
+      </div>
+      {remove.isError && <ErrorNote title={t('form.errors.server')} message={remove.error.message} />}
+    </GroupBox>
   );
 }

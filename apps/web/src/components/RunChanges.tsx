@@ -44,7 +44,7 @@ export function RunChanges({ runId }: { runId: string }) {
                   <b>{s.title ?? s.platform ?? s.url}</b>: {t(`changes.sourceKind.${s.kind}`)}{' '}
                   <span className={mono}>
                     {s.from.length > 0 && `${addrs(s.from)} → `}
-                    {addrs(s.to) || '—'}
+                    {addrs(s.to) || '-'}
                   </span>
                 </li>
               ))}
@@ -56,7 +56,7 @@ export function RunChanges({ runId }: { runId: string }) {
                 <li key={`${a.chain}:${a.address}`} className="flex flex-wrap items-center gap-2">
                   <span className={mono}>{addr(a)}</span>
                   {a.category && <CategoryTag category={a.category} />}
-                  {a.excluded ? <Tag alert>{t('bandNames.EXCLUDED')}</Tag> : a.bestScore !== null && <span className="text-sub">{a.bestScore}/100</span>}
+                  {a.excluded ? <Tag alert>{t('bandNames.EXCLUDED')}</Tag> : a.bestScore !== null && <span className="text-sub">{a.bestScore}%</span>}
                 </li>
               ))}
             </Group>
@@ -75,7 +75,7 @@ export function RunChanges({ runId }: { runId: string }) {
             <Group title={t('changes.scoreChanges')}>
               {d.scoreChanges.map((s) => (
                 <li key={`${s.identifier.type}:${s.identifier.value}:${s.address}`}>
-                  <span className={mono}>{addr(s)}</span> · {s.identifier.value}:{' '}
+                  <span className={mono}>{addr(s)}</span>, {s.identifier.value}:{' '}
                   <b>
                     {s.fromScore === null ? t('changes.newLink') : s.fromScore} → {s.toScore === null ? t('changes.linkGone') : s.toScore}
                   </b>
@@ -107,7 +107,7 @@ export function RunChanges({ runId }: { runId: string }) {
               {d.newTransactions.map((x) => (
                 <li key={`${x.chain}:${x.address}`}>
                   <span className={mono}>{addr(x)}</span>: {t('changes.txCount', { count: x.count })}, {formatDateTime(x.firstAt, lang)}
-                  {x.firstAt !== x.lastAt && ` – ${formatDateTime(x.lastAt, lang)}`}
+                  {x.firstAt !== x.lastAt && ` - ${formatDateTime(x.lastAt, lang)}`}
                   {x.isNewAddress && <span className="text-sub"> ({t('changes.newAddress')})</span>}
                 </li>
               ))}
@@ -117,7 +117,7 @@ export function RunChanges({ runId }: { runId: string }) {
             <Group title={t('changes.newThresholds')}>
               {d.newThresholds.map((x) => (
                 <li key={`${x.chain}:${x.address}:${x.thresholdEur}:${x.kind}`}>
-                  <span className={mono}>{addr(x)}</span>: <b className="text-alert">{formatEurInt(x.thresholdEur, lang)}</b> — {t(`changes.thresholdKind.${x.kind}`)}, {formatDateTime(x.at, lang)}
+                  <span className={mono}>{addr(x)}</span>: <b className="text-alert">{formatEurInt(x.thresholdEur, lang)}</b>, {t(`changes.thresholdKind.${x.kind}`)}, {formatDateTime(x.at, lang)}
                 </li>
               ))}
             </Group>
@@ -127,7 +127,7 @@ export function RunChanges({ runId }: { runId: string }) {
               {d.valuationCompleted!.map((v) => (
                 <li key={`${v.chain}:${v.address}`}>
                   <span className={mono}>{addr(v)}</span>: {t('changes.valuationNote', { count: v.previouslyUnvalued })}{' '}
-                  {v.thresholds.map((x) => `${formatEurInt(x.thresholdEur, lang)} — ${t(`changes.thresholdKind.${x.kind}`)}, ${formatDateTime(x.at, lang)}`).join('; ')}
+                  {v.thresholds.map((x) => `${formatEurInt(x.thresholdEur, lang)}, ${t(`changes.thresholdKind.${x.kind}`)}, ${formatDateTime(x.at, lang)}`).join('; ')}
                 </li>
               ))}
             </Group>

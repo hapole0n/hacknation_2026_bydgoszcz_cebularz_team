@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useCase, useRun } from '@/api/client';
 import { GraphView } from '@/components/GraphView';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, BevelLink, LoadState, VtHeading } from '@/components/win/controls';
+import { BevelButton, BevelLink, Key, LoadState, VtHeading } from '@/components/win/controls';
 import { useShortcuts } from '@/lib/keys';
 import { downloadPdf } from '@/lib/run';
 import { openDialog } from '@/lib/ui';
@@ -20,7 +20,7 @@ export function GraphPage({ id }: { id: string }) {
     { id: 'F7', label: t('keys.short.F7'), onClick: () => downloadPdf(id) },
     { id: 'Esc', label: t('keys.short.back'), to: back },
   ];
-  const signature = kase.data?.signature ?? '…';
+  const signature = kase.data?.signature ?? '...';
   return (
     <Screen
       title={t('graph.windowTitle', { signature })}
@@ -30,8 +30,8 @@ export function GraphPage({ id }: { id: string }) {
       status={t('graph.status')}
       toolbar={
         <>
-          <BevelLink to={back}>← Esc · {t('address.backToResult')}</BevelLink>
-          <BevelButton primary onClick={() => downloadPdf(id)}>F7 · {t('keys.short.F7')}</BevelButton>
+          <BevelLink to={back}><Key id="Esc" />{t('address.backToResult')}</BevelLink>
+          <BevelButton primary onClick={() => downloadPdf(id)}><Key id="F7" />{t('keys.short.F7')}</BevelButton>
         </>
       }
     >
