@@ -28,7 +28,7 @@ To moje zgłoszenie na HackNation 2026 w Bydgoszczy, do zadania Ministerstwa Fin
 | W drugą stronę, od adresu do kont | 3 konta, które go opublikowały, z ocenami 90, 90 i 75 |
 | Czas jednej analizy | 0,1 s, mediana z 10 przebiegów na 2 rdzeniach, strony lokalne |
 | Raport | 12 rozdziałów, 15 stron w PDF, ta sama treść w JSON |
-| Testy | 533 zaliczonych, 8 testów na żywo uruchamia się osobno |
+| Testy | 533 zaliczone, 8 testów na żywo uruchamia się osobno |
 | Ta sama sprawa w prawdziwej przeglądarce | 9 sprawdzeń, od formularza do pliku PDF |
 
 Liczby pochodzą z pliku [`results.json`](results.json), który zapisuje `node scripts/with-program.mjs node scripts/demo-results.mjs --tests`. Strony tworzą mały syntetyczny internet, który jest częścią repozytorium. Tabela mówi więc, jak metoda działa na sprawie o znanej odpowiedzi, a nie, ile znalazłaby o prawdziwej osobie.
