@@ -211,9 +211,9 @@ function Totals({ ind, lang }: { ind: Indicators; lang: string }) {
   // Money that could not be valued is never shown as 0,00 zł.
   const money = (pln: number, eur: number) => (ind.totals.unvalued > 0 && pln === 0 ? t('address.noValuation') : `≈ ${formatPln(pln, lang)}${eur ? ` (≈ ${formatEur(eur, lang)})` : ''}`);
   const tile = (label: string, big: string, small: string, alert = false) => (
-    <div className="flex flex-col gap-1 border-l border-dashed border-rule px-4 py-3 first:border-l-0">
+    <div className="flex min-w-0 flex-col gap-1 border-l border-dashed border-rule px-4 py-3 first:border-l-0 max-sm:px-2.5">
       <span className={cn('text-[12px] font-semibold', alert && 'text-alert')}>{label}</span>
-      <span className={cn('font-vt text-[34px] leading-none', alert ? 'text-alert' : 'text-navy')}>{big}</span>
+      <span className={cn('font-vt text-[26px] leading-none sm:text-[34px]', alert ? 'text-alert' : 'text-navy')}>{big}</span>
       <span className="text-[13px]">{small}</span>
     </div>
   );

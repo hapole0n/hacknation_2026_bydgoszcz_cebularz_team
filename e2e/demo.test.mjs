@@ -52,6 +52,25 @@ test('the analysis gives the expected scores and rules four addresses out', asyn
   await page.getByText('Excluded from attribution to a person (4)').first().waitFor();
 });
 
+test('the taskbar calls the data synthetic on a synthetic run and nowhere else', async () => {
+  const bar = page.locator('footer', { hasText: 'Powered by Etherscan.io APIs' });
+  await bar.getByText('PROTOTYPE, SYNTHETIC DATA').waitFor();
+  const other = await page.context().newPage();
+  // the same run as if its transfers had come from the live blockchains
+  await other.route('**/api/runs/*', async (route) => {
+    const answer = await (await route.fetch()).json();
+    answer.run.paramsJson.chain = 'live';
+    await route.fulfill({ json: answer });
+  });
+  const otherBar = other.locator('footer', { hasText: 'Powered by Etherscan.io APIs' });
+  for (const path of [run, '/']) {
+    await other.goto(`${WEB_URL}${path}`);
+    await (path === '/' ? other.locator('#q') : other.locator('#dlaczego')).waitFor();
+    assert.match(await otherBar.innerText(), /PROTOTYPE(?!, SYNTHETIC)/);
+  }
+  await other.close();
+});
+
 test('a score opens its reasons, and the points add up', async () => {
   await page.locator('button', { hasText: 'Reasoning' }).nth(4).click();
   const text = await page.locator('section, aside, div', { has: page.locator('#dlaczego') }).last().innerText();
@@ -89,6 +108,18 @@ test('a replaced address on the profile page is reported by the next analysis', 
   const changes = page.locator('section', { has: page.locator('#zmiany') }).last();
   await changes.getByText(short(addresses.A1.address)).first().waitFor();
   assert.match(await changes.innerText(), new RegExp(`${short(addresses.A1.address)} → ETH ${short(addresses.A2.address)}`));
+});
+
+test('no screen of a run is wider than a phone of 390 pixels', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['', '/graph', `/address/TRON/${addresses.T1.address}`, '/report']) {
+    await page.goto(`${WEB_URL}${run}${path}`);
+    await page.locator('main h1, main h2, article').first().waitFor();
+    await page.waitForTimeout(300);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(wide <= 390, `${path || 'result'}: ${wide} px`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/phone${path.slice(0, 5).replace('/', '-')}.png`, fullPage: true });
+  }
 });
 
 test('the page asks nobody but the program and reports no errors', () => {

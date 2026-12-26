@@ -3,7 +3,8 @@
     "language": "Language",
     "notFound": "No such page",
     "notFoundBody": "The address is wrong or the case was removed.",
-    "prototype": "PROTOTYPE, SYNTHETIC DATA",
+    "prototype": "PROTOTYPE",
+    "syntheticData": "SYNTHETIC DATA",
     "time": "Time"
   },
   "common": {

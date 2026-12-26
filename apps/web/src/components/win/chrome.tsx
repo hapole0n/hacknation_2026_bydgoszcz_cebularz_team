@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNotifications } from '@/api/client';
+import { useNotifications, useRun } from '@/api/client';
 import { BevelButton, BevelLink, ChildWindow, inputClass } from '@/components/win/controls';
 import { APP_NAME } from '@/config/app';
 import { LANGUAGES } from '@/i18n';
+import { isSyntheticRun } from '@/lib/run';
 import { ANALYST_KEY, altCombo, clearReserved, openDialog, useDialog, useKeyLabel, useNotice, useOpenWindow, useOpenWindows, useReservedKeys } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { Link, navigate, usePath } from '@/router';
@@ -208,7 +209,14 @@ function ShortcutBar({ items, status }: { items: ShortcutItem[]; status?: ReactN
 
 const clock = () => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(new Date());
 
-function Taskbar() {
+/** "SYNTHETIC DATA" stands only on the screens of a run for which it is true. */
+function SyntheticMark({ runId }: { runId: string }) {
+  const { t } = useTranslation();
+  const run = useRun(runId);
+  return run.data && isSyntheticRun(run.data.run.paramsJson) ? <>, {t('app.syntheticData')}</> : null;
+}
+
+function Taskbar({ runId }: { runId?: string }) {
   const { t } = useTranslation();
   const path = usePath();
   const windows = useOpenWindows();
@@ -228,7 +236,10 @@ function Taskbar() {
         </BevelLink>
       ))}
       <div className="cell ml-auto flex min-h-[36px] flex-wrap items-center gap-x-3.5 gap-y-1 px-3 text-[13px]">
-        <span className="font-semibold text-navy">{t('app.prototype')}</span>
+        <span className="font-semibold text-navy">
+          {t('app.prototype')}
+          {runId && <SyntheticMark runId={runId} />}
+        </span>
         <span>Powered by Etherscan.io APIs</span>
         <span aria-label={t('app.time')}>{time}</span>
       </div>
@@ -395,7 +406,7 @@ export function Screen({ title, windowLabel, toolbar, shortcuts, status, runId, 
           <ShortcutBar items={shortcuts} status={status} />
         </div>
       </div>
-      <Taskbar />
+      <Taskbar runId={runId} />
       <Dialogs />
     </div>
   );

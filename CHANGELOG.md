@@ -18,6 +18,8 @@ Changed after the event, while I was checking every claim of the documentation a
 - In Docker the links to the evidence open in the browser.
 - The pages of an address come in the order in which they were read. Before, the order was random, so the graph of the same case looked different after every analysis.
 - `pnpm dev` takes the ports from `.env`. Before, the page looked for the API on port 3000 only.
+- The taskbar says "SYNTHETIC DATA" only on a run that used nothing but the synthetic pages and transfers. Before, it said so on every screen, also after an analysis with live sources.
+- On a phone the amounts of the address card stay in their boxes and long group titles no longer cover the text.
 - File references go on after `KR/2026/9999`.
 - A crossed threshold is described with both ways of crossing it: one transfer, and the sum of the transfers to cash-out services.
 - Transfers without a price are named in every sum. Before, some places showed them as 0.00.
@@ -26,7 +28,7 @@ Changed after the event, while I was checking every claim of the documentation a
 
 - Deleting a case by hand and after its retention time. The time used to be stored and ignored.
 - The calculation behind every PLN value: amount, price in USD, NBP rate and its date, on the address card and in the report.
-- A link graph in columns that can be read and used from the keyboard. It replaces a graph library, so the JavaScript of the page went from 1,003 kB to 563 kB.
+- A link graph in columns that can be read and used from the keyboard. It replaces a graph library, so the JavaScript of the page went from 1,003 kB to 564 kB.
 - A warning before the analysis when no ticked source looks an identifier up.
 - `pnpm test:live` for the sources that need no key, `pnpm typecheck` for the tests, tests with random addresses, tests of the graph layout and of this documentation.
 - `pnpm test:e2e`, the demo case in a real browser from the form to the PDF, also in CI. It asks no other host: the pages and the NBP rates are recorded.

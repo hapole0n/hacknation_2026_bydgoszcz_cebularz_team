@@ -3,7 +3,8 @@
     "language": "Język",
     "notFound": "Nie ma takiej strony",
     "notFoundBody": "Adres jest nieprawidłowy albo sprawa została usunięta.",
-    "prototype": "PROTOTYP, DANE SYNTETYCZNE",
+    "prototype": "PROTOTYP",
+    "syntheticData": "DANE SYNTETYCZNE",
     "time": "Godzina"
   },
   "common": {

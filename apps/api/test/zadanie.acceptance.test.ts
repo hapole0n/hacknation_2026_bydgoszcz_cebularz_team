@@ -407,8 +407,8 @@ describe('Z-21 to Z-28: technical requirements (task section 5)', () => {
 
   it('Z-28 the README describes the project, its results, how it works, how to run it, its limits and its licence, in English and Polish', () => {
     for (const [file, chapters] of [
-      ['README.md', ['Results of the demo case', 'How it works', 'How the score is computed', 'What went wrong and what I changed', 'How to run it', 'What is in the repository', 'Limits', 'About']],
-      ['README.pl.md', ['Wyniki sprawy demonstracyjnej', 'Jak to działa', 'Jak liczony jest wskaźnik pewności', 'Co poszło źle i co zmieniłem', 'Jak uruchomić', 'Co jest w repozytorium', 'Ograniczenia', 'O projekcie']],
+      ['README.md', ['Results of the demo case', 'How it works', 'How the score is computed', 'What went wrong and what I changed', 'How to run it', 'What is in the repository', 'Who it is for', 'Limits', 'About']],
+      ['README.pl.md', ['Wyniki sprawy demonstracyjnej', 'Jak to działa', 'Jak liczony jest wskaźnik pewności', 'Co poszło źle i co zmieniłem', 'Jak uruchomić', 'Co jest w repozytorium', 'Dla kogo', 'Ograniczenia', 'O projekcie']],
     ] as const) {
       const readme = read(file);
       expect([...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]), file).toEqual(chapters);

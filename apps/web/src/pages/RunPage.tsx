@@ -186,6 +186,13 @@ function Link5({ id, label }: { id: string; label: string }) {
 
 // ---- the addresses assigned to the person, with the reasoning ---------------------------------------------------------
 
+/** On a narrow screen the reasons stand below the list, out of sight: bring them up. */
+const showReasons = () =>
+  requestAnimationFrame(() => {
+    const panel = document.getElementById('dlaczego');
+    if (panel && panel.getBoundingClientRect().top > window.innerHeight) panel.scrollIntoView();
+  });
+
 function AssignedSection({ view, runId, selectedKey, setSelectedKey, linkId, setLinkId, assignedCount, children }: { view: RunView; runId: string; selectedKey: string | null; setSelectedKey: (k: string) => void; linkId: string | null; setLinkId: (id: string) => void; assignedCount: number; children?: ReactNode }) {
   const { t } = useTranslation();
   const rows = view.rows;
@@ -209,7 +216,7 @@ function AssignedSection({ view, runId, selectedKey, setSelectedKey, linkId, set
                   <span />
                 </div>
                 {rows.map((r) => (
-                  <AssignedRow key={r.key} row={r} selected={r.key === selected?.key} onPick={() => setSelectedKey(r.key)} />
+                  <AssignedRow key={r.key} row={r} selected={r.key === selected?.key} onPick={() => { setSelectedKey(r.key); showReasons(); }} />
                 ))}
               </div>
             </div>

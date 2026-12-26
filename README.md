@@ -8,7 +8,7 @@ English | [Polski](README.pl.md)
 
 # KROPKA
 
-KROPKA looks for the person behind a crypto address and uses only public sources. In the demo case it reads 13 pages, finds 10 addresses and links 3 of them to the person with a score of 95 or more out of 100, each point with its reason. This is one analysis, filmed in the running program:
+KROPKA looks for the person behind a crypto address and uses only public sources. In the demo case, about an invented person, it reads 13 pages, finds 10 addresses and links 3 of them to the person with a score of 95 or more out of 100, each point with its reason. This is one analysis, filmed in the running program:
 
 ![One analysis from the form to the report: typing the identifiers, the result, the reasons of a score, the graph, the address card, the report](docs/assets/demo.en.webp)
 
@@ -28,10 +28,10 @@ It is my entry for HackNation 2026 in Bydgoszcz, for a task of the Polish Minist
 | The other direction, from an address to accounts | 3 accounts that published it, with scores 90, 90 and 75 |
 | Time of one analysis | 0.1 s, median of 10 runs on 2 cores, local pages |
 | Report | 12 chapters, 15 pages in PDF, the same content as JSON |
-| Tests | 531 passed, 8 live ones run on request |
-| The same case in a real browser | 7 checks, from the form to the PDF |
+| Tests | 533 passed, 8 live ones run on request |
+| The same case in a real browser | 9 checks, from the form to the PDF |
 
-The numbers come from [`results.json`](results.json), which `pnpm demo:results --tests` writes. The pages are a small synthetic internet that is part of the repository. The table therefore says how the method works on a case with a known answer, and nothing about how much it would find on a real person.
+The numbers come from [`results.json`](results.json), which `node scripts/with-program.mjs node scripts/demo-results.mjs --tests` writes. The pages are a small synthetic internet that is part of the repository. The table therefore says how the method works on a case with a known answer, and nothing about how much it would find on a real person.
 
 ## How it works
 
@@ -86,7 +86,7 @@ After the event I checked every sentence of the documentation against the code. 
 | A redirect to another host took the API key along | Keys are dropped when the host changes |
 | In Docker every link to the evidence led to a host that only the containers know | Links use the address the browser can open |
 | The retention time of a case was stored and never applied, and no case could be deleted | Expired cases are deleted, a button deletes one at once |
-| Boxes and labels of the link graph covered each other | My own layout in columns, with tests that nothing overlaps; the page needs 563 kB of JavaScript instead of 1,003 kB |
+| Boxes and labels of the link graph covered each other | My own layout in columns, with tests that nothing overlaps; the page needs 564 kB of JavaScript instead of 1,003 kB |
 | The address card named an NBP rate for ETH, which the bank does not publish | It shows amount, price in USD, NBP rate of the dollar and its date |
 
 ## How to run it
@@ -111,7 +111,7 @@ docker compose up -d db    # or your own PostgreSQL 16
 pnpm build
 pnpm --filter api exec prisma migrate deploy
 pnpm sandbox &    # the synthetic pages on port 8088
-pnpm dev          # http://localhost:5173
+pnpm dev          # http://localhost:5173, the API needs up to half a minute more
 pnpm test         # core, web and API, needs the database
 pnpm test:e2e     # the demo case in Chrome, needs `pnpm build` and the database
 pnpm test:live    # asks NBP, mempool.space, an Ethereum node and the web archive
@@ -132,6 +132,10 @@ Real sources are ticked in the form, one analysis at a time. Ethereum and TRON n
 | `docs` | architecture, score, sources, ethics and law, [requirements of the task](docs/requirements.md), [interface](docs/interface.md) |
 | `docs/pitch` | [slides](docs/pitch/KROPKA_HackNation2026.pdf) and a [two-minute film](docs/pitch/KROPKA_demo.mp4), in Polish |
 | `scripts`, `tools` | synthetic data, licences, results, pictures |
+
+## Who it is for
+
+KROPKA was made for analysts of the tax administration who have a legal basis for processing personal data. It must not be used to look for private people out of curiosity, to harass or expose anybody, or to accuse somebody because of a score. A score is a reason to check further, not evidence. The rules I set are in [ethics and law](docs/ethics-and-law.md).
 
 ## Limits
 

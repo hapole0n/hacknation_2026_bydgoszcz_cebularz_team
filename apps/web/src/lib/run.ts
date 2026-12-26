@@ -3,6 +3,9 @@ import type { AddressDto, Band, ChainDto, EvidenceDto, Indicators, LinkDto, RunR
 import { BAND_ORDER } from '@/lib/bands';
 import { addressKey, formatDate, formatEur } from '@/lib/format';
 
+/** Did the run see nothing but the synthetic pages and transfers of the demo? One live source, or live blockchain data, and it did not. */
+export const isSyntheticRun = (p: RunResults['run']['paramsJson']) => p.chain !== 'live' && p.connectors.every((c) => c === 'sandbox');
+
 export const keyOf = (chain: string, address: string) => `${chain}:${addressKey(address)}`;
 
 /** One address assigned to the person: its best link decides the score; the other identifiers that point to it are `links`. */

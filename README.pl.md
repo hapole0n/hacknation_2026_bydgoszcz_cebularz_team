@@ -8,7 +8,7 @@
 
 # KROPKA
 
-KROPKA szuka osoby, która stoi za adresem kryptowalutowym, i korzysta tylko z jawnych źródeł. W sprawie demonstracyjnej czyta 13 stron, znajduje 10 adresów i trzy z nich łączy z osobą z oceną co najmniej 95 na 100, a każdy punkt ma swoje uzasadnienie. Tak wygląda jedna analiza, nagrana w działającym programie:
+KROPKA szuka osoby, która stoi za adresem kryptowalutowym, i korzysta tylko z jawnych źródeł. W sprawie demonstracyjnej o zmyślonej osobie czyta 13 stron, znajduje 10 adresów i trzy z nich łączy z osobą z oceną co najmniej 95 na 100, a każdy punkt ma swoje uzasadnienie. Tak wygląda jedna analiza, nagrana w działającym programie:
 
 ![Jedna analiza od formularza do raportu: wpisywanie identyfikatorów, wynik, uzasadnienie oceny, graf, karta adresu, raport](docs/assets/demo.pl.webp)
 
@@ -28,10 +28,10 @@ To moje zgłoszenie na HackNation 2026 w Bydgoszczy, do zadania Ministerstwa Fin
 | W drugą stronę, od adresu do kont | 3 konta, które go opublikowały, z ocenami 90, 90 i 75 |
 | Czas jednej analizy | 0,1 s, mediana z 10 przebiegów na 2 rdzeniach, strony lokalne |
 | Raport | 12 rozdziałów, 15 stron w PDF, ta sama treść w JSON |
-| Testy | 531 zaliczonych, 8 testów na żywo uruchamia się osobno |
-| Ta sama sprawa w prawdziwej przeglądarce | 7 sprawdzeń, od formularza do pliku PDF |
+| Testy | 533 zaliczonych, 8 testów na żywo uruchamia się osobno |
+| Ta sama sprawa w prawdziwej przeglądarce | 9 sprawdzeń, od formularza do pliku PDF |
 
-Liczby pochodzą z pliku [`results.json`](results.json), który zapisuje `pnpm demo:results --tests`. Strony tworzą mały syntetyczny internet, który jest częścią repozytorium. Tabela mówi więc, jak metoda działa na sprawie o znanej odpowiedzi, a nie, ile znalazłaby o prawdziwej osobie.
+Liczby pochodzą z pliku [`results.json`](results.json), który zapisuje `node scripts/with-program.mjs node scripts/demo-results.mjs --tests`. Strony tworzą mały syntetyczny internet, który jest częścią repozytorium. Tabela mówi więc, jak metoda działa na sprawie o znanej odpowiedzi, a nie, ile znalazłaby o prawdziwej osobie.
 
 ## Jak to działa
 
@@ -86,7 +86,7 @@ Po wydarzeniu porównałem każde zdanie dokumentacji z kodem. To są prawdziwe 
 | Przekierowanie na inny serwer zabierało ze sobą klucz API | Klucz odpada, gdy zmienia się serwer |
 | W Dockerze każdy link do dowodu prowadził do serwera znanego tylko kontenerom | Linki mają adres, który otwiera przeglądarka |
 | Czas przechowywania sprawy był zapisywany, ale nic go nie pilnowało, a sprawy nie dało się usunąć | Sprawy po terminie są usuwane, a przycisk usuwa sprawę od razu |
-| Pola i podpisy grafu powiązań zasłaniały się nawzajem | Własny układ w kolumnach z testami, że nic się nie nakłada; strona potrzebuje 563 kB JavaScriptu zamiast 1003 kB |
+| Pola i podpisy grafu powiązań zasłaniały się nawzajem | Własny układ w kolumnach z testami, że nic się nie nakłada; strona potrzebuje 564 kB JavaScriptu zamiast 1003 kB |
 | Karta adresu podawała kurs NBP dla ETH, którego bank nie ogłasza | Pokazuje kwotę, cenę w USD, kurs dolara w NBP i jego datę |
 
 ## Jak uruchomić
@@ -111,7 +111,7 @@ docker compose up -d db    # albo własny PostgreSQL 16
 pnpm build
 pnpm --filter api exec prisma migrate deploy
 pnpm sandbox &    # syntetyczne strony na porcie 8088
-pnpm dev          # http://localhost:5173
+pnpm dev          # http://localhost:5173, API wstaje do pół minuty później
 pnpm test         # core, web i API, potrzebna baza
 pnpm test:e2e     # sprawa demonstracyjna w Chrome, potrzebne `pnpm build` i baza
 pnpm test:live    # pyta NBP, mempool.space, węzeł Ethereum i archiwum stron
@@ -132,6 +132,10 @@ Prawdziwe źródła zaznacza się w formularzu, osobno dla każdej analizy. Ethe
 | `docs` | architektura, ocena, źródła, etyka i prawo, [wymagania zadania](docs/requirements.md), [interfejs](docs/interface.md) |
 | `docs/pitch` | [slajdy](docs/pitch/KROPKA_HackNation2026.pdf) i [dwuminutowy film](docs/pitch/KROPKA_demo.mp4), po polsku |
 | `scripts`, `tools` | dane syntetyczne, licencje, wyniki, obrazy |
+
+## Dla kogo
+
+KROPKA powstała dla analityków administracji skarbowej, którzy mają podstawę prawną do przetwarzania danych osobowych. Nie wolno jej używać do szukania prywatnych osób z ciekawości, do nękania lub ujawniania kogokolwiek ani do oskarżania na podstawie samej oceny. Ocena jest powodem do dalszego sprawdzenia, a nie dowodem. Zasady są w dokumencie [etyka i prawo](docs/ethics-and-law.md) (po angielsku).
 
 ## Ograniczenia
 
