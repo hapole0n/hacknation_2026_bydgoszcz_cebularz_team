@@ -17,6 +17,7 @@ Changed after the event, while I was checking every claim of the documentation a
 - API keys are dropped when a redirect leads to another host.
 - In Docker the links to the evidence open in the browser.
 - The pages of an address come in the order in which they were read. Before, the order was random, so the graph of the same case looked different after every analysis.
+- `pnpm dev` takes the ports from `.env`. Before, the page looked for the API on port 3000 only.
 - File references go on after `KR/2026/9999`.
 - A crossed threshold is described with both ways of crossing it: one transfer, and the sum of the transfers to cash-out services.
 - Transfers without a price are named in every sum. Before, some places showed them as 0.00.
