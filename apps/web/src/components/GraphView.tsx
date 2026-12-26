@@ -60,9 +60,9 @@ function LabelView({ wire, faded }: { wire: Wire; faded: boolean }) {
   if (!wire.label) return null;
   const { x, y, w, text } = wire.label;
   return (
-    <g opacity={faded ? 0.2 : 1}>
+    <g>
       <rect x={x - w / 2} y={y - 7} width={w} height={14} fill={C.paper} />
-      <text x={x} y={y + LABEL_PX * 0.35} textAnchor="middle" fontSize={LABEL_PX} fill={wire.edge.excluded ? C.alert : C.ink}>
+      <text x={x} y={y + LABEL_PX * 0.35} textAnchor="middle" fontSize={LABEL_PX} fill={wire.edge.excluded ? C.alert : C.ink} opacity={faded ? 0.3 : 1}>
         {text}
       </text>
     </g>

@@ -258,7 +258,7 @@ function AssignedRow({ row, selected, onPick }: { row: AddressRow; selected: boo
     <div className={cn('grid grid-cols-[196px_138px_56px_minmax(0,1fr)_112px] items-center gap-x-3 border-b border-dashed border-rule px-3 py-[7px] text-[14px] last:border-b-0', selected && 'sel bg-navy text-white')}>
       <span className="flex flex-col gap-[3px]">
         <span className="flex items-center gap-2">
-          <ScoreBlocks score={best.score} size="s" />
+          <ScoreBlocks score={best.score} />
           <span className="font-bold">{best.score}</span>
         </span>
         <span className="text-[11px] tracking-[0.04em]">
@@ -527,7 +527,7 @@ function IdentitiesSection({ identities, view, runId }: { identities: Identity[]
               </div>
               {id.score && (
                 <span className="flex flex-col items-end gap-1">
-                  <span className="flex items-center gap-2"><ScoreBlocks score={id.score.score} size="s" /><b>{id.score.score}</b></span>
+                  <span className="flex items-center gap-2"><ScoreBlocks score={id.score.score} /><b>{id.score.score}</b></span>
                   <span className="text-[11px]"><BandName band={id.score.band as Band} /></span>
                 </span>
               )}

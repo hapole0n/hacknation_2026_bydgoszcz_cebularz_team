@@ -146,7 +146,7 @@ export function NewCasePage() {
             <span className="text-[14px] font-semibold">{t('start.recognised', { count: parsed.length })}</span>
             <SunkenPanel className="py-1.5 text-[15px]" aria-live="polite">
               {parsed.map((p) => (
-                <div key={p.value} className="grid grid-cols-[190px_minmax(0,1fr)] gap-3 px-3.5 py-[5px]">
+                <div key={p.value} className="grid grid-cols-[190px_minmax(0,1fr)] gap-3 px-3.5 py-[5px] lg:grid-cols-[290px_minmax(0,1fr)]">
                   <span className="font-semibold text-navy">[{t(`identifierTypes.${p.type}`).toUpperCase()}]</span>
                   <span className="[overflow-wrap:anywhere]">
                     {p.value}

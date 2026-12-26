@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDecide } from '@/api/client';
 import type { Band, BreakdownEntry, Decision, EvidenceDto, LinkDto } from '@/api/types';
@@ -39,6 +39,9 @@ export function EvidenceItem({ evidence, context }: { evidence: EvidenceDto; con
   );
 }
 
+/** The name of a rule, which may break after an underscore but not inside a word. */
+const RuleId = ({ id }: { id: string }) => id.split('_').map((word, i) => <Fragment key={i}>{i > 0 && <>_<wbr /></>}{word}</Fragment>);
+
 /** [FAKT] = what a source or the chain says; [OBLICZENIE] = what the rules computed. */
 const kindTag = (e: BreakdownEntry) => (e.kind === 'base' || e.kind === 'chain' ? 'fact' : 'calc');
 
@@ -64,7 +67,7 @@ export function Ledger({ entries, total, band, evidence, hints }: { entries: Bre
               <span className={cn('font-bold', e.delta < 0 ? 'text-alert' : 'text-navy')}>{signed(e.delta)}</span>
               <span className="leading-snug">
                 {lang === 'en' ? e.reasonEn : e.reasonPl}
-                <span className="block text-[11px] text-sub [overflow-wrap:anywhere]">{e.ruleId}</span>
+                <span className="block text-[11px] text-sub [overflow-wrap:anywhere]"><RuleId id={e.ruleId} /></span>
               </span>
               <span className="text-[12px] font-semibold text-navy">[{t(`statement.${kindTag(e)}`)}]</span>
             </div>

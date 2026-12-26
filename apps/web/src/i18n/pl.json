@@ -858,7 +858,7 @@
     },
     "addressCard": "Karta adresu",
     "cashOut": "Przesłanki wypłaty do gotówki ({{count}})",
-    "cashOutText": "Przelewy na adresy usług wypłaty do gotówki: {{count}}, łącznie ≈ {{pln}} (≈ {{eur}}).",
+    "cashOutText": "Przelewy na adresy usług wypłaty do gotówki: {{count}}, łącznie ≈\u00a0{{pln}} (≈\u00a0{{eur}}).",
     "thresholdCrossed": "PRÓG {{eur}} PRZEKROCZONY, art. 35 ust. 1 ustawy AML",
     "single": "pojedynczy przelew z {{date}} (maks. {{max}})",
     "cumulative": "łącznie do usług wypłaty od {{date}}",

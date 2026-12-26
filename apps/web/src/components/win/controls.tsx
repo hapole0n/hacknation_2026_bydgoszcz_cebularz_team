@@ -77,24 +77,23 @@ export function Tag({ children, alert, className }: { children: ReactNode; alert
   return <span className={cn('whitespace-nowrap font-semibold', alert ? 'text-alert' : 'text-navy', className)}>[ {children} ]</span>;
 }
 
-/** Ten blocks: filled navy / outlined empty, in a small sunken strip. */
-export function ScoreBlocks({ score, size = 'm' }: { score: number; size?: 's' | 'm' | 'l' }) {
-  const filled = Math.max(0, Math.min(10, Math.round(score / 10)));
-  const dim = { s: ['w-[9px] h-3', 'w-[7px] h-2.5'], m: ['w-[10px] h-[13px]', 'w-2 h-[11px]'], l: ['w-[12px] h-3.5', 'w-2.5 h-3'] }[size];
+/** Ten blocks of one size, filled or outlined, in a small sunken strip: every strip of a table has the same length. */
+function Blocks({ filled, block, fill = 'bg-navy', className }: { filled: number; block: string; fill?: string; className: string }) {
   return (
-    <span aria-hidden="true" className="cell inline-flex gap-0.5 bg-paper p-0.5">
-      {Array.from({ length: 10 }, (_, i) => (i < filled ? <span key={i} className={cn(dim[0], 'bg-navy')} /> : <span key={i} className={cn(dim[1], 'self-center border border-shadow')} />))}
+    <span aria-hidden="true" className={cn('cell inline-flex gap-0.5 bg-paper', className)}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} className={cn(block, i < filled ? fill : 'border border-shadow')} />)}
     </span>
   );
 }
 
+/** The score as blocks, one for every ten points. */
+export function ScoreBlocks({ score }: { score: number }) {
+  return <Blocks filled={Math.round(score / 10)} block="h-3 w-[9px]" className="p-0.5" />;
+}
+
 /** Fraction meter (thresholds): `blocks` of 10 filled; alert colour once exceeded. */
 export function MeterBlocks({ blocks, alert }: { blocks: number; alert?: boolean }) {
-  return (
-    <span aria-hidden="true" className="cell inline-flex gap-0.5 bg-paper p-[3px]">
-      {Array.from({ length: 10 }, (_, i) => (i < blocks ? <span key={i} className={cn('h-[13px] w-2.5', alert ? 'bg-alert' : 'bg-navy')} /> : <span key={i} className="h-[11px] w-2 self-center border border-shadow" />))}
-    </span>
-  );
+  return <Blocks filled={blocks} block="h-[13px] w-2.5" fill={alert ? 'bg-alert' : 'bg-navy'} className="p-[3px]" />;
 }
 
 /** Numbered steps `[1]`, `[2]`; the current one is selected (navy, white text). */
