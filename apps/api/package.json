@@ -1,6 +1,6 @@
 {
   "name": "@kropka/api",
-  "version": "0.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "pretest": "pnpm --filter @kropka/core build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@kropka/core": "workspace:*",
