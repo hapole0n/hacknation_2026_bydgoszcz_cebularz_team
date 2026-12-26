@@ -196,6 +196,9 @@ importers:
       eslint:
         specifier: ^10.15.0
         version: 10.15.0(jiti@2.7.0)
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
       playwright-core:
         specifier: ^1.65.1
         version: 1.65.1
@@ -272,9 +275,6 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.108.1
         version: 5.108.1(@types/react@19.3.0)(react@19.3.1)
-      cytoscape:
-        specifier: ^3.35.0
-        version: 3.35.0
       i18next:
         specifier: ^27.2.2
         version: 27.2.2(typescript@6.0.3)
@@ -1680,10 +1680,6 @@ packages:
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
-
-  cytoscape@3.35.0:
-    resolution: {integrity: sha512-sMvBIXiGMnhkCaWz2R06FwF/27MNlS+Tqvi17foO9UhnUg3XGZccKjxsvEqQFAQYMSSZmN5SxYzUYlQ0DOJJ3g==}
-    engines: {node: '>=0.10'}
 
   d3-array@3.2.1:
     resolution: {integrity: sha512-gUY/qeHq/yNqqoCKNq4vtpFLdoCdvyNpWoC/KNjhGbhDuQpAM9sIQQKkXSNpXa9h5KySs/gzm7R88WkUutgwWQ==}
@@ -4247,8 +4243,6 @@ snapshots:
       which: 2.0.2
 
   csstype@3.2.4: {}
-
-  cytoscape@3.35.0: {}
 
   d3-array@3.2.1:
     dependencies:
