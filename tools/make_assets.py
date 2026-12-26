@@ -1,14 +1,18 @@
 """Draws the pictures of the documentation from the saved demo runs, so that everybody can make them again.
 
-    pip install pillow numpy matplotlib                    (ffmpeg for the banner, gifsicle makes the files smaller)
-    python tools/make_assets.py score                      docs/assets/score.{en,pl}.gif
-    python tools/make_assets.py demo en build/film-en      docs/assets/demo.en.gif from the frames of tools/capture.mjs
-    python tools/make_assets.py banner HALL.mp4 STAGE.mp4  docs/assets/banner.gif (the clips are not in the repository)
-    python tools/make_assets.py photo PHOTO                docs/assets/stage.jpg
+    pip install pillow numpy matplotlib                 (ffmpeg for films, gifsicle makes the GIF files smaller)
+    python tools/make_assets.py score                   docs/assets/score.{en,pl}.gif
+    python tools/make_assets.py demo en build/film-en   docs/assets/demo.en.webp from the frames of tools/capture.mjs
+    python tools/make_assets.py swap en build/swap-en   docs/assets/swap.en.webp, the same way
+    python tools/make_assets.py event FOLDER            banner.webp and event.webp
+
+`demo` and `swap` also write an mp4 next to the frames. FOLDER holds two photos and a film of the hackathon,
+stage.webp, mascot.webp and hall.ivf. The originals are not in the repository.
 """
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from collections import defaultdict
 from collections.abc import Callable
@@ -21,9 +25,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "style"))
-import film  # noqa: E402
-import okna as o  # noqa: E402
-from okna import BLACK, NAVY, TEAL, WHITE, Box, Screen  # noqa: E402
+import ostre  # noqa: E402
+from okna import BLACK, NAVY, WHITE, Box, Screen  # noqa: E402
+from ostre import Ostry, kadr, klip  # noqa: E402
 
 OUT = ROOT / "docs" / "assets"
 RUN = json.loads((ROOT / "fixtures" / "runs" / "identifiers.json").read_text(encoding="utf-8"))
@@ -160,17 +164,27 @@ def graph_frames(n: int) -> list[Callable[[Screen, Box], str]]:
     return [lambda s, c, i=i: draw(s, c, i) for i in range(n)]
 
 
-def banner(hall: str, stage: str) -> None:
+def push_in(im: Image.Image, n: int, box: tuple[int, int], cx: float, cy: float, a: float, b: float) -> list:
+    """A still photo that slowly gets larger: n pictures for a box in units, zoom from a to b."""
+    return [kadr(im, *box, cx, cy, a + (b - a) * i / max(1, n - 1)) for i in range(n)]
+
+
+def banner(src: Path) -> None:
+    """The name, the link graph of the demo case and the hackathon: the stage, the hall, the mascot."""
     fps = 8
-    pw, ph = Screen.picture_size(268, 226)
-    look = {"colors": 26, "strength": 22, "eq": "contrast=1.08:saturation=1.1"}
-    clip = film.clip(hall, 0.0, 6.6, fps, pw, ph, cx=.5, cy=.5, **look)
-    clip += film.clip(stage, 0.3, 3.9, fps, pw, ph, cx=.5, cy=.52, **look)
-    n = len(clip)
+    w, h = Screen.picture_size(292, 226)
+    parts = [
+        ("stage.bmp", "22.11.2026", push_in(Image.open(src / "stage.webp"), 34, (w, h), .60, .45, 1.25, 1.5)),
+        ("hall.avi", "21.11.2026", klip(src / "hall.ivf", 0, 3.7, fps, w, h, ostrosc=.25)),
+        ("mascot.bmp", "21.11.2026", push_in(Image.open(src / "mascot.webp"), 22, (w, h), .55, .42, 1.12, 1.0)),
+    ]
+    pictures = [(name, day, i / (len(clip) - 1), i, im) for name, day, clip in parts for i, im in enumerate(clip)]
+    n = len(pictures)
+    late = 14  # the graph starts later, so the first picture of the file shows the finished one
     graph = graph_frames(n)
-    base = Screen(840, 280)
+    base = Ostry(840, 280)
     status = ["HackNation 2026", "Bydgoszcz, 21-22.11.2026"]
-    c = base.window(10, 10, 292, 236, "kropka", "kropka", menu=["File", "View", "Help"], status=status)
+    c = base.window(6, 10, 264, 236, "kropka", "kropka", menu=["File", "View", "Help"], status=status)
     base.text(c.x + 10, c.y + 4, "KROPKA", "h1", NAVY)
     lead = ["Finds who stands behind a crypto", "address, in public sources only."]
     base.lines(c.x + 11, c.y + 50, lead, "lead", step=19)
@@ -183,40 +197,92 @@ def banner(hall: str, stage: str) -> None:
         base.icon(icon, c.x + 11, c.b - 62 + k * 20, 16)
         base.text(c.x + 34, c.b - 60 + k * 20, text, "ui")
     frames = []
-    for i in range(n):
+    for i, (name, day, part, k, picture) in enumerate(pictures):
         s = base.copy()
-        text = graph[i](Screen(10, 10), Box(0, 0, 10, 10))  # the status bar is a part of the window, so it comes first
-        g = s.window(294, 16, 268, 226, "links.net", "chart", active=False, status=text)
+        draw = graph[(i - late) % n]
+        text = draw(Screen(10, 10), Box(0, 0, 10, 10))  # the status bar is a part of the window, so it comes first
+        g = s.window(274, 16, 268, 226, "links.net", "chart", active=False, status=text)
         s.sunken(g)
-        graph[i](s, g.pad(2))
-        s.player(566, 24, 268, 226, "hall.avi", "camera", clip[i], i / (n - 1), f"00:{i // fps:02d}")
-        s.taskbar([("kropka", "kropka"), ("chart", "links.net"), ("camera", "hall.avi")], "21.11.2026", active=2)
-        frames.append(s)
-    print("banner", n, "frames", film.save_gif(frames, OUT / "banner.gif", 1000 // fps, lossy=30))
+        draw(s, g.pad(2))
+        icon = "camera" if name.endswith("avi") else "camera_photo"
+        s.player(542, 24, 292, 226, name, icon, picture, part, f"00:{k // fps:02d}")
+        s.taskbar([("kropka", "kropka"), ("chart", "links.net"), (icon, name)], day, active=2)
+        frames.append(s.gotowa())
+    print("banner", n, "frames", ostre.zapisz(frames, OUT / "banner.webp", 1000 // fps, quality=78))
 
 
-# ---- the film of the program ----------------------------------------------------------------------------------------
+def event(folder: str) -> None:
+    """Everything that is made from the photos and the film of the hackathon."""
+    src = Path(folder)
+    banner(src)
+    base = Ostry(840, 486)
+    for x, y, w, h, cx, cy, zoom, name, status in (
+        (8, 8, 536, 470, .62, .5, 1.12, "stage", "22.11.2026, 15:23, on the stage"),
+        (552, 8, 280, 232, .55, .40, 1.0, "mascot", "21.11.2026, 14:43, with the mascot"),
+    ):
+        c = base.window(x, y, w, h, f"{name}.bmp", "camera_photo", active=w > 500, status=status)
+        base.foto(c, kadr(Image.open(src / f"{name}.webp"), c.w, c.h, cx, cy, zoom))
+    fps, w, h = 10, 280, 232
+    clip = klip(src / "hall.ivf", 0, 5.5, fps, *Screen.picture_size(w, h), ostrosc=.25, wolniej=1.5)
+    frames = []
+    for i, picture in enumerate(clip):
+        s = base.copy()
+        s.player(552, 246, w, h, "hall.avi", "camera", picture, i / (len(clip) - 1), f"00:{i // fps:02d}", active=False)
+        frames.append(s.gotowa())
+    print("event", len(frames), "frames", ostre.zapisz(frames, OUT / "event.webp", 1000 // fps, quality=80))
 
-def demo(lang: str, folder: str) -> None:
+
+# ---- the films of the program ---------------------------------------------------------------------------------------
+
+def program(name: str, lang: str, folder: str) -> None:
+    """A film from the pictures of tools/capture.mjs, each with its own duration and its own part of the page."""
     src = Path(folder)
     d = json.loads((src / "frames.json").read_text(encoding="utf-8"))
-    w, h = d["width"], d["height"]
-    raw = np.stack([np.asarray(Image.open(src / f["file"]).convert("RGB")) for f in d["frames"]])
-    pictures = film.dither_all(raw, 72, 0)
-    del raw
-    ms = [f["ms"] for f in d["frames"]]
-    passed, frames = 0, []
-    for f, picture in zip(d["frames"], pictures, strict=True):
-        s = Screen(w + 24, h + 69, TEAL)
-        c = s.window(6, 6, w + 12, s.h - 12, "kropka_demo.avi", "kropka")
-        s.text(c.x + 8, c.y + 5, f["step"], "leadb", NAVY)
-        s.progress(Box(c.r - 236, c.y + 4, 230, 19), passed / sum(ms))
-        pic = Box(c.x + 2, c.y + 28, w, h)
-        s.photo(pic, picture)
-        s.cursor(pic.x + f["pointer"][0], pic.y + f["pointer"][1])
+    w = 640
+    h = round(w * d["height"] / d["width"])
+    total, passed, frames = sum(f["ms"] for f in d["frames"]), 0, []
+    page, opened = None, ""
+    for f in d["frames"]:
+        if f["file"] != opened:
+            page, opened = Image.open(src / f["file"]).convert("RGB"), f["file"]
+        x, y, vw, vh = f["view"]
+        k = page.width / d["width"]
+        part = page.resize((2 * w, 2 * h), Image.LANCZOS, box=(x * k, y * k, (x + vw) * k, (y + vh) * k))
+        s = Ostry(w + 20, h + 61)
+        c = s.window(4, 4, w + 12, s.h - 8, f"kropka_{name}.avi", "kropka")
+        s.text(c.x + 6, c.y + 4, f["step"], "leadb", NAVY)
+        s.progress(Box(c.r - 146, c.y + 3, 142, 19), passed / total)
+        pic = Box(c.x + 2, c.y + 26, w, h)
+        s.foto(pic, part)
+        px, py = (f["pointer"][0] - x) * w / vw, (f["pointer"][1] - y) * h / vh
+        if 0 <= px < w - 10 and 0 <= py < h - 16:
+            s.cursor(pic.x + round(px), pic.y + round(py))
         passed += f["ms"]
-        frames.append(s)
-    print("demo", lang, len(frames), "frames", film.save_gif(frames, OUT / f"demo.{lang}.gif", ms, k=1, lossy=20))
+        frames.append(s.gotowa())
+    ms = [f["ms"] for f in d["frames"]]
+    size = ostre.zapisz(frames, OUT / f"{name}.{lang}.webp", ms, quality=50, method=6)
+    print(name, lang, len(frames), "frames", size)
+    mp4(frames, ms, src / f"kropka_{name}.{lang}.mp4")
+
+
+def mp4(frames: list[np.ndarray], ms: list[int], path: Path, fps: int = 25) -> None:
+    """The same film in H.264, for places that do not play animated pictures."""
+    h, w = frames[0].shape[:2]
+    size = ["-s", f"{w}x{h}", "-r", str(fps), "-i", "-"]
+    code = ["-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p"]
+    command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", *size, *code]
+    with subprocess.Popen([*command, "-movflags", "+faststart", str(path)], stdin=subprocess.PIPE) as p:
+        due = 0.0
+        shown = 0
+        for picture, t in zip(frames, ms, strict=True):
+            due += t * fps / 1000
+            while shown < round(due):
+                p.stdin.write(picture.tobytes())
+                shown += 1
+        p.stdin.close()
+    if p.returncode:
+        raise RuntimeError(f"ffmpeg stopped with code {p.returncode}")
+    print(path.name, path.stat().st_size)
 
 
 # ---- the score, rule by rule, and the money that went to cash-out services ------------------------------------------
@@ -358,17 +424,12 @@ def score(lang: str) -> None:
     print("score", lang, n, "frames", size)
 
 
-def photo(path: str) -> None:
-    from wykres import okno
-
-    im = o.fit(Image.open(path).convert("RGB"), 1200, 720, .5, .45)
-    okno(im, OUT / "stage.jpg", "hacknation_2026.bmp", "camera_photo", status=["Bydgoszcz, 22.11.2026"], szer=1200)
-
-
 if __name__ == "__main__":
     what, *args = sys.argv[1:] or ["score"]
     if what == "score":
         for language in args or ["en", "pl"]:
             score(language)
+    elif what == "event":
+        event(*args)
     else:
-        {"banner": banner, "demo": demo, "photo": photo}[what](*args)
+        program(what, *args)
