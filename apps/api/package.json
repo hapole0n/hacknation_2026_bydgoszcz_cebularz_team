@@ -12,6 +12,7 @@
     "start": "node dist/main.js",
     "pretest": "pnpm --filter @kropka/core build",
     "test": "vitest run",
+    "test:live": "vitest run test/live-smoke.test.ts --mode live",
     "typecheck": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
