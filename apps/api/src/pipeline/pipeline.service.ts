@@ -446,7 +446,7 @@ export class PipelineService {
       // Persist everything or nothing.
       await this.prisma.$transaction(async (tx) => {
         await tx.evidence.createMany({
-          data: evidence.map((e) => ({
+          data: evidence.map((e, position) => ({
             id: e.id,
             runId: run.id,
             connectorId: e.draft.connectorId,
@@ -465,6 +465,7 @@ export class PipelineService {
               title: e.draft.title ?? null,
               snapshotOf: publicUrl(e.draft.snapshotOf) ?? null,
               round: e.round,
+              position,
               matches: e.matches,
               rejected: e.rejected,
               aiSuggestions: e.aiSuggestions,
@@ -557,13 +558,19 @@ export class PipelineService {
       where: { id: runId },
       include: {
         evidence: { orderBy: [{ fetchedAt: 'asc' }, { url: 'asc' }, { id: 'asc' }] },
-        traces: { orderBy: [{ address: 'asc' }, { evidenceId: 'asc' }, { position: 'asc' }] },
+        traces: true,
         links: { include: { identifier: true, address: true } },
         snapshots: { include: { address: true } },
       },
     });
     if (!run) throw new NotFoundException(`run ${runId} not found`);
     const { evidence, traces, links, snapshots, ...head } = run;
+    // In the order in which the pages were read. Two pages can have the same millisecond, and the ids are random: sorting by them gave another
+    // order (and another graph) for every run. Runs stored before `position` existed keep the order of the time.
+    const position = (e: { metaJson: unknown }) => (e.metaJson as { position?: number }).position ?? 0;
+    evidence.sort((a, b) => position(a) - position(b));
+    const readAt = new Map(evidence.map((e, i) => [e.id, i]));
+    traces.sort((a, b) => a.address.localeCompare(b.address) || readAt.get(a.evidenceId)! - readAt.get(b.evidenceId)! || a.position - b.position);
     // Category, labels and contract flag come from the run itself, not from the shared Address row: another run (or a test file on the same
     // database) may reclassify the address later, and a stored run must not change with it. Runs stored before `addresses` existed use the row.
     const stored = (head.summaryJson as { addresses?: { chain: string; address: string; category: string; labels: unknown[]; isContract: boolean | null }[] } | null)?.addresses ?? [];

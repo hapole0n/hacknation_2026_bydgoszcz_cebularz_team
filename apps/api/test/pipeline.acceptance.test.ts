@@ -239,6 +239,16 @@ describe('on-chain indicators (stage 6)', () => {
     expect(await api.getRun(results.run.id)).toEqual(results);
   });
 
+  it('9a. the pages of an address come in the order in which they were read, so the graph looks the same after every run', async () => {
+    const again = await pipeline.run(caseIds[0]!, runOptions);
+    const order = (r: Results) => r.traces.map((t) => [t.address, r.evidence.find((e) => e.id === t.evidenceId)!.url, t.position]);
+    expect(order(again)).toEqual(order(results));
+    const place = new Map(results.evidence.map((e, i) => [e.id, i]));
+    const ofA1 = results.traces.filter((t) => t.address === addr('A1')).map((t) => place.get(t.evidenceId)!);
+    expect(ofA1.length).toBeGreaterThan(2);
+    expect(ofA1).toEqual([...ofA1].sort((x, y) => x - y));
+  });
+
   it('9b. a stored run keeps the classification of its own time; the shared Address row only serves runs stored before that record existed', async () => {
     // Regression: results() used to read category / labels from the Address table, which every later run (and any other test file on the same
     // database) rewrites - a stored run, and so a report, changed after the fact. Only this run's own rows are touched here.

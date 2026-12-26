@@ -16,6 +16,7 @@ Changed after the event, while I was checking every claim of the documentation a
 - A web archive that refuses to answer is reported as an error. Before, it looked like "no earlier copies".
 - API keys are dropped when a redirect leads to another host.
 - In Docker the links to the evidence open in the browser.
+- The pages of an address come in the order in which they were read. Before, the order was random, so the graph of the same case looked different after every analysis.
 - File references go on after `KR/2026/9999`.
 - A crossed threshold is described with both ways of crossing it: one transfer, and the sum of the transfers to cash-out services.
 - Transfers without a price are named in every sum. Before, some places showed them as 0.00.
@@ -27,6 +28,9 @@ Changed after the event, while I was checking every claim of the documentation a
 - A link graph in columns that can be read and used from the keyboard. It replaces a graph library, so the JavaScript of the page went from 1,003 kB to 563 kB.
 - A warning before the analysis when no ticked source looks an identifier up.
 - `pnpm test:live` for the sources that need no key, `pnpm typecheck` for the tests, tests with random addresses, tests of the graph layout and of this documentation.
+- `pnpm test:e2e`, the demo case in a real browser from the form to the PDF, also in CI. It asks no other host: the pages and the NBP rates are recorded.
+- `pnpm sandbox` serves the synthetic pages without Docker.
+- Films of the program made by `tools/capture.mjs`.
 - `pnpm demo:results` writes `results.json`, the numbers of the README.
 - Documentation in English, README in English and Polish.
 
@@ -34,7 +38,7 @@ Changed after the event, while I was checking every claim of the documentation a
 
 - Scoring rules 1.2.0: the same points, stricter conditions.
 - `docker compose` opens the ports on this computer only, and the API runs as an ordinary user.
-- Security updates of three packages used by the build tools.
+- Security updates of three packages used by the build tools. The graph library that nothing used any more is gone from the dependencies.
 - 147 texts of former screens and two unused settings are gone.
 
 ## 1.0.1, 22.11.2026
