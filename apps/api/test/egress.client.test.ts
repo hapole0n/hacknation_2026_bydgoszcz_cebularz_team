@@ -108,6 +108,23 @@ describe('redirects', () => {
     ]);
   });
 
+  it('a redirect to another host does not carry the token or the API key along; a redirect on the same host keeps them', async () => {
+    const sent: Record<string, string>[] = [];
+    const chain = ['http://sandbox-web/moved', 'http://localhost/elsewhere'];
+    const f = vi.fn(async (_url: string, init: RequestInit) => {
+      sent.push(init.headers as Record<string, string>);
+      const next = chain.shift();
+      return next ? new Response(null, { status: 302, headers: { location: next } }) : new Response('final', { status: 200 });
+    });
+    const { client } = setup(f as unknown as typeof fetch);
+    await client.get('http://sandbox-web/start', { ...req, headers: { Authorization: 'Bearer t', 'TRON-PRO-API-KEY': 'k', Accept: 'application/json' } });
+    expect(sent.map((h) => [h.Authorization, h['TRON-PRO-API-KEY'], h.Accept])).toEqual([
+      ['Bearer t', 'k', 'application/json'],
+      ['Bearer t', 'k', 'application/json'],
+      [undefined, undefined, 'application/json'], // another host: the credentials stay behind
+    ]);
+  });
+
   it('gives up on redirect loops', async () => {
     const f = vi.fn(async () => new Response(null, { status: 302, headers: { location: '/again' } }));
     const { client } = setup(f as unknown as typeof fetch);

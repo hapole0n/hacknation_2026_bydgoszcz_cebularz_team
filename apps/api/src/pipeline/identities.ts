@@ -25,7 +25,7 @@ export interface Identity {
   name: string | null;
   /**
    * PUBLISHER: this account published the searched address.
-   * SAME_NICK_OTHER_PLATFORM: only the nick matches (found by pivoting on the handle) — possibly another person.
+   * SAME_NICK_OTHER_PLATFORM: only the nick matches (found by pivoting on the handle), possibly another person.
    */
   relation: 'PUBLISHER' | 'SAME_NICK_OTHER_PLATFORM';
   /** Evidence that carries the searched address (PUBLISHER) or all evidence of the account. */
@@ -39,7 +39,7 @@ export interface Identity {
 }
 
 /**
- * "Who is behind this address?" — groups the evidence by publishing account (platform + handle), scores each
+ * "Who is behind this address?" Groups the evidence by publishing account (platform + handle), scores each
  * account that published the searched address, and lists the other addresses of those accounts.
  */
 export function buildIdentities(a: {

@@ -51,6 +51,9 @@ export class EgressConfig {
 }
 
 const MAX_REDIRECTS = 3;
+/** Headers that identify us to one provider (a token, an API key): they stay with the host they were meant for, also across a redirect. */
+const isCredential = (header: string) => /auth|token|key|cookie|secret/i.test(header);
+const withoutCredentials = (headers: Record<string, string> = {}) => Object.fromEntries(Object.entries(headers).filter(([name]) => !isCredential(name)));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -74,7 +77,7 @@ export class EgressClient {
 
   /**
    * POST with a JSON body (JSON-RPC, a chat-completions call, TronGrid's `wallet/*`). Not cached unless the caller passes
-   * `cacheTtlMs` (only for idempotent reads); redirects are not followed — a POST that is redirected is a misconfiguration.
+   * `cacheTtlMs` (only for idempotent reads); redirects are not followed: a POST that is redirected is a misconfiguration.
    * The audit log keeps host + path only, never the body.
    */
   async post(url: string, json: unknown, req: EgressRequest): Promise<EgressResponse> {
@@ -89,8 +92,10 @@ export class EgressClient {
     if (hit && Date.now() - hit.at < ttl) return { ...hit.res, fromCache: true };
 
     let current = url;
+    const origin = new URL(url).origin;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const u = await this.checkAllowed(current, req);
+      const own = u.origin === origin ? req.headers : withoutCredentials(req.headers);
       await this.waitForSlot(u.hostname);
       const started = Date.now();
       let res: Response;
@@ -98,7 +103,7 @@ export class EgressClient {
         res = await this.cfg.fetchImpl(current, {
           method,
           redirect: 'manual',
-          headers: { 'User-Agent': this.cfg.userAgent, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...req.headers },
+          headers: { 'User-Agent': this.cfg.userAgent, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...own },
           body,
           signal: AbortSignal.timeout(this.cfg.timeoutMs),
         });

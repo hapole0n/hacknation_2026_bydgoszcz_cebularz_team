@@ -1,5 +1,5 @@
 # Outbound HTTP allowlist. Every external request goes through EgressClient and must match
-# one of these hosts — anything else is blocked and logged in AuditLog.
+# one of these hosts; anything else is blocked and logged in AuditLog.
 # Keep in sync with README → "Zgodność i bezpieczeństwo".
 version: 1
 hosts:

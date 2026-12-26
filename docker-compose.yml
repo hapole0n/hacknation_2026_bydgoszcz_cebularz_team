@@ -34,6 +34,7 @@ services:
       DATABASE_URL: postgresql://olcys:olcys@db:5432/olcys
       API_PORT: "3000"
       SANDBOX_BASE_URL: http://sandbox-web
+      SANDBOX_PUBLIC_URL: http://localhost:8088 # the same pages as the browser on the host reaches them (links to the evidence)
     ports: ["${API_PORT:-3000}:3000"]
     depends_on:
       db: { condition: service_healthy }

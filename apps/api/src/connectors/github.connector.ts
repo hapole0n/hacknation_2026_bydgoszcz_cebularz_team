@@ -4,6 +4,7 @@ import type { IdentifierType } from '@kropka/core';
 import { NoteError } from '../notes.js';
 import { identKey, sha256Hex, type ConnectorPolicy, type EvidenceDraft, type SearchIdentifier, type SearchInput, type SourceConnector } from './connector.js';
 import { isReservedEmailDomain } from './gravatar.connector.js';
+import { sandboxBase } from './sandbox-url.js';
 
 const API = 'https://api.github.com';
 const RAW = 'https://raw.githubusercontent.com';
@@ -35,8 +36,8 @@ interface GhUser {
  * GitHub, official REST API (public data only).
  *  - login / nick:   /users/{login} + the profile README (repo {login}/{login})
  *  - name:           /search/users?q=fullname:"…" (top candidates, then as above)
- *  - address:        /search/code?q=<address> — GitHub requires a token for code search, so only with GITHUB_TOKEN
- *  - e-mail:         /search/commits?q=author-email:<e-mail> — public commit metadata; needs no token (10 requests a minute without one).
+ *  - address:        /search/code?q=<address>; GitHub requires a token for code search, so only with GITHUB_TOKEN
+ *  - e-mail:         /search/commits?q=author-email:<e-mail>, public commit metadata; needs no token (10 requests a minute without one).
  *                    An e-mail on a reserved domain is a synthetic subject: the sandbox answers, never api.github.com.
  * Live use belongs on synthetic personas or public institutional examples only (docs/ethics-and-law.md).
  */
@@ -155,7 +156,7 @@ export class GithubConnector implements SourceConnector {
     get: (url: string) => Promise<EgressResponse>,
   ): Promise<EvidenceDraft | undefined> {
     const synthetic = isReservedEmailDomain(email.normalized);
-    const sandbox = (process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, '');
+    const sandbox = sandboxBase();
     // the sandbox is no place for the token: it gets a plain request
     const res = synthetic
       ? await this.egress.get(`${sandbox}/github/search/commits/${encodeURIComponent(email.normalized)}.json`, ctx)
@@ -171,7 +172,7 @@ export class GithubConnector implements SourceConnector {
     const text = [
       `GitHub: ${body.total_count ?? items.length} commitów z adresem autora`,
       `E-mail: ${email.value}`, // the commits were searched by exactly this author address
-      `Konta: ${logins.join(', ') || '—'}`,
+      `Konta: ${logins.join(', ') || '-'}`,
       `Repozytoria: ${repos.join(', ')}`,
       ...items.map((c) => `${c.repository.full_name}@${c.sha.slice(0, 7)} (${c.commit.author.date.slice(0, 10)}): ${c.commit.message}`),
     ].join('\n');
@@ -185,7 +186,7 @@ export class GithubConnector implements SourceConnector {
       platform: 'github.com',
       origin: 'PUBLIC',
       author: logins.length === 1 ? { handle: logins[0]!, name: items[0]!.commit.author.name } : undefined,
-      title: `GitHub — commity z ${email.value}`,
+      title: `GitHub: commity z ${email.value}`,
       via: [identKey(email)],
     };
   }

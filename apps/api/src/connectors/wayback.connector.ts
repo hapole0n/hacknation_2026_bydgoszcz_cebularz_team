@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { EgressClient } from '../egress/egress.client.js';
 import { htmlToText, sha256Hex, type ArchiveSource, type ConnectorPolicy, type EvidenceDraft, type SearchInput, type SourceConnector } from './connector.js';
+import { sandboxBase } from './sandbox-url.js';
 
 const LIVE_BASE = 'https://web.archive.org';
 /** Snapshots read per page; picked evenly over time, always including the oldest and the newest. */
@@ -21,7 +22,7 @@ export function spread<T>(items: T[], n: number): T[] {
 }
 
 /**
- * Internet Archive (Wayback Machine), CDX API — which addresses were on a page, and when (address-swap detection).
+ * Internet Archive (Wayback Machine), CDX API: which addresses were on a page, and when (address-swap detection).
  * It works on pages other sources found (`archive`), not on identifiers. A page of the synthetic sandbox is looked up in the
  * sandbox's own archive (fixtures/sandbox-web/wayback), never at the real service; any other page goes to web.archive.org.
  */
@@ -41,7 +42,7 @@ export class WaybackConnector implements SourceConnector {
   }
 
   async archive(sources: ArchiveSource[], input: SearchInput): Promise<EvidenceDraft[]> {
-    const sandbox = new URL((process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, ''));
+    const sandbox = new URL(sandboxBase());
     const ctx = { connectorId: this.id, caseId: input.caseId, runId: input.runId };
     const out: EvidenceDraft[] = [];
 

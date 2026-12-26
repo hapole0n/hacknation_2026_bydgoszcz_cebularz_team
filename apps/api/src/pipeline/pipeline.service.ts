@@ -27,6 +27,7 @@ import { ChainAnalysisService, type ChainAnalysis } from '../chains/chain-analys
 import { DEFAULT_CHAIN_MODE, type ChainMode } from '../chains/chain.registry.js';
 import { DEFAULT_CONNECTORS, ConnectorRegistry } from '../connectors/connector.registry.js';
 import { identKey, type ArchiveSource, type EvidenceDraft, type SearchIdentifier } from '../connectors/connector.js';
+import { publicUrl } from '../connectors/sandbox-url.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { LabelService } from '../labels/label.service.js';
 import { NoteError, noteOf, type Note } from '../notes.js';
@@ -235,7 +236,7 @@ export class PipelineService {
         throw new NoteError({ code: 'ALL_CONNECTORS_FAILED', params: { detail } }, `all connectors failed: ${detail}`);
       }
 
-      // Round 4 (web archives): earlier copies of the pages that carry addresses — which address was there, and when.
+      // Round 4 (web archives): earlier copies of the pages that carry addresses: which address was there, and when.
       const archives = connectors.filter((c) => c.archive);
       if (archives.length > 0) {
         const pages: ArchiveSource[] = evidence
@@ -418,7 +419,7 @@ export class PipelineService {
       // Address cases: who is behind the address?
       const identities = buildIdentities({
         targets,
-        evidence: evidence.map((e) => ({ id: e.id, url: e.draft.url, platform: e.draft.platform, author: e.draft.author, publishedAt: e.draft.publishedAt, fetchedAt: e.draft.fetchedAt.toISOString() })),
+        evidence: evidence.map((e) => ({ id: e.id, url: publicUrl(e.draft.url), platform: e.draft.platform, author: e.draft.author, publishedAt: e.draft.publishedAt, fetchedAt: e.draft.fetchedAt.toISOString() })),
         traces: traces.filter((t) => t.cand.chain).map((t) => ({ evidenceId: t.evidenceId, key: labelKey(t.cand.chain!, t.cand.address), chain: t.cand.chain!, address: t.cand.address, sourceType: t.sourceType })),
         describe: (key) => ({ category: addressRows.get(key)?.category ?? 'UNHOSTED', excluded: (exclusionsOf.get(key) ?? []).length > 0 }),
         scoreFor: (scoringTraces, key) =>
@@ -449,12 +450,12 @@ export class PipelineService {
             id: e.id,
             runId: run.id,
             connectorId: e.draft.connectorId,
-            url: e.draft.url ?? null,
+            url: publicUrl(e.draft.url) ?? null,
             resourceId: e.draft.resourceId ?? null,
             fetchedAt: e.draft.fetchedAt,
             sha256: e.draft.sha256,
             snippet: e.snippet,
-            archiveUrl: e.draft.archiveUrl ?? null,
+            archiveUrl: publicUrl(e.draft.archiveUrl) ?? null,
             sourceType: e.sourceType,
             metaJson: json({
               platform: e.draft.platform,
@@ -462,7 +463,7 @@ export class PipelineService {
               author: e.draft.author ?? null,
               publishedAt: e.draft.publishedAt ?? null,
               title: e.draft.title ?? null,
-              snapshotOf: e.draft.snapshotOf ?? null,
+              snapshotOf: publicUrl(e.draft.snapshotOf) ?? null,
               round: e.round,
               matches: e.matches,
               rejected: e.rejected,
