@@ -527,7 +527,8 @@
     "ALL_CONNECTORS_FAILED": "All sources returned an error: {{detail}}",
     "GRAVATAR_WALLETS_SKIPPED": "Gravatar: crypto wallets skipped, no {{key}} in the .env file (the profile was read).",
     "AI_UNAVAILABLE": "The local AI model is unavailable ({{detail}}): the analysis ran without AI suggestions.",
-    "ZERO_VALUE_TRANSFERS": "Zero-value transfers left out: {{count}}. Anybody can send them in somebody else's name (address poisoning), so they are no activity of the address."
+    "ZERO_VALUE_TRANSFERS": "Zero-value transfers left out: {{count}}. Anybody can send them in somebody else's name (address poisoning), so they are no activity of the address.",
+    "ARCHIVE_INCOMPLETE": "Wayback Machine: some copies of pages could not be downloaded ({{count}}, HTTP {{status}}). Earlier addresses on those pages may be missing."
   },
   "report": {
     "downloadJson": "Download JSON",

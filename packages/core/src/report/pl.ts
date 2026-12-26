@@ -125,6 +125,7 @@ export const NOTES_PL: Record<string, string> = {
   EGRESS_BLOCKED: 'Połączenie z hostem {{host}} zablokowane: brak go na liście dozwolonych.',
   ALL_CONNECTORS_FAILED: 'Wszystkie źródła zwróciły błąd: {{detail}}',
   GRAVATAR_WALLETS_SKIPPED: 'Gravatar: portfele kryptowalutowe pominięte, brak klucza {{key}} w pliku .env (profil został odczytany).',
+  ARCHIVE_INCOMPLETE: 'Wayback Machine: nie udało się pobrać części kopii stron ({{count}}, HTTP {{status}}). Wcześniejsze adresy na tych stronach mogły zostać pominięte.',
   AI_UNAVAILABLE: 'Lokalny model AI jest niedostępny ({{detail}}): analiza przebiegła bez sugestii AI.',
   ZERO_VALUE_TRANSFERS: 'Pominięto transfery o wartości zero: {{count}}. Każdy może je wysłać w cudzym imieniu (zatruwanie adresów), więc nie są aktywnością adresu.',
 };

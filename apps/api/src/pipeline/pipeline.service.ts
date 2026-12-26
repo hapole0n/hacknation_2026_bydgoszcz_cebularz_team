@@ -247,7 +247,7 @@ export class PipelineService {
           const sum = sumFor(c.id, 4);
           sum.queries = pages.length;
           try {
-            for (const d of await c.archive!(pages, { identifiers: idents, ...ctx })) {
+            for (const d of await c.archive!(pages, { identifiers: idents, ...ctx, notify: notifyFor(c.id, 4) })) {
               const found = ingest(d, 4);
               sum.resources++;
               sum.addresses += found;
