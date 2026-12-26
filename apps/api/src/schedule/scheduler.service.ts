@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { isChainMode } from '../chains/chain.registry.js';
+import { deleteExpiredCases } from '../cases.js';
 import { PipelineService } from '../pipeline/pipeline.service.js';
 import { PrismaService } from '../prisma.service.js';
 
@@ -9,7 +10,7 @@ export const isScheduleMinutes = (v: unknown): v is (typeof SCHEDULE_MINUTES)[nu
 
 /**
  * Monitoring: cyclic re-runs of a case. The schedule lives in the database (`Case.scheduleEveryMin` +
- * `Case.nextRunAt`), the process only ticks — so a restart loses nothing and a run that came due while the API was
+ * `Case.nextRunAt`), the process only ticks, so a restart loses nothing and a run that came due while the API was
  * down is made on the first tick after it starts.
  * shortcut: one process, one tick loop; with several API replicas the due-claim below would need a row lock (SELECT … FOR UPDATE SKIP LOCKED).
  */
@@ -47,7 +48,7 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Runs every case whose time has come, with the sources and chain mode of its latest run.
+   * Deletes the cases whose retention time is over, then runs every case whose time has come, with the sources and chain mode of its latest run.
    * A tick that starts while another is still running does nothing. Returns the ids of the cases that were run.
    * `only` restricts the tick to those cases (tests share the database with real cases and must not run them).
    */
@@ -56,6 +57,8 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
     this.ticking = true;
     const started: string[] = [];
     try {
+      const gone = await deleteExpiredCases(this.prisma, now, only);
+      if (gone.length > 0) this.log.log(`retention time over, deleted: ${gone.join(', ')}`);
       const due = await this.prisma.case.findMany({
         where: { scheduleEveryMin: { not: null }, nextRunAt: { lte: now }, ...(only ? { id: { in: only } } : {}) },
         select: { id: true, scheduleEveryMin: true, runs: { orderBy: { startedAt: 'desc' }, take: 1, select: { paramsJson: true } } },

@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Put, Query, StreamableFile } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, StreamableFile } from '@nestjs/common';
 import { IDENTIFIER_TYPES, normalizeIdentifier, type IdentifierType } from '@kropka/core';
 import { ChainRegistry, isChainMode } from './chains/chain.registry.js';
 import { ConnectorRegistry } from './connectors/connector.registry.js';
 import { SandboxWorld, isSandboxVersion } from './connectors/sandbox-world.js';
-import { createCaseWithSignature, summarizeRun } from './cases.js';
+import { createCaseWithSignature, deleteCase, summarizeRun } from './cases.js';
 import { repoPath } from './paths.js';
 import { PipelineService } from './pipeline/pipeline.service.js';
 import { PrismaService } from './prisma.service.js';
@@ -21,7 +21,7 @@ const text = (v: unknown, field: string, max: number): string => {
 export function parseCaseBody(body: unknown) {
   if (!isObj(body)) throw new BadRequestException('expected a JSON object');
   if (!Array.isArray(body.identifiers) || body.identifiers.length === 0 || body.identifiers.length > 50) {
-    throw new BadRequestException('identifiers: expected 1–50 items');
+    throw new BadRequestException('identifiers: expected 1 to 50 items');
   }
   const seen = new Set<string>();
   const identifiers = body.identifiers.flatMap((raw: unknown, i: number) => {
@@ -81,7 +81,7 @@ export class ApiController {
     private readonly world: SandboxWorld,
   ) {}
 
-  /** Sources, their policies (terms of service, method, rate limit) and which identifiers they look up (`missingKeys`: the .env key a type still needs) — shown to the analyst. */
+  /** Sources, their policies (terms of service, method, rate limit) and which identifiers they look up (`missingKeys`: the .env key a type still needs), shown to the analyst. */
   @Get('connectors')
   connectors() {
     return this.registry.list().map((c) => ({
@@ -122,14 +122,17 @@ export class ApiController {
       this.prisma.link.findMany({ where: { runId: { in: runIds } }, select: { runId: true, addressId: true, band: true, score: true, excludedReason: true } }),
       this.prisma.chainSnapshot.findMany({ where: { runId: { in: runIds } }, select: { runId: true, indicatorsJson: true } }),
     ]);
+    // only a run without links can be an address case: its accounts are in the summary, which is too big to load for every case
+    const linkless = runIds.filter((id) => !links.some((l) => l.runId === id));
+    const summaries = new Map((await this.prisma.run.findMany({ where: { id: { in: linkless } }, select: { id: true, summaryJson: true } })).map((r) => [r.id, r.summaryJson as { identities?: { relation?: string }[] } | null]));
     return cases.map((c) => {
       const run = c.runs[0];
-      const result = run?.status === 'DONE' ? summarizeRun(links.filter((l) => l.runId === run.id), snapshots.filter((s) => s.runId === run.id).map((s) => s.indicatorsJson)) : null;
+      const result = run?.status === 'DONE' ? summarizeRun(links.filter((l) => l.runId === run.id), snapshots.filter((s) => s.runId === run.id).map((s) => s.indicatorsJson), summaries.get(run.id)?.identities) : null;
       return { ...c, result };
     });
   }
 
-  /** "Załaduj sprawę demonstracyjną": creates (once) the synthetic demo case — variant "identifiers" (default) or "address". */
+  /** "Załaduj sprawę demonstracyjną": creates (once) the synthetic demo case, variant "identifiers" (default) or "address". */
   @Post('demo/case')
   async demoCase(@Query('variant') variant?: string) {
     const demo = JSON.parse(readFileSync(repoPath('fixtures/demo-case.json'), 'utf8'));
@@ -183,9 +186,16 @@ export class ApiController {
     return { ...kase, runs: kase.runs.map(({ diffsTo, ...r }) => ({ ...r, changes: (diffsTo[0]?.diffJson as { counts?: unknown } | undefined)?.counts ?? null })) };
   }
 
+  /** Deletes the case with all its analyses, evidence and reports. Cannot be undone; the request log keeps its rows. */
+  @Delete('cases/:id')
+  async removeCase(@Param('id') id: string) {
+    if (!(await deleteCase(this.prisma, id))) throw new NotFoundException(`case ${id} not found`);
+    return { deleted: id };
+  }
+
   /**
    * Runs the analysis synchronously and returns the results (fine at demo scale; cyclic runs: SchedulerService).
-   * Body: { connectors?: string[], chain?: "fixture" | "live" | "off" } — live sources are opt-in, default is offline.
+   * Body: { connectors?: string[], chain?: "fixture" | "live" | "off" }: live sources are opt-in, default is offline.
    */
   @Post('cases/:id/runs')
   startRun(@Param('id') id: string, @Body() body: unknown) {
@@ -202,7 +212,7 @@ export class ApiController {
     return this.pipeline.results(id);
   }
 
-  /** "Zmiany od poprzedniego przebiegu": `{ diff }` — null for the first run of a case. */
+  /** "Zmiany od poprzedniego przebiegu": `{ diff }`, null for the first run of a case. */
   @Get('runs/:id/diff')
   runDiff(@Param('id') id: string) {
     return this.pipeline.diffOf(id);
@@ -236,7 +246,7 @@ export class ApiController {
   }
 
   /**
-   * In-app notifications (the bell): newest first, with the unread count. Only inside the application — nothing is sent out.
+   * In-app notifications (the bell): newest first, with the unread count. Only inside the application: nothing is sent out.
    * `kind` + `params` are codes; the web puts the words in.
    */
   @Get('notifications')
