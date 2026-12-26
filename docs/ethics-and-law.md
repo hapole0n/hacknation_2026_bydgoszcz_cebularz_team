@@ -30,7 +30,7 @@ There is no telemetry, and the interface loads nothing from other hosts, fonts i
 
 ## Synthetic data
 
-The person in the demo, the pages, the adverts and the transfers are made up. The addresses come from random keys, the e-mails use reserved domains. The repository has a few real addresses, all of them public and institutional: exchange wallets, a DEX router, a token contract, a fundraising address with a public label and examples from specifications. I did not record lists of their transactions, because the other side of a transfer can be a private person.
+The person in the demo, the pages, the adverts and the transfers are made up. The addresses come from random keys, the demo person's e-mail uses the reserved domain example.org, the other names are made up. The repository has a few real addresses, all of them public and institutional: exchange wallets, a DEX router, a token contract, a fundraising address with a public label and examples from specifications. I did not record lists of their transactions, because the other side of a transfer can be a private person.
 
 ## What is kept, and for how long
 
@@ -47,4 +47,4 @@ The person in the demo, the pages, the adverts and the transfers are made up. Th
 
 ## Who should not use it
 
-The program is a prototype without a login and without roles. It needs a legal basis for processing personal data, and somebody who answers for it. The field "proceedings number / basis" is there for that reason and is copied to the request log view and to the report. Using it to look for private people out of curiosity is not what it was made for.
+The program is a prototype without a login and without roles. It needs a legal basis for processing personal data, and somebody who answers for it. The field "proceedings number / basis" is there for that reason and is copied to the request log view and to the report. It must not be used to look for private people out of curiosity, to harass or expose anybody, or to accuse somebody because of a score.

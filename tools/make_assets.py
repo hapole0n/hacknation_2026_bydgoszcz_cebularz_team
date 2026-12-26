@@ -169,13 +169,20 @@ def push_in(im: Image.Image, n: int, box: tuple[int, int], cx: float, cy: float,
     return [kadr(im, *box, cx, cy, a + (b - a) * i / max(1, n - 1)) for i in range(n)]
 
 
+def hall(src: Path, n: int, fps: int, w: int, h: int) -> list[Image.Image]:
+    """n pictures of the hall: the first 1.8 s of the film, slower, there and back. Later people walk up to the camera."""
+    slower = 1.3
+    there = klip(src / "hall.ivf", 0, 1.8 * slower, fps, w, h, cx=.42, cy=.42, zoom=1.2, ostrosc=.25, wolniej=slower)
+    return (there + there[-2:0:-1])[:n]
+
+
 def banner(src: Path) -> None:
     """The name, the link graph of the demo case and the hackathon: the stage, the hall, the mascot."""
     fps = 8
     w, h = Screen.picture_size(292, 226)
     parts = [
         ("stage.bmp", "22.11.2026", push_in(Image.open(src / "stage.webp"), 34, (w, h), .60, .45, 1.25, 1.5)),
-        ("hall.avi", "21.11.2026", klip(src / "hall.ivf", 0, 3.7, fps, w, h, ostrosc=.25)),
+        ("hall.avi", "21.11.2026", hall(src, 30, fps, w, h)),
         ("mascot.bmp", "21.11.2026", push_in(Image.open(src / "mascot.webp"), 22, (w, h), .55, .42, 1.12, 1.0)),
     ]
     pictures = [(name, day, i / (len(clip) - 1), i, im) for name, day, clip in parts for i, im in enumerate(clip)]
@@ -223,7 +230,7 @@ def event(folder: str) -> None:
         c = base.window(x, y, w, h, f"{name}.bmp", "camera_photo", active=w > 500, status=status)
         base.foto(c, kadr(Image.open(src / f"{name}.webp"), c.w, c.h, cx, cy, zoom))
     fps, w, h = 10, 280, 232
-    clip = klip(src / "hall.ivf", 0, 5.5, fps, *Screen.picture_size(w, h), ostrosc=.25, wolniej=1.5)
+    clip = hall(src, 46, fps, *Screen.picture_size(w, h))
     frames = []
     for i, picture in enumerate(clip):
         s = base.copy()
