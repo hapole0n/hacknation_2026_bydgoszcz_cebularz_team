@@ -1,4 +1,4 @@
-// Data model from PLAN.md §4.
+// Data model. How the tables relate to one analysis: docs/architecture.md.
 // Enums = closed lists fixed by the task (identifier types, address categories) and lifecycle states.
 // Plain strings = registries that plugins extend (chain, sourceType, contextType, band, notification kind);
 // their allowed values live in packages/core.

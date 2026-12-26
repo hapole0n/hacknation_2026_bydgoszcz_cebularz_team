@@ -3,6 +3,7 @@ import { IDENTIFIER_TYPES, evaluateIdentity, findIdentifierInText, type TraceOri
 import { EgressClient } from '../egress/egress.client.js';
 import { SandboxWorld } from './sandbox-world.js';
 import { htmlToText, identKey, sha256Hex, type ConnectorPolicy, type EvidenceDraft, type SearchInput, type SourceConnector } from './connector.js';
+import { sandboxBase } from './sandbox-url.js';
 
 interface IndexPage {
   path: string;
@@ -36,7 +37,7 @@ export class SandboxConnector implements SourceConnector {
   ) {}
 
   async search(input: SearchInput): Promise<EvidenceDraft[]> {
-    const base = (process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, '');
+    const base = sandboxBase();
     const ctx = { connectorId: this.id, caseId: input.caseId, runId: input.runId };
 
     const index = await this.egress.get(`${base}/index.json`, ctx);

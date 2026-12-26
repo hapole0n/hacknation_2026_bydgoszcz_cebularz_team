@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuditLog } from '@/api/client';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, CheckField, DataTable, GroupBox, LoadState, VtHeading } from '@/components/win/controls';
+import { BevelButton, CheckField, DataTable, GroupBox, Key, LoadState, VtHeading } from '@/components/win/controls';
 import { auditStatus } from '@/lib/audit';
 import { openDialog } from '@/lib/ui';
 import { cn } from '@/lib/utils';
@@ -11,7 +11,7 @@ import { Link, navigate } from '@/router';
 const dateTime = (iso: string, lang: string) =>
   new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(iso));
 
-/** "Dziennik zapytań" (F8): every request the program sent to an outside service — when, for which case and under which proceedings, where, with what result. */
+/** "Dziennik zapytań" (F8): every request the program sent to an outside service: when, for which case and under which proceedings, where, with what result. */
 export function AuditPage() {
   const { t, i18n } = useTranslation();
   const [problems, setProblems] = useState(false);
@@ -31,9 +31,9 @@ export function AuditPage() {
       status={d ? t('audit.summary', { total: d.total, blocked: d.blocked, failed: d.failed }) : t('common.loading')}
       toolbar={
         <>
-          <BevelButton onClick={() => navigate('/')}>F2 · {t('keys.short.F2')}</BevelButton>
-          <BevelButton onClick={() => navigate('/cases')}>F4 · {t('keys.short.F4')}</BevelButton>
-          <BevelButton pressed onClick={() => navigate('/audit')}>F8 · {t('keys.short.F8')}</BevelButton>
+          <BevelButton onClick={() => navigate('/')}><Key id="F2" />{t('keys.short.F2')}</BevelButton>
+          <BevelButton onClick={() => navigate('/cases')}><Key id="F4" />{t('keys.short.F4')}</BevelButton>
+          <BevelButton pressed onClick={() => navigate('/audit')}><Key id="F8" />{t('keys.short.F8')}</BevelButton>
         </>
       }
     >
@@ -73,10 +73,10 @@ export function AuditPage() {
                           <Link to={`/cases/${r.caseId}`} className="font-semibold">
                             {r.caseSignature ?? r.caseTitle ?? r.caseId.slice(0, 8)}
                           </Link>
-                        ) : '—'}
+                        ) : '-'}
                         {r.caseTitle && r.caseSignature && <span className="block text-[12px] text-sub">{r.caseTitle}</span>}
                       </td>
-                      <td>{r.caseBasis ?? '—'}</td>
+                      <td>{r.caseBasis ?? '-'}</td>
                       <td>{r.connectorId}</td>
                       <td>{r.host}</td>
                       <td className="text-[12px] [overflow-wrap:anywhere]">{r.path}</td>

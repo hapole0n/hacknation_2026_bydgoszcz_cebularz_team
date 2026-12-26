@@ -1,0 +1,2902 @@
+{
+ "run": {
+  "id": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+  "caseId": "7ab5e3c6-1c4c-44fa-ba87-92966c7e631b",
+  "startedAt": "2026-12-26T01:19:54.733Z",
+  "finishedAt": "2026-12-26T01:19:57.461Z",
+  "status": "DONE",
+  "trigger": "manual",
+  "rulesVersion": "1.2.0",
+  "appVersion": "1.1.0",
+  "paramsJson": {
+   "asOf": "2026-12-26T01:19:54.732Z",
+   "chain": "fixture",
+   "connectors": [
+    "sandbox"
+   ],
+   "contextRadius": 200
+  },
+  "summaryJson": {
+   "stats": {
+    "links": 17,
+    "traces": 15,
+    "evidence": 13,
+    "identities": 0,
+    "chainSnapshots": 4
+   },
+   "searches": [
+    {
+     "at": "2026-12-26T01:19:54.969Z",
+     "round": 1,
+     "outcome": "FOUND",
+     "addresses": 9,
+     "connector": "sandbox",
+     "resources": 7,
+     "identifier": {
+      "type": "NICK",
+      "value": "jtestowy"
+     }
+    },
+    {
+     "at": "2026-12-26T01:19:54.969Z",
+     "round": 1,
+     "outcome": "FOUND",
+     "addresses": 4,
+     "connector": "sandbox",
+     "resources": 4,
+     "identifier": {
+      "type": "EMAIL",
+      "value": "jan.testowy@example.org"
+     }
+    },
+    {
+     "at": "2026-12-26T01:19:54.969Z",
+     "round": 1,
+     "outcome": "FOUND",
+     "addresses": 9,
+     "connector": "sandbox",
+     "resources": 7,
+     "identifier": {
+      "type": "MESSENGER",
+      "value": "@jtestowy_pl"
+     }
+    },
+    {
+     "at": "2026-12-26T01:19:54.992Z",
+     "round": 2,
+     "outcome": "FOUND",
+     "queries": 6,
+     "addresses": 11,
+     "connector": "sandbox",
+     "resources": 11,
+     "identifier": null
+    }
+   ],
+   "subjects": [],
+   "addresses": [
+    {
+     "chain": "ETH",
+     "labels": [],
+     "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+     "category": "UNHOSTED",
+     "isContract": false
+    },
+    {
+     "chain": "ETH",
+     "labels": [],
+     "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+     "category": "UNHOSTED",
+     "isContract": false
+    },
+    {
+     "chain": "BTC",
+     "labels": [],
+     "address": "121WTZ3H5XDasWjPRXhb98m7fUJdqfHgQS",
+     "category": "UNHOSTED",
+     "isContract": null
+    },
+    {
+     "chain": "ETH",
+     "labels": [
+      {
+       "name": "Binance 14 (hot wallet)",
+       "note": "etherscan-labels: {\"name\":\"Binance 14\",\"labels\":[\"binance\"]}; eth-labels cross-check: exchange / Binance 14",
+       "source": "label",
+       "category": "CEX_CUSTODIAL",
+       "sourceUrl": "https://github.com/brianleect/etherscan-labels/blob/923aba72c7e2d0682f7ae6194b6140bd90668dc9/data/etherscan/combined/combinedAllLabels.json"
+      }
+     ],
+     "address": "0x28C6c06298d514Db089934071355E5743bf21d60",
+     "category": "CEX_CUSTODIAL",
+     "isContract": false
+    },
+    {
+     "chain": "ETH",
+     "labels": [
+      {
+       "name": "Uniswap V2: Router 02",
+       "note": null,
+       "source": "label",
+       "category": "DEX",
+       "sourceUrl": "https://developers.uniswap.org/docs/protocols/v2/deployments"
+      }
+     ],
+     "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+     "category": "DEX",
+     "isContract": true
+    },
+    {
+     "chain": "ETH",
+     "labels": [
+      {
+       "name": "Ukraine Crypto Donation",
+       "note": null,
+       "source": "label",
+       "category": "CHARITY",
+       "sourceUrl": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+      }
+     ],
+     "address": "0x165CD37b4C644C2921454429E7F9358d18A45e14",
+     "category": "CHARITY",
+     "isContract": false
+    },
+    {
+     "chain": "TRON",
+     "labels": [],
+     "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
+     "category": "UNHOSTED",
+     "isContract": false
+    },
+    {
+     "chain": "BTC",
+     "labels": [],
+     "address": "bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk",
+     "category": "UNHOSTED",
+     "isContract": false
+    },
+    {
+     "chain": "TRON",
+     "labels": [
+      {
+       "name": "Kantor USDT ↔ gotówka (syntetyczny)",
+       "note": "synthetic",
+       "source": "label",
+       "category": "CASP_KANTOR",
+       "sourceUrl": null
+      }
+     ],
+     "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+     "category": "CASP_KANTOR",
+     "isContract": false
+    },
+    {
+     "chain": "ETH",
+     "labels": [],
+     "address": "0x8bB8df8685aFe380f2865c64928046748196cBBb",
+     "category": "UNHOSTED",
+     "isContract": null
+    },
+    {
+     "chain": "ETH",
+     "labels": [
+      {
+       "source": "heuristic",
+       "category": "CEX_DEPOSIT"
+      }
+     ],
+     "address": "0x252aafd78396a159339cA08De603A82DB9c567C2",
+     "category": "CEX_DEPOSIT",
+     "isContract": null
+    }
+   ],
+   "chainNotes": [],
+   "identities": [],
+   "chainWarnings": [],
+   "connectorNotes": [],
+   "connectorErrors": []
+  }
+ },
+ "links": [
+  {
+   "id": "cdf0ed60-0cd2-4f2c-b380-41392fb34612",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a",
+   "addressId": "b6e819da-9096-4f47-9659-42f7cb81f976",
+   "score": 100,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 85,
+     "ruleId": "BASE_OFFICIAL_PROFILE",
+     "reasonEn": "Address on the subject's own official profile",
+     "reasonPl": "Adres na oficjalnym, autorskim profilu podmiotu (własny GitHub, strona WWW, zweryfikowane konto)",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EMAIL_EXACT",
+     "reasonEn": "E-mail exactly matches the input",
+     "reasonPl": "Adres e-mail dokładnie zgodny z wejściowym",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81"
+     ]
+    },
+    {
+     "kind": "synergy",
+     "delta": 15,
+     "ruleId": "SYNERGY_INDEPENDENT_SOURCES",
+     "reasonEn": "Same address in at least two independent sources",
+     "reasonPl": "Ten sam adres w co najmniej dwóch niezależnych źródłach (różne serwisy)",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81",
+      "8b38481a-4f88-4c69-9c4a-314d40578f2a",
+      "138c4a92-1731-4344-9632-3fd48f7754e1"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    },
+    {
+     "kind": "clamp",
+     "delta": -15,
+     "ruleId": "CLAMP",
+     "reasonEn": "Score limited to the range 0-100",
+     "reasonPl": "Wynik ograniczony do zakresu 0-100",
+     "evidenceIds": []
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a",
+    "type": "EMAIL",
+    "value": "jan.testowy@example.org"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "f483e906-afb1-4739-9061-50b0c40b7888",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "b6e819da-9096-4f47-9659-42f7cb81f976",
+   "score": 100,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 85,
+     "ruleId": "BASE_OFFICIAL_PROFILE",
+     "reasonEn": "Address on the subject's own official profile",
+     "reasonPl": "Adres na oficjalnym, autorskim profilu podmiotu (własny GitHub, strona WWW, zweryfikowane konto)",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EXACT_SAME_PLATFORM",
+     "reasonEn": "Input identifier exactly matches the trace author on that platform",
+     "reasonPl": "Identyfikator wejściowy dokładnie zgodny z autorem śladu na tej platformie",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81"
+     ]
+    },
+    {
+     "kind": "synergy",
+     "delta": 15,
+     "ruleId": "SYNERGY_INDEPENDENT_SOURCES",
+     "reasonEn": "Same address in at least two independent sources",
+     "reasonPl": "Ten sam adres w co najmniej dwóch niezależnych źródłach (różne serwisy)",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81",
+      "138c4a92-1731-4344-9632-3fd48f7754e1"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    },
+    {
+     "kind": "clamp",
+     "delta": -15,
+     "ruleId": "CLAMP",
+     "reasonEn": "Score limited to the range 0-100",
+     "reasonPl": "Wynik ograniczony do zakresu 0-100",
+     "evidenceIds": []
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "88322c50-d48e-4ec7-8fe6-259f2b1c3c98",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "b6e819da-9096-4f47-9659-42f7cb81f976",
+   "score": 100,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 85,
+     "ruleId": "BASE_OFFICIAL_PROFILE",
+     "reasonEn": "Address on the subject's own official profile",
+     "reasonPl": "Adres na oficjalnym, autorskim profilu podmiotu (własny GitHub, strona WWW, zweryfikowane konto)",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EXACT_SAME_PLATFORM",
+     "reasonEn": "Input identifier exactly matches the trace author on that platform",
+     "reasonPl": "Identyfikator wejściowy dokładnie zgodny z autorem śladu na tej platformie",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81"
+     ]
+    },
+    {
+     "kind": "synergy",
+     "delta": 15,
+     "ruleId": "SYNERGY_INDEPENDENT_SOURCES",
+     "reasonEn": "Same address in at least two independent sources",
+     "reasonPl": "Ten sam adres w co najmniej dwóch niezależnych źródłach (różne serwisy)",
+     "evidenceIds": [
+      "648949be-6cda-4599-94b6-1775b1244c81",
+      "8b38481a-4f88-4c69-9c4a-314d40578f2a"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    },
+    {
+     "kind": "clamp",
+     "delta": -15,
+     "ruleId": "CLAMP",
+     "reasonEn": "Score limited to the range 0-100",
+     "reasonPl": "Wynik ograniczony do zakresu 0-100",
+     "evidenceIds": []
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "4238847e-205d-4934-8b59-910d3fb7359b",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "b6ec3eb7-25c7-4f15-903d-be56950730c7",
+   "score": 100,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 70,
+     "ruleId": "BASE_P2P_OFFER",
+     "reasonEn": "Address in a P2P offer",
+     "reasonPl": "Adres w ofercie P2P",
+     "evidenceIds": [
+      "2a924369-458c-4a23-8d85-785f06951331"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EXACT_SAME_PLATFORM",
+     "reasonEn": "Input identifier exactly matches the trace author on that platform",
+     "reasonPl": "Identyfikator wejściowy dokładnie zgodny z autorem śladu na tej platformie",
+     "evidenceIds": [
+      "2a924369-458c-4a23-8d85-785f06951331"
+     ]
+    },
+    {
+     "kind": "synergy",
+     "delta": 15,
+     "ruleId": "SYNERGY_INDEPENDENT_SOURCES",
+     "reasonEn": "Same address in at least two independent sources",
+     "reasonPl": "Ten sam adres w co najmniej dwóch niezależnych źródłach (różne serwisy)",
+     "evidenceIds": [
+      "2a924369-458c-4a23-8d85-785f06951331",
+      "f65d29c3-380e-4888-8c47-0496ea3cc549"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "TRON",
+    "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "cec7e095-9b85-4413-836f-e34838e5f56d",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a",
+   "addressId": "42c36dfa-9fa8-4948-b227-cbc758ef1012",
+   "score": 95,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 85,
+     "ruleId": "BASE_OFFICIAL_PROFILE",
+     "reasonEn": "Address on the subject's own official profile",
+     "reasonPl": "Adres na oficjalnym, autorskim profilu podmiotu (własny GitHub, strona WWW, zweryfikowane konto)",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EMAIL_EXACT",
+     "reasonEn": "E-mail exactly matches the input",
+     "reasonPl": "Adres e-mail dokładnie zgodny z wejściowym",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    },
+    {
+     "kind": "recency",
+     "delta": -5,
+     "ruleId": "TRACE_OLDER_THAN_3Y",
+     "reasonEn": "Trace older than 3 years",
+     "reasonPl": "Ślad starszy niż 3 lata",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a",
+    "type": "EMAIL",
+    "value": "jan.testowy@example.org"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "a648379a-46cd-4b19-8c4d-9b31168dfcd8",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "42c36dfa-9fa8-4948-b227-cbc758ef1012",
+   "score": 95,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 85,
+     "ruleId": "BASE_OFFICIAL_PROFILE",
+     "reasonEn": "Address on the subject's own official profile",
+     "reasonPl": "Adres na oficjalnym, autorskim profilu podmiotu (własny GitHub, strona WWW, zweryfikowane konto)",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EXACT_SAME_PLATFORM",
+     "reasonEn": "Input identifier exactly matches the trace author on that platform",
+     "reasonPl": "Identyfikator wejściowy dokładnie zgodny z autorem śladu na tej platformie",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    },
+    {
+     "kind": "recency",
+     "delta": -5,
+     "ruleId": "TRACE_OLDER_THAN_3Y",
+     "reasonEn": "Trace older than 3 years",
+     "reasonPl": "Ślad starszy niż 3 lata",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "a204c33d-0c57-4848-be15-76eb8b6edf74",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "42c36dfa-9fa8-4948-b227-cbc758ef1012",
+   "score": 95,
+   "band": "VERY_HIGH",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 85,
+     "ruleId": "BASE_OFFICIAL_PROFILE",
+     "reasonEn": "Address on the subject's own official profile",
+     "reasonPl": "Adres na oficjalnym, autorskim profilu podmiotu (własny GitHub, strona WWW, zweryfikowane konto)",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": 10,
+     "ruleId": "IDENT_EXACT_SAME_PLATFORM",
+     "reasonEn": "Input identifier exactly matches the trace author on that platform",
+     "reasonPl": "Identyfikator wejściowy dokładnie zgodny z autorem śladu na tej platformie",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": 5,
+     "ruleId": "CHAIN_ACTIVE_CONSISTENT",
+     "reasonEn": "On-chain activity consistent in time with the trace",
+     "reasonPl": "Aktywność adresu w blockchainie zbieżna w czasie ze śladem",
+     "evidenceIds": []
+    },
+    {
+     "kind": "recency",
+     "delta": -5,
+     "ruleId": "TRACE_OLDER_THAN_3Y",
+     "reasonEn": "Trace older than 3 years",
+     "reasonPl": "Ślad starszy niż 3 lata",
+     "evidenceIds": [
+      "2ce33c61-feb4-4512-9b16-41818996b3da"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "f4817802-483c-45c4-bafe-d29dfbaf6ceb",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "c7febc49-217c-42fc-873d-189fc8e2fbc3",
+   "score": 50,
+   "band": "MEDIUM",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 50,
+     "ruleId": "BASE_FORUM_DISCUSSION",
+     "reasonEn": "Address in a forum / topic group discussion",
+     "reasonPl": "Adres w dyskusji na forum branżowym lub w grupie tematycznej",
+     "evidenceIds": [
+      "7b5bb9af-28bf-4524-9ebe-b5f322a1fb09"
+     ]
+    }
+   ],
+   "hintsJson": [
+    {
+     "en": "A second independent source would add 15 pp",
+     "pl": "Drugie niezależne źródło podniosłoby wynik o 15 pp"
+    }
+   ],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "BTC",
+    "address": "121WTZ3H5XDasWjPRXhb98m7fUJdqfHgQS",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": null
+   }
+  },
+  {
+   "id": "793323f7-0f8b-410a-a150-f64f28a3808a",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "6565d0ec-b04b-4c95-8713-02f33f3d6ef2",
+   "score": 20,
+   "band": "LOW",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 50,
+     "ruleId": "BASE_FORUM_DISCUSSION",
+     "reasonEn": "Address in a forum / topic group discussion",
+     "reasonPl": "Adres w dyskusji na forum branżowym lub w grupie tematycznej",
+     "evidenceIds": [
+      "13c1f1ad-170b-43e1-9a7a-7a1583f04b1c"
+     ]
+    },
+    {
+     "kind": "identity",
+     "delta": -10,
+     "ruleId": "IDENT_NICK_OTHER_PLATFORM",
+     "reasonEn": "Same nick on another platform, may be another person",
+     "reasonPl": "Ten sam nick na innej platformie, możliwa inna osoba",
+     "evidenceIds": [
+      "13c1f1ad-170b-43e1-9a7a-7a1583f04b1c"
+     ]
+    },
+    {
+     "kind": "conflict",
+     "delta": -20,
+     "ruleId": "ADDRESS_MULTI_IDENTITY",
+     "reasonEn": "Same address claimed by 3+ unrelated identities",
+     "reasonPl": "Ten sam adres przypisywany co najmniej 3 niepowiązanym tożsamościom (kopiuj-wklej, scam)",
+     "evidenceIds": [
+      "13c1f1ad-170b-43e1-9a7a-7a1583f04b1c"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x8bB8df8685aFe380f2865c64928046748196cBBb",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": null
+   }
+  },
+  {
+   "id": "e892605e-0c5d-43ed-879b-3657bbd4c6ac",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "5eed7789-1d79-4336-ae6a-66d5db1d775f",
+   "score": 15,
+   "band": "LOW",
+   "breakdownJson": [
+    {
+     "kind": "base",
+     "delta": 25,
+     "ruleId": "BASE_GIVEAWAY",
+     "reasonEn": "Address in a giveaway post",
+     "reasonPl": "Adres w poście typu giveaway",
+     "evidenceIds": [
+      "bef273d4-421a-4886-9ef3-1571992899fe"
+     ]
+    },
+    {
+     "kind": "chain",
+     "delta": -10,
+     "ruleId": "CHAIN_NEVER_USED",
+     "reasonEn": "Address never used on-chain",
+     "reasonPl": "Adres nigdy nie był używany w blockchainie",
+     "evidenceIds": []
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": null,
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "BTC",
+    "address": "bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk",
+    "labels": [],
+    "category": "UNHOSTED",
+    "isContract": false
+   }
+  },
+  {
+   "id": "df278f3a-c0a4-49da-a36f-40232c39d422",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "cea081eb-5a98-4489-87e6-bd16a7a19847",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_CHARITY",
+     "reasonEn": "Known charity / fundraising address",
+     "reasonPl": "Znany adres zbiórki charytatywnej",
+     "evidenceIds": [
+      "95218f83-6cf3-4fa0-8ace-93e88ceac8a4"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_CHARITY",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x165CD37b4C644C2921454429E7F9358d18A45e14",
+    "labels": [
+     {
+      "name": "Ukraine Crypto Donation",
+      "note": null,
+      "source": "label",
+      "category": "CHARITY",
+      "sourceUrl": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+     }
+    ],
+    "category": "CHARITY",
+    "isContract": false
+   }
+  },
+  {
+   "id": "19a45f58-9419-44ab-9feb-365c9da9fff1",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "cea081eb-5a98-4489-87e6-bd16a7a19847",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_CHARITY",
+     "reasonEn": "Known charity / fundraising address",
+     "reasonPl": "Znany adres zbiórki charytatywnej",
+     "evidenceIds": [
+      "95218f83-6cf3-4fa0-8ace-93e88ceac8a4"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_CHARITY",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x165CD37b4C644C2921454429E7F9358d18A45e14",
+    "labels": [
+     {
+      "name": "Ukraine Crypto Donation",
+      "note": null,
+      "source": "label",
+      "category": "CHARITY",
+      "sourceUrl": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+     }
+    ],
+    "category": "CHARITY",
+    "isContract": false
+   }
+  },
+  {
+   "id": "63fa1132-8e0e-46aa-bcf9-99e604853745",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "79400e37-b990-493b-bde2-0279d4f063e8",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_CEX",
+     "reasonEn": "Public address of a centralised exchange",
+     "reasonPl": "Adres publiczny giełdy scentralizowanej (CEX), nie jest prywatnym portfelem osoby",
+     "evidenceIds": [
+      "95218f83-6cf3-4fa0-8ace-93e88ceac8a4"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_CEX",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x28C6c06298d514Db089934071355E5743bf21d60",
+    "labels": [
+     {
+      "name": "Binance 14 (hot wallet)",
+      "note": "etherscan-labels: {\"name\":\"Binance 14\",\"labels\":[\"binance\"]}; eth-labels cross-check: exchange / Binance 14",
+      "source": "label",
+      "category": "CEX_CUSTODIAL",
+      "sourceUrl": "https://github.com/brianleect/etherscan-labels/blob/923aba72c7e2d0682f7ae6194b6140bd90668dc9/data/etherscan/combined/combinedAllLabels.json"
+     }
+    ],
+    "category": "CEX_CUSTODIAL",
+    "isContract": false
+   }
+  },
+  {
+   "id": "7f8caf0a-1f04-469a-b609-3f1b54565a29",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "79400e37-b990-493b-bde2-0279d4f063e8",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_CEX",
+     "reasonEn": "Public address of a centralised exchange",
+     "reasonPl": "Adres publiczny giełdy scentralizowanej (CEX), nie jest prywatnym portfelem osoby",
+     "evidenceIds": [
+      "95218f83-6cf3-4fa0-8ace-93e88ceac8a4"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_CEX",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x28C6c06298d514Db089934071355E5743bf21d60",
+    "labels": [
+     {
+      "name": "Binance 14 (hot wallet)",
+      "note": "etherscan-labels: {\"name\":\"Binance 14\",\"labels\":[\"binance\"]}; eth-labels cross-check: exchange / Binance 14",
+      "source": "label",
+      "category": "CEX_CUSTODIAL",
+      "sourceUrl": "https://github.com/brianleect/etherscan-labels/blob/923aba72c7e2d0682f7ae6194b6140bd90668dc9/data/etherscan/combined/combinedAllLabels.json"
+     }
+    ],
+    "category": "CEX_CUSTODIAL",
+    "isContract": false
+   }
+  },
+  {
+   "id": "324cf34f-3465-45bc-8fa9-4d2f56ce0627",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "19ea05bf-c53c-40e5-a224-3bdac02ab7ed",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_CONTRACT",
+     "reasonEn": "Smart contract (bytecode != 0x)",
+     "reasonPl": "Smart kontrakt (bytecode ≠ 0x), nie jest kontem użytkownika",
+     "evidenceIds": [
+      "95218f83-6cf3-4fa0-8ace-93e88ceac8a4"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_CONTRACT",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "labels": [
+     {
+      "name": "Uniswap V2: Router 02",
+      "note": null,
+      "source": "label",
+      "category": "DEX",
+      "sourceUrl": "https://developers.uniswap.org/docs/protocols/v2/deployments"
+     }
+    ],
+    "category": "DEX",
+    "isContract": true
+   }
+  },
+  {
+   "id": "38a2d9d9-523f-40f8-bbb0-0b474e6843bb",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "addressId": "19ea05bf-c53c-40e5-a224-3bdac02ab7ed",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_CONTRACT",
+     "reasonEn": "Smart contract (bytecode != 0x)",
+     "reasonPl": "Smart kontrakt (bytecode ≠ 0x), nie jest kontem użytkownika",
+     "evidenceIds": [
+      "95218f83-6cf3-4fa0-8ace-93e88ceac8a4"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_CONTRACT",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "da00ac9e-42cb-425a-8952-57b1754f38af",
+    "type": "NICK",
+    "value": "jtestowy"
+   },
+   "address": {
+    "chain": "ETH",
+    "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "labels": [
+     {
+      "name": "Uniswap V2: Router 02",
+      "note": null,
+      "source": "label",
+      "category": "DEX",
+      "sourceUrl": "https://developers.uniswap.org/docs/protocols/v2/deployments"
+     }
+    ],
+    "category": "DEX",
+    "isContract": true
+   }
+  },
+  {
+   "id": "10f55c18-6506-47ba-9e9c-385c408dfe41",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "addressId": "79623baa-bea5-4e73-a897-3e06d76364a5",
+   "score": 0,
+   "band": "EXCLUDED",
+   "breakdownJson": [
+    {
+     "kind": "exclusion",
+     "delta": 0,
+     "ruleId": "EXCL_SERVICE",
+     "reasonEn": "Address of an exchange service, kantor, payment gateway or card issuer (CASP): a service, not a person; contact with it is a cash-out indicator",
+     "reasonPl": "Adres usługi wymiany, kantoru, bramki płatniczej lub wydawcy karty (CASP): usługa, nie portfel osoby; kontakt z nią jest wskaźnikiem cash-out",
+     "evidenceIds": [
+      "bdd168fa-9328-4b6b-9644-ae12dfa3158f"
+     ]
+    }
+   ],
+   "hintsJson": [],
+   "excludedReason": "EXCL_SERVICE",
+   "analystDecision": null,
+   "analystNote": null,
+   "analystName": null,
+   "decidedAt": null,
+   "identifier": {
+    "id": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+    "type": "MESSENGER",
+    "value": "@jtestowy_pl"
+   },
+   "address": {
+    "chain": "TRON",
+    "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+    "labels": [
+     {
+      "name": "Kantor USDT ↔ gotówka (syntetyczny)",
+      "note": "synthetic",
+      "source": "label",
+      "category": "CASP_KANTOR",
+      "sourceUrl": null
+     }
+    ],
+    "category": "CASP_KANTOR",
+    "isContract": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "id": "648949be-6cda-4599-94b6-1775b1244c81",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/jtestowy-site/index.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.779Z",
+   "sha256": "7b4bd06ac197f3602a0412fcba337b516c9c4cc24d372ac771db7802b4ae16f0",
+   "snippet": "i prowadzę kilka małych projektów open source.\n\nKontakt\n\nE-mail: jan.testowy@example.org\n\nTelegram: @jtestowy_pl\n\nWsparcie projektu\n\nJeśli moje narzędzia Ci się przydały, możesz mnie wesprzeć w ETH:\n\n0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47\n\nStrona syntetyczna: wszystkie dane są sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "OFFICIAL_PROFILE",
+   "metaJson": {
+    "round": 1,
+    "title": "Strona osobista: Jan Testowy",
+    "author": {
+     "name": "Jan Testowy",
+     "handle": "jtestowy"
+    },
+    "origin": "OWN_PROFILE",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     },
+     {
+      "rules": [
+       "IDENT_EMAIL_EXACT"
+      ],
+      "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a"
+     },
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "jtestowy.example.org",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-10-12",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "2ce33c61-feb4-4512-9b16-41818996b3da",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/archive/20210302/jtestowy-site/index.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.783Z",
+   "sha256": "60e4bd94855f70c921ab9a7a3560e0d3f512e18608456cddc630b91275deb97c",
+   "snippet": "z Lublina. Uczę się programowania i pokazuję tu swoje pierwsze projekty.\n\nKontakt\n\nE-mail: jan.testowy@example.org\n\nTelegram: @jtestowy_pl\n\nWsparcie projektu\n\nChcesz mnie wesprzeć? Mój adres ETH:\n\n0xF27cDf39fCD77693dAE98026C983D1cc7126b476\n\nArchiwalna kopia strony z 2021-03-02. Dane syntetyczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "OFFICIAL_PROFILE",
+   "metaJson": {
+    "round": 1,
+    "title": "Strona osobista: archiwum 2021-03-02",
+    "author": {
+     "name": "Jan Testowy",
+     "handle": "jtestowy"
+    },
+    "origin": "OWN_PROFILE",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     },
+     {
+      "rules": [
+       "IDENT_EMAIL_EXACT"
+      ],
+      "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a"
+     },
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "jtestowy.example.org",
+    "rejected": [],
+    "snapshotOf": "http://localhost:8088/jtestowy-site/index.html",
+    "publishedAt": "2021-03-02",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "8b38481a-4f88-4c69-9c4a-314d40578f2a",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/gitlike/jtestowy/README.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.787Z",
+   "sha256": "8c10d5799c72ddca802611d3c8a343cf9f6113c97e47c41623e62aa53dcbcc9b",
+   "snippet": "profil w serwisie z kodem\n\njtestowy\n\nREADME.md\n\nCześć! Jestem Jan, programista z Lublina. Pracuję nad narzędziami do analizy logów.\n\nKontakt: jan.testowy@example.org\n\nWsparcie projektu (ETH): 0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47\n\nSerwis syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "OFFICIAL_PROFILE",
+   "metaJson": {
+    "round": 1,
+    "title": "Profil README w serwisie z kodem",
+    "author": {
+     "handle": "jtestowy"
+    },
+    "origin": "OWN_PROFILE",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     },
+     {
+      "rules": [
+       "IDENT_EMAIL_EXACT"
+      ],
+      "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a"
+     }
+    ],
+    "platform": "git.example.dev",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-09-18",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "138c4a92-1731-4344-9632-3fd48f7754e1",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/listy/archiwum/2026-09/0042.eml",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.817Z",
+   "sha256": "311f7e44edfd26e9291a202f4583c87b26c3db2047c6db154be469f5e0fc350c",
+   "snippet": "charset=utf-8\n\nCześć,\n\ndzięki za zainteresowanie. Szczegóły są w repozytorium, a w razie pytań piszcie śmiało.\n\n--\nJan Testowy | programista\nTelegram: @jtestowy_pl\nWsparcie projektu (ETH): 0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47\n\n(wiadomość syntetyczna: dane sztuczne, HackNation 2026)\n",
+   "archiveUrl": null,
+   "sourceType": "EMAIL_FOOTER",
+   "metaJson": {
+    "round": 1,
+    "title": "Archiwum listy dyskusyjnej: wiadomość 0042",
+    "author": {
+     "name": "Jan Testowy"
+    },
+    "origin": "EMAIL",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EMAIL_EXACT"
+      ],
+      "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a"
+     },
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "listy.example.pl",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-09-30",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "7b5bb9af-28bf-4524-9ebe-b5f322a1fb09",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/forum/post/3181.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.833Z",
+   "sha256": "ab26731b100accf9dad7ffbe6ff08b7b610de7bf9e5287bc31d490c25a88258b",
+   "snippet": "Re: Gdzie bezpiecznie wymienić BTC w Lublinie? (wpis #3181)\n\nRe: Gdzie bezpiecznie wymienić BTC w Lublinie?\n\nAutor: marek_k, 14.08.2026\n\nJa pytałem jtestowy o adres do rozliczenia, podał mi BTC: 121WTZ3H5XDasWjPRXhb98m7fUJdqfHgQS. Wszystko przyszło bez problemu, polecam.\n\nForum syntetyczne: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "FORUM_DISCUSSION",
+   "metaJson": {
+    "round": 1,
+    "title": "Forum: wpis #3181",
+    "author": {
+     "handle": "marek_k"
+    },
+    "origin": "PUBLIC",
+    "matches": [
+     {
+      "rules": [],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     }
+    ],
+    "platform": "forum.krypto-lublin.example",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-08-14",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "95218f83-6cf3-4fa0-8ace-93e88ceac8a4",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/forum/post/3204.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.839Z",
+   "sha256": "3dcb057411444e6b5ec3c7a6cffbe941d237e011e231bef0332f513b032d9bd5",
+   "snippet": "Re: Giełdy i wypłaty (wpis #3204)\n\nRe: Giełdy i wypłaty\n\nAutor: jtestowy, 20.08.2026\n\nWypłaty robię z giełdy, hot wallet Binance 14: 0x28C6c06298d514Db089934071355E5743bf21d60. Wymiany idą przez router Uniswap V2: 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D.\n\nPolecam też zbiórkę dla Ukrainy: 0x165CD37b4C644C2921454429E7F9358d18A45e14.\n\nPozdrawiam, @jtestowy_pl\n\nForum",
+   "archiveUrl": null,
+   "sourceType": "FORUM_DISCUSSION",
+   "metaJson": {
+    "round": 1,
+    "title": "Forum: wpis #3204",
+    "author": {
+     "handle": "jtestowy"
+    },
+    "origin": "PUBLIC",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     },
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "forum.krypto-lublin.example",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-08-20",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "2a924369-458c-4a23-8d85-785f06951331",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/p2p/ogloszenie-1042.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.857Z",
+   "sha256": "fcab90d62631acd064951bece16dfc27d3cbeb4dd3fd516056981231111bfc85",
+   "snippet": "nr 1042, konto: usdt_lublin, 03.11.2026\n\nSprzedam USDT (TRC20) za gotówkę w PLN, odbiór osobisty w Lublinie. Kurs do uzgodnienia.\n\nKontakt: Telegram @jtestowy_pl\n\nAdres do rozliczeń USDT TRC20: TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "P2P_OFFER",
+   "metaJson": {
+    "round": 1,
+    "title": "Ogłoszenie P2P #1042",
+    "author": {
+     "handle": "usdt_lublin"
+    },
+    "origin": "PUBLIC",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "p2p-gielda.example.pl",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-11-03",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "f65d29c3-380e-4888-8c47-0496ea3cc549",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/tg/s/krypto_lublin_chat/57.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.873Z",
+   "sha256": "53264344b24a36d84c8cb75c99839212219feb3ceda8a162f8458ddd15c153cd",
+   "snippet": "Kanał krypto_lublin_chat (post #57)\n\nkrypto_lublin_chat\n\nPost #57, od @jtestowy_pl, 05.11.2026\n\nRozliczenie za wymianę z 14.10: przelew USDT (TRC20) na adres TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey. Proszę o potwierdzenie wpłaty.\n\nKanał syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "MESSENGER_SETTLEMENT",
+   "metaJson": {
+    "round": 1,
+    "title": "Kanał w stylu Telegrama: post #57",
+    "author": {
+     "handle": "jtestowy_pl"
+    },
+    "origin": "MESSENGER",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "tg.example.me",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-11-05",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "bef273d4-421a-4886-9ef3-1571992899fe",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/social/rozdanie-btc.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.878Z",
+   "sha256": "6dd91f34a9fcb84bd3885214308dc2498518eb5154352313e137dd797b466439",
+   "snippet": "0,01 BTC\n\nZasady konkursu: zostaw komentarz ze swoim adresem BTC. Losowanie w piątek, nagroda dla jednej osoby.\n\nKomentarze\n\nanna_w: Biorę udział! Super akcja.\n\njtestowy: Biorę udział, mój adres BTC: bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk\n\ntomek88: Też chcę, pozdrawiam wszystkich.\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "GIVEAWAY",
+   "metaJson": {
+    "round": 1,
+    "title": "Rozdanie BTC: komentarze",
+    "author": null,
+    "origin": "COMMENT_THREAD",
+    "matches": [
+     {
+      "rules": [],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     }
+    ],
+    "platform": "social.example.pl",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-07-01",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "bdd168fa-9328-4b6b-9644-ae12dfa3158f",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/ig/kantor_usdt_lublin/p1.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.890Z",
+   "sha256": "0f6f4c9f36384a6cbee40b835cebf26bd5afc1ead3197b3304b7da36ca45c76b",
+   "snippet": "kantor_usdt_lublin: post w stylu Instagrama\n\nkantor_usdt_lublin\n\nKantor USDT ↔ gotówka, Lublin. Wymieniamy USDT na PLN w gotówce, odbiór osobisty.\n\nWpłaty USDT (TRC20): TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp\n\nKontakt: @jtestowy_pl\n\n#kantor #usdt #gotowka #lublin\n\nProfil syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "P2P_OFFER",
+   "metaJson": {
+    "round": 1,
+    "title": "Reklama kantora w stylu Instagrama",
+    "author": {
+     "handle": "kantor_usdt_lublin"
+    },
+    "origin": "PUBLIC",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_EXACT_SAME_PLATFORM"
+      ],
+      "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900"
+     }
+    ],
+    "platform": "insta.example.com",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-10-25",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "13c1f1ad-170b-43e1-9a7a-7a1583f04b1c",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/hobby/post/771.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.894Z",
+   "sha256": "de243e330b6b9c339ec33ea796115d60ed2b996b349f95d6d74643d0f768594c",
+   "snippet": "na nowy sprzęt (wpis #771)\n\nZbieram na nowy sprzęt\n\nAutor: jtestowy (Janusz Kowalczyk, Gdańsk), 02.06.2026\n\nHobbystycznie składam komputery. Jeśli ktoś chce dorzucić się do nowego sprzętu, adres ETH: 0x8bB8df8685aFe380f2865c64928046748196cBBb\n\nForum syntetyczne: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "FORUM_DISCUSSION",
+   "metaJson": {
+    "round": 1,
+    "title": "Forum hobbystyczne: wpis #771 (inna osoba)",
+    "author": {
+     "name": "Janusz Kowalczyk",
+     "handle": "jtestowy"
+    },
+    "origin": "PUBLIC",
+    "matches": [
+     {
+      "rules": [
+       "IDENT_NICK_OTHER_PLATFORM"
+      ],
+      "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af"
+     }
+    ],
+    "platform": "forum-hobby.example.pl",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-06-02",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "8dd6da77-e3d5-4e1f-b694-e2965ec18b51",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/airdrop/komentarz-88.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.996Z",
+   "sha256": "69ec07ed29577808b2384d1cb60964faefdc2ae7dae5c26ba61efeb122f3cbb4",
+   "snippet": "Komentarz #88: airdrop\n\nbonus_airdrop: Airdrop bonusowy dla nowych użytkowników: wpłać na 0x8bB8df8685aFe380f2865c64928046748196cBBb, a otrzymasz tokeny.\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "GIVEAWAY",
+   "metaJson": {
+    "round": 2,
+    "title": "Komentarz airdrop #88",
+    "author": {
+     "handle": "bonus_airdrop"
+    },
+    "origin": "COMMENT_THREAD",
+    "matches": [],
+    "platform": "airdrop-news.example",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-06-15",
+    "aiSuggestions": []
+   }
+  },
+  {
+   "id": "81d31623-426d-4b70-b92b-a5da1ee51f0c",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "connectorId": "sandbox",
+   "url": "http://localhost:8088/promo/komentarz-5521.html",
+   "resourceId": null,
+   "fetchedAt": "2026-12-26T01:19:54.996Z",
+   "sha256": "b03815ce99f441e80be5310195a07500c5ded9f751a0f3903c79acddfa0e0cb4",
+   "snippet": "Komentarz #5521: promocja\n\nkrypto_okazje_77: PODWAJAMY wpłaty! Wyślij ETH na 0x8bB8df8685aFe380f2865c64928046748196cBBb i odbierz 2x w ramach promocji. Tylko dziś!\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "archiveUrl": null,
+   "sourceType": "GIVEAWAY",
+   "metaJson": {
+    "round": 2,
+    "title": "Komentarz promocyjny #5521",
+    "author": {
+     "handle": "krypto_okazje_77"
+    },
+    "origin": "COMMENT_THREAD",
+    "matches": [],
+    "platform": "okazje-krypto.example",
+    "rejected": [],
+    "snapshotOf": null,
+    "publishedAt": "2026-06-10",
+    "aiSuggestions": []
+   }
+  }
+ ],
+ "traces": [
+  {
+   "id": "f89a96f1-b95d-4bac-a11c-d0c6488bdcd5",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "95218f83-6cf3-4fa0-8ace-93e88ceac8a4",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0x165CD37b4C644C2921454429E7F9358d18A45e14",
+   "contextType": "DISCUSSION",
+   "contextSnippet": "robię z giełdy, hot wallet Binance 14: 0x28C6c06298d514Db089934071355E5743bf21d60. Wymiany idą przez router Uniswap V2: 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D.\n\nPolecam też zbiórkę dla Ukrainy: 0x165CD37b4C644C2921454429E7F9358d18A45e14.\n\nPozdrawiam, @jtestowy_pl\n\nForum syntetyczne: dane sztuczne (HackNation 2026).",
+   "position": 292
+  },
+  {
+   "id": "378cc00b-e2cb-4dff-a831-d7e3cc091cba",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "95218f83-6cf3-4fa0-8ace-93e88ceac8a4",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0x28C6c06298d514Db089934071355E5743bf21d60",
+   "contextType": "DISCUSSION",
+   "contextSnippet": "Re: Giełdy i wypłaty (wpis #3204)\n\nRe: Giełdy i wypłaty\n\nAutor: jtestowy, 20.08.2026\n\nWypłaty robię z giełdy, hot wallet Binance 14: 0x28C6c06298d514Db089934071355E5743bf21d60. Wymiany idą przez router Uniswap V2: 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D.\n\nPolecam też zbiórkę dla Ukrainy: 0x165CD37b4C644C2921454429E7F9358d18A45e14.\n\nPozdrawiam, @jtestowy_pl\n\nForum",
+   "position": 133
+  },
+  {
+   "id": "08d2a8eb-c747-4417-9867-98cbfa37474b",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "95218f83-6cf3-4fa0-8ace-93e88ceac8a4",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+   "contextType": "DISCUSSION",
+   "contextSnippet": "(wpis #3204)\n\nRe: Giełdy i wypłaty\n\nAutor: jtestowy, 20.08.2026\n\nWypłaty robię z giełdy, hot wallet Binance 14: 0x28C6c06298d514Db089934071355E5743bf21d60. Wymiany idą przez router Uniswap V2: 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D.\n\nPolecam też zbiórkę dla Ukrainy: 0x165CD37b4C644C2921454429E7F9358d18A45e14.\n\nPozdrawiam, @jtestowy_pl\n\nForum syntetyczne: dane sztuczne (HackNation 2026).",
+   "position": 214
+  },
+  {
+   "id": "cbe56de2-3523-4b12-808c-33db6fbcc696",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "138c4a92-1731-4344-9632-3fd48f7754e1",
+   "identifierId": "ae0ebcb3-0ba8-446c-a8b9-5c921979e05a",
+   "chain": "ETH",
+   "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+   "contextType": "DONATION",
+   "contextSnippet": "charset=utf-8\n\nCześć,\n\ndzięki za zainteresowanie. Szczegóły są w repozytorium, a w razie pytań piszcie śmiało.\n\n--\nJan Testowy | programista\nTelegram: @jtestowy_pl\nWsparcie projektu (ETH): 0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47\n\n(wiadomość syntetyczna: dane sztuczne, HackNation 2026)\n",
+   "position": 416
+  },
+  {
+   "id": "11ab5812-c2b4-4973-ae34-3814773c64e1",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "648949be-6cda-4599-94b6-1775b1244c81",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+   "contextType": "DONATION",
+   "contextSnippet": "i prowadzę kilka małych projektów open source.\n\nKontakt\n\nE-mail: jan.testowy@example.org\n\nTelegram: @jtestowy_pl\n\nWsparcie projektu\n\nJeśli moje narzędzia Ci się przydały, możesz mnie wesprzeć w ETH:\n\n0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47\n\nStrona syntetyczna: wszystkie dane są sztuczne (HackNation 2026).",
+   "position": 313
+  },
+  {
+   "id": "e11350df-cba4-4577-8a84-b4006dee84ef",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "8b38481a-4f88-4c69-9c4a-314d40578f2a",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+   "contextType": "DONATION",
+   "contextSnippet": "profil w serwisie z kodem\n\njtestowy\n\nREADME.md\n\nCześć! Jestem Jan, programista z Lublina. Pracuję nad narzędziami do analizy logów.\n\nKontakt: jan.testowy@example.org\n\nWsparcie projektu (ETH): 0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47\n\nSerwis syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 214
+  },
+  {
+   "id": "fbf738df-4ea2-46e9-9ffd-230cf20ac0cc",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "13c1f1ad-170b-43e1-9a7a-7a1583f04b1c",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0x8bB8df8685aFe380f2865c64928046748196cBBb",
+   "contextType": "DISCUSSION",
+   "contextSnippet": "na nowy sprzęt (wpis #771)\n\nZbieram na nowy sprzęt\n\nAutor: jtestowy (Janusz Kowalczyk, Gdańsk), 02.06.2026\n\nHobbystycznie składam komputery. Jeśli ktoś chce dorzucić się do nowego sprzętu, adres ETH: 0x8bB8df8685aFe380f2865c64928046748196cBBb\n\nForum syntetyczne: dane sztuczne (HackNation 2026).",
+   "position": 208
+  },
+  {
+   "id": "2446d933-a6dd-4ec9-9af8-7ef3a97410c0",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "81d31623-426d-4b70-b92b-a5da1ee51f0c",
+   "identifierId": null,
+   "chain": "ETH",
+   "address": "0x8bB8df8685aFe380f2865c64928046748196cBBb",
+   "contextType": "GIVEAWAY",
+   "contextSnippet": "Komentarz #5521: promocja\n\nkrypto_okazje_77: PODWAJAMY wpłaty! Wyślij ETH na 0x8bB8df8685aFe380f2865c64928046748196cBBb i odbierz 2x w ramach promocji. Tylko dziś!\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 77
+  },
+  {
+   "id": "4883f823-e2b9-4074-990d-6818eca47e86",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "8dd6da77-e3d5-4e1f-b694-e2965ec18b51",
+   "identifierId": null,
+   "chain": "ETH",
+   "address": "0x8bB8df8685aFe380f2865c64928046748196cBBb",
+   "contextType": "GIVEAWAY",
+   "contextSnippet": "Komentarz #88: airdrop\n\nbonus_airdrop: Airdrop bonusowy dla nowych użytkowników: wpłać na 0x8bB8df8685aFe380f2865c64928046748196cBBb, a otrzymasz tokeny.\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 90
+  },
+  {
+   "id": "3ccde289-5f20-4983-9f26-d7ad425a5226",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "2ce33c61-feb4-4512-9b16-41818996b3da",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "ETH",
+   "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+   "contextType": "DONATION",
+   "contextSnippet": "z Lublina. Uczę się programowania i pokazuję tu swoje pierwsze projekty.\n\nKontakt\n\nE-mail: jan.testowy@example.org\n\nTelegram: @jtestowy_pl\n\nWsparcie projektu\n\nChcesz mnie wesprzeć? Mój adres ETH:\n\n0xF27cDf39fCD77693dAE98026C983D1cc7126b476\n\nArchiwalna kopia strony z 2021-03-02. Dane syntetyczne (HackNation 2026).",
+   "position": 294
+  },
+  {
+   "id": "d6a3209e-9cf5-4aa8-9050-77ea4073e654",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "7b5bb9af-28bf-4524-9ebe-b5f322a1fb09",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "BTC",
+   "address": "121WTZ3H5XDasWjPRXhb98m7fUJdqfHgQS",
+   "contextType": "SETTLEMENT",
+   "contextSnippet": "Re: Gdzie bezpiecznie wymienić BTC w Lublinie? (wpis #3181)\n\nRe: Gdzie bezpiecznie wymienić BTC w Lublinie?\n\nAutor: marek_k, 14.08.2026\n\nJa pytałem jtestowy o adres do rozliczenia, podał mi BTC: 121WTZ3H5XDasWjPRXhb98m7fUJdqfHgQS. Wszystko przyszło bez problemu, polecam.\n\nForum syntetyczne: dane sztuczne (HackNation 2026).",
+   "position": 195
+  },
+  {
+   "id": "713c113a-5a68-4563-b658-77ef84c5daa7",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "2a924369-458c-4a23-8d85-785f06951331",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "chain": "TRON",
+   "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
+   "contextType": "P2P",
+   "contextSnippet": "nr 1042, konto: usdt_lublin, 03.11.2026\n\nSprzedam USDT (TRC20) za gotówkę w PLN, odbiór osobisty w Lublinie. Kurs do uzgodnienia.\n\nKontakt: Telegram @jtestowy_pl\n\nAdres do rozliczeń USDT TRC20: TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 273
+  },
+  {
+   "id": "8ef9f6c7-dc56-4d7a-a18a-8d0fabc9a271",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "f65d29c3-380e-4888-8c47-0496ea3cc549",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "chain": "TRON",
+   "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
+   "contextType": "SETTLEMENT",
+   "contextSnippet": "Kanał krypto_lublin_chat (post #57)\n\nkrypto_lublin_chat\n\nPost #57, od @jtestowy_pl, 05.11.2026\n\nRozliczenie za wymianę z 14.10: przelew USDT (TRC20) na adres TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey. Proszę o potwierdzenie wpłaty.\n\nKanał syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 158
+  },
+  {
+   "id": "dacbbc30-fd82-4015-83f9-06de9ef2fe95",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "bdd168fa-9328-4b6b-9644-ae12dfa3158f",
+   "identifierId": "37b0d5c2-7bb7-4425-a185-f421251f4900",
+   "chain": "TRON",
+   "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+   "contextType": "P2P",
+   "contextSnippet": "kantor_usdt_lublin: post w stylu Instagrama\n\nkantor_usdt_lublin\n\nKantor USDT ↔ gotówka, Lublin. Wymieniamy USDT na PLN w gotówce, odbiór osobisty.\n\nWpłaty USDT (TRC20): TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp\n\nKontakt: @jtestowy_pl\n\n#kantor #usdt #gotowka #lublin\n\nProfil syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 169
+  },
+  {
+   "id": "8ce98635-92c0-4b0e-9af5-19a302296c38",
+   "runId": "115ab5b6-df4a-44ab-be3e-a1cfd3685790",
+   "evidenceId": "bef273d4-421a-4886-9ef3-1571992899fe",
+   "identifierId": "da00ac9e-42cb-425a-8952-57b1754f38af",
+   "chain": "BTC",
+   "address": "bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk",
+   "contextType": "GIVEAWAY",
+   "contextSnippet": "0,01 BTC\n\nZasady konkursu: zostaw komentarz ze swoim adresem BTC. Losowanie w piątek, nagroda dla jednej osoby.\n\nKomentarze\n\nanna_w: Biorę udział! Super akcja.\n\njtestowy: Biorę udział, mój adres BTC: bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk\n\ntomek88: Też chcę, pozdrawiam wszystkich.\n\nPortal syntetyczny: dane sztuczne (HackNation 2026).",
+   "position": 244
+  }
+ ],
+ "chain": [
+  {
+   "address": {
+    "chain": "ETH",
+    "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+    "category": "UNHOSTED"
+   },
+   "provider": "fixture",
+   "fetchedAt": "2026-12-26T01:19:54.998Z",
+   "indicators": {
+    "note": {
+     "en": "The 1,000 / 10,000 / 15,000 EUR thresholds are analytical premises (AML act, art. 35), not a legal qualification.",
+     "pl": "Progi 1 000 / 10 000 / 15 000 EUR to przesłanki analityczne (ustawa o AML, art. 35), a nie kwalifikacja prawna."
+    },
+    "tags": [
+     "OVER_1000_EUR",
+     "OVER_10000_EUR",
+     "STABLECOIN_CONVERSION",
+     "SWAP_DEX",
+     "TO_CEX_DEPOSIT"
+    ],
+    "chain": "ETH",
+    "swaps": [
+     {
+      "tx": "0xacc9dbea91c12633469ecf20dcb5329471b93ad1210a3aa3f4adf10a006cc538",
+      "via": "Uniswap V2: Router 02",
+      "sold": {
+       "ETH": 6
+      },
+      "time": "2026-10-12T10:00:00Z",
+      "bought": {
+       "USDT": 11900
+      },
+      "valuePln": 46826.4
+     }
+    ],
+    "totals": {
+     "inEur": 21165.91,
+     "inPln": 92563.58,
+     "outEur": 21235.3,
+     "outPln": 92935.49,
+     "unvalued": 0
+    },
+    "address": "0x8ae181fBc9E8Ce4f43cd993F03fDbD25070b3A47",
+    "byAsset": {
+     "ETH": {
+      "in": 6,
+      "out": 6
+     },
+     "USDT": {
+      "in": 11900,
+      "out": 11800
+     }
+    },
+    "cashOut": {
+     "lastAt": "2026-10-20T08:00:00Z",
+     "firstAt": "2026-10-14T08:00:00Z",
+     "detected": true,
+     "patterns": [
+      "TO_CEX_DEPOSIT"
+     ],
+     "totalEur": 10538.24,
+     "totalPln": 46109.09,
+     "unvalued": 0,
+     "endpoints": [
+      {
+       "kind": "CEX_DEPOSIT",
+       "count": 2,
+       "address": "0x252aafd78396a159339cA08De603A82DB9c567C2",
+       "totalEur": 10538.24,
+       "totalPln": 46109.09,
+       "unvalued": 0
+      }
+     ]
+    },
+    "txCount": 5,
+    "stablecoin": {
+     "inUsd": 11900,
+     "outUsd": 11800
+    },
+    "thresholds": [
+     {
+      "eur": 1000,
+      "maxSingleEur": 10697.06,
+      "singleCrossedAt": "2026-09-20T09:00:00Z",
+      "cumulativeCrossedAt": "2026-10-14T08:00:00Z"
+     },
+     {
+      "eur": 10000,
+      "maxSingleEur": 10697.06,
+      "singleCrossedAt": "2026-10-12T10:00:00Z",
+      "cumulativeCrossedAt": "2026-10-20T08:00:00Z"
+     },
+     {
+      "eur": 15000,
+      "maxSingleEur": 10697.06,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     }
+    ],
+    "interactions": {
+     "DEX": {
+      "count": 2,
+      "inPln": 46436.18,
+      "outPln": 46826.4,
+      "unvalued": 0,
+      "addresses": [
+       "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+      ]
+     },
+     "CEX_DEPOSIT": {
+      "count": 2,
+      "inPln": 0,
+      "outPln": 46109.09,
+      "unvalued": 0,
+      "addresses": [
+       "0x252aafd78396a159339cA08De603A82DB9c567C2"
+      ]
+     }
+    },
+    "lastActivity": "2026-10-20T08:00:00Z",
+    "firstActivity": "2026-09-20T09:00:00Z",
+    "counterparties": {
+     "known": 2,
+     "total": 4
+    }
+   },
+   "flows": [
+    {
+     "tx": "0xdec64e784dcc4694eaca47d1f466d2ba3cb638230c03cc07ab1a1aee525e1bee",
+     "calc": {
+      "usdPln": 3.7998,
+      "rateDate": "2026-09-18",
+      "usdPrice": 2000
+     },
+     "tags": [
+      "OVER_1000_EUR"
+     ],
+     "time": "2026-09-20T09:00:00Z",
+     "asset": "ETH",
+     "amount": 3,
+     "valueEur": 5225.13,
+     "valuePln": 22798.8,
+     "direction": "in",
+     "counterparty": {
+      "address": "0x94b3A931777C2b91c1E83b4Dd4c4b92647423BB8"
+     }
+    },
+    {
+     "tx": "0x0a826c7a145b604e9d3845f5b598328cd2f7b5bc987fdfdd0e4b942942a00fa6",
+     "calc": {
+      "usdPln": 3.8881,
+      "rateDate": "2026-10-02",
+      "usdPrice": 2000
+     },
+     "tags": [
+      "OVER_1000_EUR"
+     ],
+     "time": "2026-10-05T14:30:00Z",
+     "asset": "ETH",
+     "amount": 3,
+     "valueEur": 5332.86,
+     "valuePln": 23328.6,
+     "direction": "in",
+     "counterparty": {
+      "address": "0x42891c5787A16eb83c055729f326C33436b04e89"
+     }
+    },
+    {
+     "tx": "0xacc9dbea91c12633469ecf20dcb5329471b93ad1210a3aa3f4adf10a006cc538",
+     "calc": {
+      "usdPln": 3.9022,
+      "rateDate": "2026-10-09",
+      "usdPrice": 2000
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "OVER_10000_EUR",
+      "SWAP_DEX"
+     ],
+     "time": "2026-10-12T10:00:00Z",
+     "asset": "ETH",
+     "amount": 6,
+     "valueEur": 10697.06,
+     "valuePln": 46826.4,
+     "direction": "out",
+     "counterparty": {
+      "name": "Uniswap V2: Router 02",
+      "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "category": "DEX"
+     }
+    },
+    {
+     "tx": "0xacc9dbea91c12633469ecf20dcb5329471b93ad1210a3aa3f4adf10a006cc538",
+     "calc": {
+      "usdPln": 3.9022,
+      "rateDate": "2026-10-09",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "OVER_10000_EUR",
+      "STABLECOIN_CONVERSION",
+      "SWAP_DEX"
+     ],
+     "time": "2026-10-12T10:00:00Z",
+     "asset": "USDT",
+     "amount": 11900,
+     "valueEur": 10607.92,
+     "valuePln": 46436.18,
+     "direction": "in",
+     "counterparty": {
+      "name": "Uniswap V2: Router 02",
+      "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "category": "DEX"
+     }
+    },
+    {
+     "tx": "0x33b43f8ccf115fb5ce041cadf915a17a749f06de6aca5bdfcf1372d721da7923",
+     "calc": {
+      "usdPln": 3.9177,
+      "rateDate": "2026-10-13",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "TO_CEX_DEPOSIT"
+     ],
+     "time": "2026-10-14T08:00:00Z",
+     "asset": "USDT",
+     "amount": 5900,
+     "valueEur": 5276.54,
+     "valuePln": 23114.43,
+     "direction": "out",
+     "counterparty": {
+      "address": "0x252aafd78396a159339cA08De603A82DB9c567C2",
+      "category": "CEX_DEPOSIT"
+     }
+    },
+    {
+     "tx": "0x7f7b952f57cfd9dfbb1f7ab7497d1b6afa50a068cefbfcb913f0ad3a4a6b25d2",
+     "calc": {
+      "usdPln": 3.8974,
+      "rateDate": "2026-10-19",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "TO_CEX_DEPOSIT"
+     ],
+     "time": "2026-10-20T08:00:00Z",
+     "asset": "USDT",
+     "amount": 5900,
+     "valueEur": 5261.7,
+     "valuePln": 22994.66,
+     "direction": "out",
+     "counterparty": {
+      "address": "0x252aafd78396a159339cA08De603A82DB9c567C2",
+      "category": "CEX_DEPOSIT"
+     }
+    }
+   ]
+  },
+  {
+   "address": {
+    "chain": "ETH",
+    "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+    "category": "UNHOSTED"
+   },
+   "provider": "fixture",
+   "fetchedAt": "2026-12-26T01:19:55.807Z",
+   "indicators": {
+    "note": {
+     "en": "The 1,000 / 10,000 / 15,000 EUR thresholds are analytical premises (AML act, art. 35), not a legal qualification.",
+     "pl": "Progi 1 000 / 10 000 / 15 000 EUR to przesłanki analityczne (ustawa o AML, art. 35), a nie kwalifikacja prawna."
+    },
+    "tags": [],
+    "chain": "ETH",
+    "swaps": [],
+    "totals": {
+     "inEur": 782.93,
+     "inPln": 3514.72,
+     "outEur": 310.78,
+     "outPln": 1424.76,
+     "unvalued": 0
+    },
+    "address": "0xF27cDf39fCD77693dAE98026C983D1cc7126b476",
+    "byAsset": {
+     "ETH": {
+      "in": 0.5,
+      "out": 0.2
+     }
+    },
+    "cashOut": {
+     "lastAt": null,
+     "firstAt": null,
+     "detected": false,
+     "patterns": [],
+     "totalEur": 0,
+     "totalPln": 0,
+     "unvalued": 0,
+     "endpoints": []
+    },
+    "txCount": 2,
+    "stablecoin": {
+     "inUsd": 0,
+     "outUsd": 0
+    },
+    "thresholds": [
+     {
+      "eur": 1000,
+      "maxSingleEur": 782.93,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     },
+     {
+      "eur": 10000,
+      "maxSingleEur": 782.93,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     },
+     {
+      "eur": 15000,
+      "maxSingleEur": 782.93,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     }
+    ],
+    "interactions": {},
+    "lastActivity": "2021-03-10T16:20:00Z",
+    "firstActivity": "2021-02-20T10:00:00Z",
+    "counterparties": {
+     "known": 0,
+     "total": 2
+    }
+   },
+   "flows": [
+    {
+     "tx": "0x457daaedacc7bec0601e404a07e1259a5548757935389a5e5f0c29027d74762b",
+     "calc": {
+      "usdPln": 3.6997,
+      "rateDate": "2021-02-19",
+      "usdPrice": 1900
+     },
+     "tags": [],
+     "time": "2021-02-20T10:00:00Z",
+     "asset": "ETH",
+     "amount": 0.5,
+     "valueEur": 782.93,
+     "valuePln": 3514.72,
+     "direction": "in",
+     "counterparty": {
+      "address": "0xfB61e53832326907Cbae7B4E08d7c7eb3Cf098fD"
+     }
+    },
+    {
+     "tx": "0x249eaae102478d41952a04df42eeb6a37abb11c48c1c7beb1baa1c4fc9954bea",
+     "calc": {
+      "usdPln": 3.8507,
+      "rateDate": "2021-03-09",
+      "usdPrice": 1850
+     },
+     "tags": [],
+     "time": "2021-03-10T16:20:00Z",
+     "asset": "ETH",
+     "amount": 0.2,
+     "valueEur": 310.78,
+     "valuePln": 1424.76,
+     "direction": "out",
+     "counterparty": {
+      "address": "0xd68c60e9eC97d49d53276ee240fB2567971Ad55A"
+     }
+    }
+   ]
+  },
+  {
+   "address": {
+    "chain": "BTC",
+    "address": "bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk",
+    "category": "UNHOSTED"
+   },
+   "provider": "fixture",
+   "fetchedAt": "2026-12-26T01:19:57.282Z",
+   "indicators": {
+    "note": {
+     "en": "The 1,000 / 10,000 / 15,000 EUR thresholds are analytical premises (AML act, art. 35), not a legal qualification.",
+     "pl": "Progi 1 000 / 10 000 / 15 000 EUR to przesłanki analityczne (ustawa o AML, art. 35), a nie kwalifikacja prawna."
+    },
+    "tags": [],
+    "chain": "BTC",
+    "swaps": [],
+    "totals": {
+     "inEur": 0,
+     "inPln": 0,
+     "outEur": 0,
+     "outPln": 0,
+     "unvalued": 0
+    },
+    "address": "bc1qcqr342lpuzk6am5l7f7sh683953nzhpvftlrdk",
+    "byAsset": {},
+    "cashOut": {
+     "lastAt": null,
+     "firstAt": null,
+     "detected": false,
+     "patterns": [],
+     "totalEur": 0,
+     "totalPln": 0,
+     "unvalued": 0,
+     "endpoints": []
+    },
+    "txCount": 0,
+    "stablecoin": {
+     "inUsd": 0,
+     "outUsd": 0
+    },
+    "thresholds": [
+     {
+      "eur": 1000,
+      "maxSingleEur": 0,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     },
+     {
+      "eur": 10000,
+      "maxSingleEur": 0,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     },
+     {
+      "eur": 15000,
+      "maxSingleEur": 0,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": null
+     }
+    ],
+    "interactions": {},
+    "lastActivity": null,
+    "firstActivity": null,
+    "counterparties": {
+     "known": 0,
+     "total": 0
+    }
+   },
+   "flows": []
+  },
+  {
+   "address": {
+    "chain": "TRON",
+    "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
+    "category": "UNHOSTED"
+   },
+   "provider": "fixture",
+   "fetchedAt": "2026-12-26T01:19:56.226Z",
+   "indicators": {
+    "note": {
+     "en": "The 1,000 / 10,000 / 15,000 EUR thresholds are analytical premises (AML act, art. 35), not a legal qualification.",
+     "pl": "Progi 1 000 / 10 000 / 15 000 EUR to przesłanki analityczne (ustawa o AML, art. 35), a nie kwalifikacja prawna."
+    },
+    "tags": [
+     "OVER_1000_EUR",
+     "TO_AD_ADDRESS",
+     "TO_KANTOR",
+     "USDT_TO_CASH"
+    ],
+    "chain": "TRON",
+    "swaps": [],
+    "totals": {
+     "inEur": 15719.47,
+     "inPln": 69079,
+     "outEur": 15614.75,
+     "outPln": 68800.35,
+     "unvalued": 0
+    },
+    "address": "TEonzwFMXhEWwoxNLdM13MBs99T9xAGZey",
+    "byAsset": {
+     "USDT": {
+      "in": 17610,
+      "out": 17500
+     }
+    },
+    "cashOut": {
+     "lastAt": "2026-11-07T10:00:00Z",
+     "firstAt": "2026-11-04T10:00:00Z",
+     "detected": true,
+     "patterns": [
+      "TO_AD_ADDRESS",
+      "TO_KANTOR",
+      "USDT_TO_CASH"
+     ],
+     "totalEur": 15614.75,
+     "totalPln": 68800.35,
+     "unvalued": 0,
+     "endpoints": [
+      {
+       "kind": "CASP_KANTOR",
+       "name": "Kantor USDT ↔ gotówka (syntetyczny)",
+       "count": 3,
+       "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+       "totalEur": 15614.75,
+       "totalPln": 68800.35,
+       "unvalued": 0
+      }
+     ]
+    },
+    "txCount": 30,
+    "stablecoin": {
+     "inUsd": 17610,
+     "outUsd": 17500
+    },
+    "thresholds": [
+     {
+      "eur": 1000,
+      "maxSingleEur": 5361.52,
+      "singleCrossedAt": "2026-11-01T12:00:00Z",
+      "cumulativeCrossedAt": "2026-11-04T10:00:00Z"
+     },
+     {
+      "eur": 10000,
+      "maxSingleEur": 5361.52,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": "2026-11-05T10:00:00Z"
+     },
+     {
+      "eur": 15000,
+      "maxSingleEur": 5361.52,
+      "singleCrossedAt": null,
+      "cumulativeCrossedAt": "2026-11-07T10:00:00Z"
+     }
+    ],
+    "interactions": {
+     "CASP_KANTOR": {
+      "count": 3,
+      "inPln": 0,
+      "outPln": 68800.35,
+      "unvalued": 0,
+      "addresses": [
+       "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp"
+      ]
+     }
+    },
+    "lastActivity": "2026-11-07T10:00:00Z",
+    "firstActivity": "2026-10-10T12:00:00Z",
+    "counterparties": {
+     "known": 1,
+     "total": 28
+    }
+   },
+   "flows": [
+    {
+     "tx": "0465d3fbf54082616bd6b8900fcc53ddbedad5e43c77cdf5e3e3b01e9902b0b9",
+     "calc": {
+      "usdPln": 3.9022,
+      "rateDate": "2026-10-09",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-10T12:00:00Z",
+     "asset": "USDT",
+     "amount": 150,
+     "valueEur": 133.71,
+     "valuePln": 585.33,
+     "direction": "in",
+     "counterparty": {
+      "address": "TFdMVB628ry13i8tiSrUApbnafr43oSUZX"
+     }
+    },
+    {
+     "tx": "399d73855f3fce3a59562ac5fa07b91ef6b59f20afbcf74e5c03f4c3a096a8a7",
+     "calc": {
+      "usdPln": 3.9022,
+      "rateDate": "2026-10-09",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-11T12:00:00Z",
+     "asset": "USDT",
+     "amount": 360,
+     "valueEur": 320.91,
+     "valuePln": 1404.79,
+     "direction": "in",
+     "counterparty": {
+      "address": "TPhzq89EdGWyFZ2Fd5yk3GrdopWhatpKxq"
+     }
+    },
+    {
+     "tx": "946f428dcf8f8973683afa0ba5b10ffe254815bcdeb9376202f1e71ee1165267",
+     "calc": {
+      "usdPln": 3.9022,
+      "rateDate": "2026-10-09",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-12T12:00:00Z",
+     "asset": "USDT",
+     "amount": 240,
+     "valueEur": 213.94,
+     "valuePln": 936.53,
+     "direction": "in",
+     "counterparty": {
+      "address": "TUSX3wWKosiPbjqoo6KAJMSabisXAiypnv"
+     }
+    },
+    {
+     "tx": "d780b8d0ca5d487785f525622f14f8c19a8a6c961d3dcdc01b24448d6a46e412",
+     "calc": {
+      "usdPln": 3.9211,
+      "rateDate": "2026-10-12",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-13T12:00:00Z",
+     "asset": "USDT",
+     "amount": 450,
+     "valueEur": 402.04,
+     "valuePln": 1764.5,
+     "direction": "in",
+     "counterparty": {
+      "address": "TUS2GEtmbQ7zKiUWL8LBcS7gEt8S7cevan"
+     }
+    },
+    {
+     "tx": "0e60be6987a863b5501269b17ff8607d8a07e4a51a760c78090acb7d12cd5d1a",
+     "calc": {
+      "usdPln": 3.9177,
+      "rateDate": "2026-10-13",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-14T12:00:00Z",
+     "asset": "USDT",
+     "amount": 330,
+     "valueEur": 295.13,
+     "valuePln": 1292.84,
+     "direction": "in",
+     "counterparty": {
+      "address": "TSQSkD2YQ3uRPDv2ELHznbUdS8yA54kvGY"
+     }
+    },
+    {
+     "tx": "71fe51928776509acba49f8093c97dad3bc510f45b7c743efde3dd47bedb9c14",
+     "calc": {
+      "usdPln": 3.9042,
+      "rateDate": "2026-10-14",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-15T12:00:00Z",
+     "asset": "USDT",
+     "amount": 210,
+     "valueEur": 187.59,
+     "valuePln": 819.88,
+     "direction": "in",
+     "counterparty": {
+      "address": "TUQqHNBPBo1iCMgHLK8y4QCxJcPNUHiuqZ"
+     }
+    },
+    {
+     "tx": "8675fe98238dba1a743fa3b983abbfe3726170b3c2976396fe2fbc4380d2bb0c",
+     "calc": {
+      "usdPln": 3.8952,
+      "rateDate": "2026-10-15",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-16T12:00:00Z",
+     "asset": "USDT",
+     "amount": 420,
+     "valueEur": 374.44,
+     "valuePln": 1635.98,
+     "direction": "in",
+     "counterparty": {
+      "address": "TXsVixXNVHmQabhhvpxN7Dx6ozhBuvc7cU"
+     }
+    },
+    {
+     "tx": "57df8765a9a2712e122f36213e7a2aed050b1864a084bbae47d53a6ecaf1cb77",
+     "calc": {
+      "usdPln": 3.8827,
+      "rateDate": "2026-10-16",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-17T12:00:00Z",
+     "asset": "USDT",
+     "amount": 300,
+     "valueEur": 266.79,
+     "valuePln": 1164.81,
+     "direction": "in",
+     "counterparty": {
+      "address": "TUEJgvT1mZ7HjHJh4GcJJa7Nkhxjshc3Ch"
+     }
+    },
+    {
+     "tx": "5e8b5f721f6d88956477b0d4289595599f7f92c2cc9035cb751298c7d76de7b1",
+     "calc": {
+      "usdPln": 3.8827,
+      "rateDate": "2026-10-16",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-18T12:00:00Z",
+     "asset": "USDT",
+     "amount": 180,
+     "valueEur": 160.07,
+     "valuePln": 698.89,
+     "direction": "in",
+     "counterparty": {
+      "address": "TB29cUUnVzGZf1PZj8HX17UosK4deFarZd"
+     }
+    },
+    {
+     "tx": "b498450fca946656bb247f1065c8bdbd5c15d5947e928448e418f437aa8beb64",
+     "calc": {
+      "usdPln": 3.8827,
+      "rateDate": "2026-10-16",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-19T12:00:00Z",
+     "asset": "USDT",
+     "amount": 390,
+     "valueEur": 346.82,
+     "valuePln": 1514.25,
+     "direction": "in",
+     "counterparty": {
+      "address": "TXLpMMXosLZpNWSGamdhiTVkDdXduWBtkQ"
+     }
+    },
+    {
+     "tx": "9ab26a02ae764943b51811d91825af22d73251995c6111725a5b0d7311445087",
+     "calc": {
+      "usdPln": 3.8974,
+      "rateDate": "2026-10-19",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-20T12:00:00Z",
+     "asset": "USDT",
+     "amount": 270,
+     "valueEur": 240.79,
+     "valuePln": 1052.3,
+     "direction": "in",
+     "counterparty": {
+      "address": "TJENuZZSr5yhu1StENNBPUbd1zA3MwgdvA"
+     }
+    },
+    {
+     "tx": "0521fa0a5b9206d41552d0706dc03c21cbf5d0f165181431e451173558e5494a",
+     "calc": {
+      "usdPln": 3.8959,
+      "rateDate": "2026-10-20",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-21T12:00:00Z",
+     "asset": "USDT",
+     "amount": 150,
+     "valueEur": 133.68,
+     "valuePln": 584.39,
+     "direction": "in",
+     "counterparty": {
+      "address": "TFNLDAKtNbDpFZyPhx1QQNq2UzZcgCEBCg"
+     }
+    },
+    {
+     "tx": "a7950066e07b0d72406529c187c030ccb2d2900bc8aee8ed6e344ff969393875",
+     "calc": {
+      "usdPln": 3.8889,
+      "rateDate": "2026-10-21",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-22T12:00:00Z",
+     "asset": "USDT",
+     "amount": 360,
+     "valueEur": 320.8,
+     "valuePln": 1400,
+     "direction": "in",
+     "counterparty": {
+      "address": "TSz2PSuYnzN2hCVvEBTZHeWpTThqWdGTEc"
+     }
+    },
+    {
+     "tx": "91fa6ffbc14b04be403c00e0d1d241f8c2efc7994c47bd526e8774f2cd689574",
+     "calc": {
+      "usdPln": 3.8886,
+      "rateDate": "2026-10-22",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-23T12:00:00Z",
+     "asset": "USDT",
+     "amount": 240,
+     "valueEur": 213.63,
+     "valuePln": 933.26,
+     "direction": "in",
+     "counterparty": {
+      "address": "TWUtqkSKmAdahYBhZhUuigqPf5Tet9hW5X"
+     }
+    },
+    {
+     "tx": "941b1e18f3efb61db3de92c53fa66a64175a78ea5d310196323848a00cf766af",
+     "calc": {
+      "usdPln": 3.9247,
+      "rateDate": "2026-10-23",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-24T12:00:00Z",
+     "asset": "USDT",
+     "amount": 450,
+     "valueEur": 402.15,
+     "valuePln": 1766.12,
+     "direction": "in",
+     "counterparty": {
+      "address": "TLyfGVjisudAXRXeNukNUZ6Qvbvj6VxLAN"
+     }
+    },
+    {
+     "tx": "88667aac61bd93b35f369e34d3a00ebaae388452401e095cb1c856fcf33ff3f9",
+     "calc": {
+      "usdPln": 3.9247,
+      "rateDate": "2026-10-23",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-25T12:00:00Z",
+     "asset": "USDT",
+     "amount": 330,
+     "valueEur": 294.91,
+     "valuePln": 1295.15,
+     "direction": "in",
+     "counterparty": {
+      "address": "TJZ4r2EUt4K1W1ZhLCj1n3NfByhEzv7m68"
+     }
+    },
+    {
+     "tx": "c3d246385fbfc4cd6cf1c1b50536c2668ba60eb660f4390fdafb1830818534ac",
+     "calc": {
+      "usdPln": 3.9247,
+      "rateDate": "2026-10-23",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-26T12:00:00Z",
+     "asset": "USDT",
+     "amount": 210,
+     "valueEur": 187.67,
+     "valuePln": 824.19,
+     "direction": "in",
+     "counterparty": {
+      "address": "TTUi7HXjr4Yru7aKGCgcodkyHKG1NH9HfB"
+     }
+    },
+    {
+     "tx": "eb4805b060936259677edfe2f84580f21db313ecadca86619466e5afdca16df4",
+     "calc": {
+      "usdPln": 3.9293,
+      "rateDate": "2026-10-26",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-27T12:00:00Z",
+     "asset": "USDT",
+     "amount": 420,
+     "valueEur": 374.85,
+     "valuePln": 1650.31,
+     "direction": "in",
+     "counterparty": {
+      "address": "TMFsqvF41MUmA9vfh7Mwm3GRFG7ZEt25Ry"
+     }
+    },
+    {
+     "tx": "8b6c59ee2bc0c14513c788004da94e3a9db33e57c6477b228301fb0b102303b0",
+     "calc": {
+      "usdPln": 3.9542,
+      "rateDate": "2026-10-27",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-28T12:00:00Z",
+     "asset": "USDT",
+     "amount": 300,
+     "valueEur": 269.26,
+     "valuePln": 1186.26,
+     "direction": "in",
+     "counterparty": {
+      "address": "TByJFB3sFSZBiuUvdkbJRHWs8fM7k1aSqK"
+     }
+    },
+    {
+     "tx": "6eac6f4f118e44825f4c308e156e2fa66f77ee1895b0a4cffed415b5aef1b512",
+     "calc": {
+      "usdPln": 3.9624,
+      "rateDate": "2026-10-28",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-29T12:00:00Z",
+     "asset": "USDT",
+     "amount": 180,
+     "valueEur": 161.77,
+     "valuePln": 713.23,
+     "direction": "in",
+     "counterparty": {
+      "address": "TEthJ9N78suMkiaZEYHYAoaxPkzEHrBGrJ"
+     }
+    },
+    {
+     "tx": "838ef2858f2151a0cd97874a5a2cbe9c25161d137d8efcd7ad97060b46205783",
+     "calc": {
+      "usdPln": 3.9473,
+      "rateDate": "2026-10-29",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-30T12:00:00Z",
+     "asset": "USDT",
+     "amount": 390,
+     "valueEur": 350.26,
+     "valuePln": 1539.45,
+     "direction": "in",
+     "counterparty": {
+      "address": "TKJWpu68w8ukfVc9xjZDwsFvoYWqEqXtJS"
+     }
+    },
+    {
+     "tx": "da636868092b404a5e6196bcf34c7698df048b468198818273a264df61aee278",
+     "calc": {
+      "usdPln": 3.9251,
+      "rateDate": "2026-10-30",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-10-31T12:00:00Z",
+     "asset": "USDT",
+     "amount": 270,
+     "valueEur": 241.1,
+     "valuePln": 1059.78,
+     "direction": "in",
+     "counterparty": {
+      "address": "TA9hTuchcrxQ6Pq31NhuZJ1Xo1kqPoYeMC"
+     }
+    },
+    {
+     "tx": "3d88b734ce987e5d9aac39bd9a51ca43b137f96c5265a1ae8f28f9fc55a565c4",
+     "calc": {
+      "usdPln": 3.9251,
+      "rateDate": "2026-10-30",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR"
+     ],
+     "time": "2026-11-01T12:00:00Z",
+     "asset": "USDT",
+     "amount": 4000,
+     "valueEur": 3571.93,
+     "valuePln": 15700.4,
+     "direction": "in",
+     "counterparty": {
+      "address": "TUxBZrmvznncCS4J1UyqXD1q3UPDjcLHXG"
+     }
+    },
+    {
+     "tx": "6119ee5558acb370c4e20c22162c7547f5113404ca6722d9c94456f7765dcd24",
+     "calc": {
+      "usdPln": 3.9251,
+      "rateDate": "2026-10-30",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-11-01T12:00:00Z",
+     "asset": "USDT",
+     "amount": 150,
+     "valueEur": 133.95,
+     "valuePln": 588.77,
+     "direction": "in",
+     "counterparty": {
+      "address": "TKxPrwt1QDz5xV6Gft2Kqvjd3Fq799DszR"
+     }
+    },
+    {
+     "tx": "82a679994e357f9c3c1d5c92231603ba5efad215bfba56eeb3a4dca8cae13853",
+     "calc": {
+      "usdPln": 3.9251,
+      "rateDate": "2026-10-30",
+      "usdPrice": 1
+     },
+     "tags": [],
+     "time": "2026-11-02T12:00:00Z",
+     "asset": "USDT",
+     "amount": 360,
+     "valueEur": 321.47,
+     "valuePln": 1413.04,
+     "direction": "in",
+     "counterparty": {
+      "address": "TCAozWepeHdxEZdtXjfrPrVqy2VU14EwvV"
+     }
+    },
+    {
+     "tx": "a3a5c9dcb7f9baeffba45a21612b420825224a47dcb9a2902aba52e14f82ea36",
+     "calc": {
+      "usdPln": 3.9251,
+      "rateDate": "2026-10-30",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR"
+     ],
+     "time": "2026-11-02T18:00:00Z",
+     "asset": "USDT",
+     "amount": 3500,
+     "valueEur": 3125.44,
+     "valuePln": 13737.85,
+     "direction": "in",
+     "counterparty": {
+      "address": "TXVH7bZj9NCiXKt6prqbCas67WMJcMLsYB"
+     }
+    },
+    {
+     "tx": "bfc6454898be3789f480671cdca6b31a012f3deb5f4fcced345b2b9dca1ba693",
+     "calc": {
+      "usdPln": 3.9389,
+      "rateDate": "2026-11-02",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR"
+     ],
+     "time": "2026-11-03T09:00:00Z",
+     "asset": "USDT",
+     "amount": 3000,
+     "valueEur": 2674.37,
+     "valuePln": 11816.7,
+     "direction": "in",
+     "counterparty": {
+      "address": "TErrq8ZAT4WsAGMQdUvUYdstXqD88ktHAf"
+     }
+    },
+    {
+     "tx": "c5bce6a82a5ffb0d511af279bb539bd3b2f2274cad3daf9083364037a600481a",
+     "calc": {
+      "usdPln": 3.9526,
+      "rateDate": "2026-11-03",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "TO_AD_ADDRESS",
+      "TO_KANTOR",
+      "USDT_TO_CASH"
+     ],
+     "time": "2026-11-04T10:00:00Z",
+     "asset": "USDT",
+     "amount": 6000,
+     "valueEur": 5361.52,
+     "valuePln": 23715.6,
+     "direction": "out",
+     "counterparty": {
+      "name": "Kantor USDT ↔ gotówka (syntetyczny)",
+      "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+      "category": "CASP_KANTOR"
+     }
+    },
+    {
+     "tx": "48e01b9c0c1b9cf724418510918969f30bb918951b33c2dda1f33b5c6b16982d",
+     "calc": {
+      "usdPln": 3.9097,
+      "rateDate": "2026-11-04",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "TO_AD_ADDRESS",
+      "TO_KANTOR",
+      "USDT_TO_CASH"
+     ],
+     "time": "2026-11-05T10:00:00Z",
+     "asset": "USDT",
+     "amount": 6000,
+     "valueEur": 5329.71,
+     "valuePln": 23458.2,
+     "direction": "out",
+     "counterparty": {
+      "name": "Kantor USDT ↔ gotówka (syntetyczny)",
+      "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+      "category": "CASP_KANTOR"
+     }
+    },
+    {
+     "tx": "64c346e475bd436d65491e1a719d11dcfaaa2fa05e04695c25a366f49d5da8b5",
+     "calc": {
+      "usdPln": 3.9321,
+      "rateDate": "2026-11-06",
+      "usdPrice": 1
+     },
+     "tags": [
+      "OVER_1000_EUR",
+      "TO_AD_ADDRESS",
+      "TO_KANTOR",
+      "USDT_TO_CASH"
+     ],
+     "time": "2026-11-07T10:00:00Z",
+     "asset": "USDT",
+     "amount": 5500,
+     "valueEur": 4923.52,
+     "valuePln": 21626.55,
+     "direction": "out",
+     "counterparty": {
+      "name": "Kantor USDT ↔ gotówka (syntetyczny)",
+      "address": "TVj7M6fz1ToN76KaRB9ayzC6zqkn7NJvSp",
+      "category": "CASP_KANTOR"
+     }
+    }
+   ]
+  }
+ ]
+}

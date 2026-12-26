@@ -8,3 +8,9 @@ allowBuilds:
 overrides:
   # GHSA-7589-6fvf-x4pw (ReDoS in effect <= 3.22.0, pulled in by prisma's config loader): 3.22.1+ is a patch of the same 3.x line
   effect: ^3.22.5
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (command injection on Windows, pulled in by eslint and prisma)
+  cross-spawn: ^7.1.1
+  # GHSA-f763-mv98-7rv9 (SQL injection, pulled in by the prisma command line; this project uses Postgres only)
+  mysql2: ^3.25.0
+  # GHSA-3924-r96c-gp9w (pulled in by eslint and the nest command line)
+  minimatch@11: ^11.0.10

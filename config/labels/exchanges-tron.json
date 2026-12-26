@@ -1,6 +1,6 @@
 {
   "header": {
-    "source": "OKX Proof of Reserves — published wallet-address file (report of 1 Nov 2026, 00:00 UTC+8), network TRON; every address in the file carries a signed message (\"I am an OKX address\" or \"I am an Okcoin address\")",
+    "source": "OKX Proof of Reserves: published wallet-address file (report of 1 Nov 2026, 00:00 UTC+8), network TRON; every address in the file carries a signed message (\"I am an OKX address\" or \"I am an Okcoin address\")",
     "sourceUrl": "https://www.okx.com/en-eu/proof-of-reserves/download",
     "fileUrl": "https://static.okx.com/cdn/okx/por/chain/por_csv_2026110100_V1.zip",
     "license": "No licence is stated for the address file on the OKX download page; the addresses are an official public disclosure by the exchange. Only addresses and the snapshot reference are reproduced here.",

@@ -1,15 +1,23 @@
-# Polityka bezpieczeństwa / Security policy
+# Security policy
 
-## Zgłaszanie podatności (PL)
+## Reporting a vulnerability
 
-Podatność zgłoś **prywatnie**: w repozytorium na GitHubie wybierz *Security → Report a vulnerability*. Nie zakładaj publicznego zgłoszenia (issue) i nie wklejaj kluczy, zawartości `.env` ani prawdziwych danych osobowych. Opisz wersję (tag lub commit), kroki odtworzenia i skutek. Projekt powstał na hackathon HackNation 2026, więc odpowiedź to „best effort”.
+Please report it privately: on GitHub choose *Security*, then *Report a vulnerability*. Do not open a public issue and do not paste keys, the contents of `.env` or real personal data. Say which version (tag or commit) you used, how to reproduce the problem and what it leads to. This is a project from a hackathon, so I answer when I can.
 
-Zasady projektu, które są częścią modelu bezpieczeństwa: wyłącznie dane z otwartych źródeł i dane syntetyczne w testach i demo; każde zapytanie wychodzące przechodzi przez `EgressClient` (lista dozwolonych hostów, limit, cache, dziennik zapytań); brak telemetrii i zewnętrznych skryptów lub czcionek; klucze tylko w `.env`.
+Only the latest tag on `main` gets fixes.
 
-## Reporting a vulnerability (EN)
+## What the program does to stay safe
 
-Report privately via *Security → Report a vulnerability* on GitHub. Please do not open a public issue and do not include keys, `.env` contents or real personal data. Include the version (tag or commit), steps to reproduce and the impact. This is a hackathon project (HackNation 2026): replies are best effort.
+- Every request to another host goes through one class, `EgressClient`: a list of allowed hosts, a rate limit, a cache and a log entry with the host, the path and the status.
+- API keys live only in `.env`. They are sent to the host they belong to and are dropped when a redirect leads to another host.
+- There is no telemetry and nothing is loaded from a CDN, fonts included.
+- `docker compose` opens every port on this computer only (127.0.0.1).
 
-## Supported versions
+## What it does not do
 
-Only the latest tag on `main`.
+- There is no login and no user accounts. Anybody who can reach the port can read and delete the cases, so do not put it on a network without a proxy that checks who is asking.
+- The database is not encrypted by the program and its default password in `docker-compose.yml` is meant for a local test.
+
+## Zgłaszanie podatności (po polsku)
+
+Proszę o zgłoszenie prywatne: na GitHubie *Security*, potem *Report a vulnerability*. Bez kluczy, zawartości `.env` i prawdziwych danych osobowych. Wystarczy wersja, kroki odtworzenia i skutek.

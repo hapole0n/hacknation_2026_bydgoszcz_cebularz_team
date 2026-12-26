@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { EgressClient } from '../egress/egress.client.js';
+import { NoteError } from '../notes.js';
 import { htmlToText, sha256Hex, type ArchiveSource, type ConnectorPolicy, type EvidenceDraft, type SearchInput, type SourceConnector } from './connector.js';
+import { sandboxBase } from './sandbox-url.js';
 
 const LIVE_BASE = 'https://web.archive.org';
 /** Snapshots read per page; picked evenly over time, always including the oldest and the newest. */
 export const MAX_SNAPSHOTS = 5;
+/** Distinct captures listed per page. The archive lists the oldest first, so a small number would hide the newest ones. */
+const MAX_CAPTURES = 1000;
 
 interface CdxRow {
   timestamp: string;
@@ -21,9 +25,10 @@ export function spread<T>(items: T[], n: number): T[] {
 }
 
 /**
- * Internet Archive (Wayback Machine), CDX API — which addresses were on a page, and when (address-swap detection, PLAN 3.1).
+ * Internet Archive (Wayback Machine), CDX API: which addresses were on a page, and when (address-swap detection).
  * It works on pages other sources found (`archive`), not on identifiers. A page of the synthetic sandbox is looked up in the
  * sandbox's own archive (fixtures/sandbox-web/wayback), never at the real service; any other page goes to web.archive.org.
+ * A copy that could not be downloaded is reported: "the archive refused" must not read as "there was no earlier address".
  */
 @Injectable()
 export class WaybackConnector implements SourceConnector {
@@ -41,16 +46,18 @@ export class WaybackConnector implements SourceConnector {
   }
 
   async archive(sources: ArchiveSource[], input: SearchInput): Promise<EvidenceDraft[]> {
-    const sandbox = new URL((process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, ''));
+    const sandbox = new URL(sandboxBase());
     const ctx = { connectorId: this.id, caseId: input.caseId, runId: input.runId };
     const out: EvidenceDraft[] = [];
+    const refused: number[] = []; // HTTP statuses of what the archive did not give us
 
     for (const src of sources) {
       const target = new URL(src.url);
       const synthetic = target.host === sandbox.host;
       const base = synthetic ? `${sandbox.origin}/wayback` : LIVE_BASE;
-      const query = new URLSearchParams({ url: src.url, output: 'json', fl: 'timestamp,original,statuscode,digest', filter: 'statuscode:200', collapse: 'digest', limit: '50' });
+      const query = new URLSearchParams({ url: src.url, output: 'json', fl: 'timestamp,original,statuscode,digest', filter: 'statuscode:200', collapse: 'digest', limit: String(MAX_CAPTURES) });
       const cdx = await this.egress.get(`${base}/cdx/search/cdx?${query}`, ctx);
+      if (!cdx.ok) refused.push(cdx.status);
       if (!cdx.ok || cdx.text.trim() === '') continue;
 
       const [, ...rows] = JSON.parse(cdx.text) as string[][]; // first row = field names
@@ -60,7 +67,10 @@ export class WaybackConnector implements SourceConnector {
         // Live: the raw capture (`id_`) of the original URL. Sandbox: the same scheme with a path only (a colon is not a legal directory name everywhere).
         const url = synthetic ? `${base}/web/${snap.timestamp}id_${target.pathname}` : `${base}/web/${snap.timestamp}id_/${snap.original}`;
         const res = await this.egress.get(url, ctx);
-        if (!res.ok) continue;
+        if (!res.ok) {
+          if (res.status !== 404) refused.push(res.status); // 404: the copy is gone, there is nothing to wait for
+          continue;
+        }
         const iso = cdxTimeToIso(snap.timestamp);
         out.push({
           connectorId: this.id,
@@ -80,6 +90,8 @@ export class WaybackConnector implements SourceConnector {
         });
       }
     }
+    if (refused.length > 0 && out.length === 0) throw new NoteError({ code: 'PROVIDER_HTTP', params: { provider: 'Wayback Machine', status: refused[0]! } }, `Wayback Machine HTTP ${refused[0]}`);
+    if (refused.length > 0) input.notify?.({ code: 'ARCHIVE_INCOMPLETE', params: { count: refused.length, status: [...new Set(refused)].join(', ') } });
     return out;
   }
 }

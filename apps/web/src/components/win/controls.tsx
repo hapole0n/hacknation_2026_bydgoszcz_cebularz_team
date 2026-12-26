@@ -1,4 +1,5 @@
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
+import { useKeyLabel } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { Link } from '@/router';
 
@@ -10,6 +11,12 @@ export const bevelClass = ({ pressed, primary, compact }: { pressed?: boolean; p
     pressed ? 'bevel-pressed' : 'bevel',
     primary && 'bevel-default',
   );
+
+/** The key of a toolbar button, drawn as a key cap: `F6`, or `Alt+6` once the browser has kept F6 for itself. */
+export function Key({ id }: { id: string }) {
+  const label = useKeyLabel();
+  return <span className="border border-shadow bg-paper px-1 text-[11px] font-normal leading-4 text-ink">{label(id)}</span>;
+}
 
 export function BevelButton({ pressed, primary, compact, className, type = 'button', ...rest }: { pressed?: boolean; primary?: boolean; compact?: boolean } & ComponentProps<'button'>) {
   return <button type={type} aria-pressed={pressed} className={cn(bevelClass({ pressed, primary, compact }), className)} {...rest} />;
@@ -23,7 +30,7 @@ export function BevelLink({ to, pressed, primary, compact, className, children, 
   );
 }
 
-/** A bevel link to a file (download) — same look, plain anchor. */
+/** A bevel link to a file (download): same look, plain anchor. */
 export function BevelDownload({ href, primary, children }: { href: string; primary?: boolean; children: ReactNode }) {
   return (
     <a href={href} download className={bevelClass({ primary })}>
@@ -65,32 +72,31 @@ export function ChildWindow({ id, title, footer, className, children }: { id: st
   );
 }
 
-/** `[ GIEŁDA ]` — a tag in brackets; the alert colour only when it is an exclusion or an alarm. */
+/** `[ GIEŁDA ]`: a tag in brackets; the alert colour only when it is an exclusion or an alarm. */
 export function Tag({ children, alert, className }: { children: ReactNode; alert?: boolean; className?: string }) {
   return <span className={cn('whitespace-nowrap font-semibold', alert ? 'text-alert' : 'text-navy', className)}>[ {children} ]</span>;
 }
 
-/** Ten blocks: filled navy / outlined empty, in a small sunken strip. */
-export function ScoreBlocks({ score, size = 'm' }: { score: number; size?: 's' | 'm' | 'l' }) {
-  const filled = Math.max(0, Math.min(10, Math.round(score / 10)));
-  const dim = { s: ['w-[9px] h-3', 'w-[7px] h-2.5'], m: ['w-[10px] h-[13px]', 'w-2 h-[11px]'], l: ['w-[12px] h-3.5', 'w-2.5 h-3'] }[size];
+/** Ten blocks of one size, filled or outlined, in a small sunken strip: every strip of a table has the same length. */
+function Blocks({ filled, block, fill = 'bg-navy', className }: { filled: number; block: string; fill?: string; className: string }) {
   return (
-    <span aria-hidden="true" className="cell inline-flex gap-0.5 bg-paper p-0.5">
-      {Array.from({ length: 10 }, (_, i) => (i < filled ? <span key={i} className={cn(dim[0], 'bg-navy')} /> : <span key={i} className={cn(dim[1], 'self-center border border-shadow')} />))}
+    <span aria-hidden="true" className={cn('cell inline-flex gap-0.5 bg-paper', className)}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} className={cn(block, i < filled ? fill : 'border border-shadow')} />)}
     </span>
   );
+}
+
+/** The score as blocks, one for every ten points. */
+export function ScoreBlocks({ score }: { score: number }) {
+  return <Blocks filled={Math.round(score / 10)} block="h-3 w-[9px]" className="p-0.5" />;
 }
 
 /** Fraction meter (thresholds): `blocks` of 10 filled; alert colour once exceeded. */
 export function MeterBlocks({ blocks, alert }: { blocks: number; alert?: boolean }) {
-  return (
-    <span aria-hidden="true" className="cell inline-flex gap-0.5 bg-paper p-[3px]">
-      {Array.from({ length: 10 }, (_, i) => (i < blocks ? <span key={i} className={cn('h-[13px] w-2.5', alert ? 'bg-alert' : 'bg-navy')} /> : <span key={i} className="h-[11px] w-2 self-center border border-shadow" />))}
-    </span>
-  );
+  return <Blocks filled={blocks} block="h-[13px] w-2.5" fill={alert ? 'bg-alert' : 'bg-navy'} className="p-[3px]" />;
 }
 
-/** Numbered steps `[1] …`; the current one is selected (navy, white text). */
+/** Numbered steps `[1]`, `[2]`; the current one is selected (navy, white text). */
 export function StepList({ steps, current }: { steps: ReactNode[]; current: number }) {
   return (
     <ol className="sunken m-0 list-none p-1.5 text-[14px] leading-normal">
@@ -106,7 +112,7 @@ export function StepList({ steps, current }: { steps: ReactNode[]; current: numb
 /** The table frame: sunken, scrolls sideways when narrow. */
 export function DataTable({ minWidth = 640, caption, className, children }: { minWidth?: number; caption?: string; className?: string; children: ReactNode }) {
   return (
-    <div className="sunken overflow-x-auto">
+    <div className="sunken relative overflow-x-auto">
       <table className={cn('dt', className)} style={{ minWidth }}>
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
@@ -127,7 +133,7 @@ export function CheckField({ id, checked, onChange, children, disabled }: { id: 
   );
 }
 
-/** `adresy znalezione ........ 6` — a line of the counters block, dot leaders in monospace. */
+/** `adresy znalezione ........ 6`: a line of the counters block, dot leaders in monospace. */
 export function leader(label: string, value: string | number, width = 38) {
   const v = String(value);
   return `${label} ${'.'.repeat(Math.max(3, width - label.length - v.length - 2))} ${v}`;
@@ -163,7 +169,7 @@ export function LoadState({ pending, error, onRetry, retryLabel, loadingLabel, e
   );
 }
 
-/** `> tekst` in VT323 — big headings only. */
+/** `> tekst` in VT323, for big headings only. */
 export function VtHeading({ children, size = 'l', as: As = 'h1', className, id, 'data-testid': testId }: { children: ReactNode; size?: 's' | 'm' | 'l'; as?: 'h1' | 'h2' | 'div'; className?: string; id?: string; 'data-testid'?: string }) {
   const fs = { s: 'text-[34px]', m: 'text-[46px]', l: 'text-[50px]' }[size];
   return (

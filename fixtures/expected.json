@@ -1,14 +1,14 @@
 {
   "_comment": "Acceptance spec of the demo (apps/api/test/pipeline.acceptance.test.ts). Address names refer to fixtures/addresses.json (synthetic) or to `realAddresses` (public institutional addresses, config/labels). Rule ids are the breakdown entries in order; ties between equally strong traces keep the order of fixtures/sandbox-web/index.json. On-chain numbers use the SYNTHETIC NBP rates of the tests (USD/PLN 4.00, EUR/PLN 4.40, constant) and the synthetic histories of fixtures/chain, so every figure can be checked by hand.",
   "case": {
-    "title": "Demo — Jan Testowy",
+    "title": "Demo: Jan Testowy",
     "identifiers": [
       { "type": "NICK", "value": "jtestowy" },
       { "type": "EMAIL", "value": "jan.testowy@example.org" },
       { "type": "MESSENGER", "value": "@jtestowy_pl" }
     ]
   },
-  "run": { "connectors": ["sandbox"], "chain": "fixture", "asOf": "2026-11-21T12:00:00Z", "rulesVersion": "1.1.0" },
+  "run": { "connectors": ["sandbox"], "chain": "fixture", "asOf": "2026-11-21T12:00:00Z", "rulesVersion": "1.2.0" },
   "realAddresses": {
     "BINANCE_14": "0x28C6c06298d514Db089934071355E5743bf21d60",
     "UNISWAP_V2_ROUTER": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
@@ -102,8 +102,8 @@
     "notifications": ["ADDRESS_CHANGED", "NEW_ADDRESS", "NEW_CASH_OUT", "THRESHOLD_EXCEEDED"]
   },
   "addressCase": {
-    "_comment": "Input = one address (A1). The result is not a list of links but the identities behind the address: accounts that published it (scored) and, by pivoting on their handles, what else those accounts publish. The same nick on other platforms is listed separately and flagged — it may be another person.",
-    "case": { "title": "Demo — adres A1", "identifiers": [{ "type": "ADDRESS", "value": "A1" }] },
+    "_comment": "Input = one address (A1). The result is not a list of links but the identities behind the address: accounts that published it (scored) and, by pivoting on their handles, what else those accounts publish. The same nick on other platforms is listed separately and flagged: it may be another person.",
+    "case": { "title": "Demo: adres A1", "identifiers": [{ "type": "ADDRESS", "value": "A1" }] },
     "links": 0,
     "identities": [
       { "key": "git.example.dev|jtestowy", "relation": "PUBLISHER", "score": 90, "band": "VERY_HIGH", "rules": ["BASE_OFFICIAL_PROFILE", "CHAIN_ACTIVE_CONSISTENT"], "other": [] },

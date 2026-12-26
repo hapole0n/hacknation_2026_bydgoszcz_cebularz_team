@@ -4,7 +4,7 @@ import { altCombo, markReserved, showNotice } from '@/lib/ui';
 export type ShortcutId = 'F1' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' | 'F9' | 'F10' | 'Esc';
 export type ShortcutMap = Partial<Record<ShortcutId, () => void>>;
 
-/** Which shortcut a key event stands for: F1–F10, Alt+1…Alt+0 (the same keys, for browsers that keep some F-keys), Esc. */
+/** Which shortcut a key event stands for: F1 to F10, Alt+1 to Alt+0 (the same keys, for browsers that keep some F-keys), Esc. */
 export function shortcutOf(e: Pick<KeyboardEvent, 'key' | 'code' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>): { id: ShortcutId; viaF: boolean } | null {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return null;
   if (!e.altKey && /^F([1-9]|10)$/.test(e.key)) return { id: e.key as ShortcutId, viaF: true };
@@ -18,7 +18,7 @@ export function shortcutOf(e: Pick<KeyboardEvent, 'key' | 'code' | 'altKey' | 'c
 const stack: { owner: symbol; map: ShortcutMap }[] = [];
 const handlerFor = (id: ShortcutId) => [...stack].reverse().find((s) => s.map[id])?.map[id];
 
-/** A screen's own shortcuts (F5 re-run, F6 graph, F7 report, Esc back …). Pass a stable object per render; it is re-read on every key. */
+/** A screen's own shortcuts (F5 re-run, F6 graph, F7 report, Esc back). Pass a stable object per render; it is re-read on every key. */
 export function useShortcuts(map: ShortcutMap) {
   useEffect(() => {
     const entry = { owner: Symbol('shortcuts'), map };

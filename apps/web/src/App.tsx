@@ -21,7 +21,7 @@ export function App() {
   const path = usePath();
   const match = matchPath(path);
 
-  // F-keys that mean the same everywhere; a screen's own handler (F5 re-run, F6 graph, F7 report, Esc back …) takes precedence.
+  // F-keys that mean the same everywhere; a screen's own handler (F5 re-run, F6 graph, F7 report, Esc back) takes precedence.
   useEffect(
     () =>
       installGlobalKeys(

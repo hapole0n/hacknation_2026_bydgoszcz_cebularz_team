@@ -8,7 +8,7 @@
 @import "@fontsource/vt323/latin-400.css";
 @import "@fontsource/vt323/latin-ext-400.css";
 
-/* KROPKA look (docs/design/SPEC.md): a classic desktop window with terminal accents. Fonts are local (@fontsource); no external font host is used. */
+/* KROPKA look (docs/interface.md): a classic desktop window with terminal accents. Fonts are local (@fontsource); no external font host is used. */
 @theme inline {
   --font-sans: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
@@ -115,6 +115,13 @@
     background: var(--color-face);
     font-size: 14px;
     font-weight: 600;
+  }
+  /* On a phone a title can need two lines, so it stands above the content and not on the frame. */
+  @media (width < 40rem) {
+    .groupbox > .groupbox-title {
+      position: static;
+      margin: -12px 0 8px -6px;
+    }
   }
   /* Data table: bold header with a double rule, dashed row rules. */
   .dt {

@@ -1,6 +1,6 @@
 # Outbound HTTP allowlist. Every external request goes through EgressClient and must match
-# one of these hosts — anything else is blocked and logged in AuditLog.
-# Keep in sync with README → "Zgodność i bezpieczeństwo".
+# one of these hosts; anything else is blocked and logged in AuditLog.
+# Keep in sync with docs/ethics-and-law.md (a test compares the two).
 version: 1
 hosts:
   - { host: api.etherscan.io,            purpose: "Ethereum: transactions, ERC-20 transfers, bytecode (eth_getCode)", rateLimitPerSec: 3 }
@@ -13,7 +13,6 @@ hosts:
   - { host: t.me,                        purpose: "Telegram public pages (t.me/<name>, t.me/s/<name>); used only with TELEGRAM_LIVE=true", rateLimitPerSec: 0.5 }
   - { host: api.nbp.pl,                  purpose: "NBP exchange rates (EUR/PLN, USD/PLN) for PIT valuation", rateLimitPerSec: 2 }
   - { host: ethereum-rpc.publicnode.com, purpose: "ENS resolution via public Ethereum RPC (configurable)", rateLimitPerSec: 2 }
-  - { host: api.coingecko.com,           purpose: "OPTIONAL historical crypto prices (first to cut)", rateLimitPerSec: 0.5 }
-  - { host: localhost,                   purpose: "sandbox-web (synthetic mini-internet) and local Ollama in dev" }
+  - { host: localhost,                   purpose: "sandbox-web (synthetic mini-internet) and a local language model server in development" }
   - { host: sandbox-web,                 purpose: "sandbox-web container hostname" }
-  - { host: ollama,                      purpose: "local LLM container hostname (optional)" }
+  - { host: ollama,                      purpose: "container hostname of the optional language model" }

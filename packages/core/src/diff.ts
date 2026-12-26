@@ -3,7 +3,7 @@ import type { FlowEntry, Indicators } from './chain/indicators.js';
 import type { BreakdownEntry } from './scoring/score.js';
 
 /**
- * Comparison of two runs of one case (PLAN 3.8): new / vanished addresses, score changes with the rule behind them,
+ * Comparison of two runs of one case: new / vanished addresses, score changes with the rule behind them,
  * new transactions, thresholds crossed since, new cash-out indicators, category changes and an address swap on a source.
  * Pure: the API hands in what `GET /runs/:id` serves and stores the result as RunDiff.
  */
@@ -128,7 +128,7 @@ export interface RunDiffDoc {
   empty: boolean;
 }
 
-/** Flow tags that mean a possible way out to fiat (PLAN 3.5). */
+/** Flow tags that mean a possible way out to fiat. */
 export const CASH_OUT_TAGS: readonly string[] = ['TO_CEX', 'TO_CEX_DEPOSIT', 'TO_KANTOR', 'TO_GATEWAY', 'TO_CARD', 'TO_AD_ADDRESS', 'USDT_TO_CASH', 'STABLECOIN_TO_CASH'];
 export const MAX_LISTED_FLOWS = 20;
 

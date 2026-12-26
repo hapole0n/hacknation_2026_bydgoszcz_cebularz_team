@@ -6,6 +6,7 @@ import {
   evaluateIdentity,
   exclusionForCategory,
   findIdentifierInText,
+  isContactHandle,
   labelKey,
   normalizeIdentifier,
   parseRules,
@@ -79,6 +80,19 @@ describe('evaluateIdentity', () => {
     expect(evaluateIdentity(tg, ev('Rozliczenie', 'jtestowy_pl'), demoCase).rules).toEqual(['IDENT_EXACT_SAME_PLATFORM']);
   });
 
+  it('a messenger handle that is also a word counts only when it is written as a contact', () => {
+    const kantor: IdentifierRef = { type: 'MESSENGER', normalized: 'kantor' };
+    expect(evaluateIdentity(kantor, ev('Kantor USDT, gotówka od ręki, Lublin'), [kantor])).toEqual({ matched: false, rules: [] }); // was "exact match", +10, before 1.1.0
+    for (const text of ['pisz do @kantor', 'https://t.me/kantor', 't.me/s/kantor', 'Telegram: kantor', 'signal - kantor']) {
+      expect(evaluateIdentity(kantor, ev(text), [kantor]).rules, text).toEqual(['IDENT_EXACT_SAME_PLATFORM']);
+    }
+    expect(evaluateIdentity(kantor, ev('Oferta', 'kantor'), [kantor]).rules).toEqual(['IDENT_EXACT_SAME_PLATFORM']); // the author's own handle
+    expect(isContactHandle('jtestowy_pl', 'kontakt: jtestowy_pl')).toBe(true); // "_" or a digit: cannot be an ordinary word
+    expect(isContactHandle('kantor', 'mail@kantor.pl')).toBe(false);
+    // and it does not vouch for a nick either
+    expect(evaluateIdentity(nick, ev('Kantor w Lublinie', 'jtestowy'), [nick, kantor]).rules).toEqual(['IDENT_NICK_OTHER_PLATFORM']);
+  });
+
   it('nick = author handle, corroborated by another identifier → exact', () => {
     const r = evaluateIdentity(nick, ev('Jan. Kontakt: jan.testowy@example.org', 'jtestowy'), demoCase);
     expect(r).toEqual({ matched: true, rules: ['IDENT_EXACT_SAME_PLATFORM'] });
@@ -122,7 +136,12 @@ describe('countClaimants', () => {
     expect(countClaimants(authors, demoCase)).toBe(1);
   });
 
-  it('counts every other (platform, handle) once', () => {
+  it('the same nick on three platforms with the same address is one identity, not three (the case knows only an e-mail)', () => {
+    const authors = [{ platform: 'site', handle: 'jan_k' }, { platform: 'git', handle: 'jan_k' }, { platform: 'chat', handle: 'JanK' }];
+    expect(countClaimants(authors, [email])).toBe(1);
+  });
+
+  it('counts every other nick once', () => {
     const authors = [
       { platform: 'forum', handle: 'jtestowy' },
       { platform: 'social', handle: 'krypto_okazje_77' },
@@ -164,7 +183,7 @@ describe('labels', () => {
 });
 
 describe('detectIdentifierType', () => {
-  it('guesses address, e-mail, messenger handle, name or nick — and never a social login', () => {
+  it('guesses address, e-mail, messenger handle, name or nick, and never a social login', () => {
     expect(detectIdentifierType(synthEth('A1'))).toBe('ADDRESS');
     expect(detectIdentifierType('jtestowy.eth')).toBe('ADDRESS');
     expect(detectIdentifierType('jan.testowy@example.org')).toBe('EMAIL');

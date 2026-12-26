@@ -27,6 +27,7 @@ import { ChainAnalysisService, type ChainAnalysis } from '../chains/chain-analys
 import { DEFAULT_CHAIN_MODE, type ChainMode } from '../chains/chain.registry.js';
 import { DEFAULT_CONNECTORS, ConnectorRegistry } from '../connectors/connector.registry.js';
 import { identKey, type ArchiveSource, type EvidenceDraft, type SearchIdentifier } from '../connectors/connector.js';
+import { publicUrl } from '../connectors/sandbox-url.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { LabelService } from '../labels/label.service.js';
 import { NoteError, noteOf, type Note } from '../notes.js';
@@ -105,7 +106,7 @@ export class PipelineService {
   ) {}
 
   /**
-   * One analysis run (PLAN §3 pipeline), synchronous at demo scale:
+   * One analysis run, synchronous at demo scale:
    *   identifiers → connectors.search → Evidence → extract + classify → Traces
    *   → reverse lookup of every found address (who else publishes it) [+ profile pivot for address cases]
    *   → on-chain step: history, bytecode / deposit / service classification, NBP valuation, indicators, chronology
@@ -235,7 +236,7 @@ export class PipelineService {
         throw new NoteError({ code: 'ALL_CONNECTORS_FAILED', params: { detail } }, `all connectors failed: ${detail}`);
       }
 
-      // Round 4 (web archives): earlier copies of the pages that carry addresses — which address was there, and when.
+      // Round 4 (web archives): earlier copies of the pages that carry addresses: which address was there, and when.
       const archives = connectors.filter((c) => c.archive);
       if (archives.length > 0) {
         const pages: ArchiveSource[] = evidence
@@ -246,7 +247,7 @@ export class PipelineService {
           const sum = sumFor(c.id, 4);
           sum.queries = pages.length;
           try {
-            for (const d of await c.archive!(pages, { identifiers: idents, ...ctx })) {
+            for (const d of await c.archive!(pages, { identifiers: idents, ...ctx, notify: notifyFor(c.id, 4) })) {
               const found = ingest(d, 4);
               sum.resources++;
               sum.addresses += found;
@@ -418,7 +419,7 @@ export class PipelineService {
       // Address cases: who is behind the address?
       const identities = buildIdentities({
         targets,
-        evidence: evidence.map((e) => ({ id: e.id, url: e.draft.url, platform: e.draft.platform, author: e.draft.author, publishedAt: e.draft.publishedAt, fetchedAt: e.draft.fetchedAt.toISOString() })),
+        evidence: evidence.map((e) => ({ id: e.id, url: publicUrl(e.draft.url), platform: e.draft.platform, author: e.draft.author, publishedAt: e.draft.publishedAt, fetchedAt: e.draft.fetchedAt.toISOString() })),
         traces: traces.filter((t) => t.cand.chain).map((t) => ({ evidenceId: t.evidenceId, key: labelKey(t.cand.chain!, t.cand.address), chain: t.cand.chain!, address: t.cand.address, sourceType: t.sourceType })),
         describe: (key) => ({ category: addressRows.get(key)?.category ?? 'UNHOSTED', excluded: (exclusionsOf.get(key) ?? []).length > 0 }),
         scoreFor: (scoringTraces, key) =>
@@ -445,16 +446,16 @@ export class PipelineService {
       // Persist everything or nothing.
       await this.prisma.$transaction(async (tx) => {
         await tx.evidence.createMany({
-          data: evidence.map((e) => ({
+          data: evidence.map((e, position) => ({
             id: e.id,
             runId: run.id,
             connectorId: e.draft.connectorId,
-            url: e.draft.url ?? null,
+            url: publicUrl(e.draft.url) ?? null,
             resourceId: e.draft.resourceId ?? null,
             fetchedAt: e.draft.fetchedAt,
             sha256: e.draft.sha256,
             snippet: e.snippet,
-            archiveUrl: e.draft.archiveUrl ?? null,
+            archiveUrl: publicUrl(e.draft.archiveUrl) ?? null,
             sourceType: e.sourceType,
             metaJson: json({
               platform: e.draft.platform,
@@ -462,8 +463,9 @@ export class PipelineService {
               author: e.draft.author ?? null,
               publishedAt: e.draft.publishedAt ?? null,
               title: e.draft.title ?? null,
-              snapshotOf: e.draft.snapshotOf ?? null,
+              snapshotOf: publicUrl(e.draft.snapshotOf) ?? null,
               round: e.round,
+              position,
               matches: e.matches,
               rejected: e.rejected,
               aiSuggestions: e.aiSuggestions,
@@ -530,7 +532,7 @@ export class PipelineService {
     return this.results(run.id);
   }
 
-  /** RunDiff against the latest earlier finished run of the case, and the notifications that diff deserves (PLAN 3.8). */
+  /** RunDiff against the latest earlier finished run of the case, and the notifications that diff deserves. */
   private async compareWithPrevious(runId: string, caseId: string, startedAt: Date) {
     const prev = await this.prisma.run.findFirst({ where: { caseId, status: 'DONE', startedAt: { lt: startedAt } }, orderBy: { startedAt: 'desc' }, select: { id: true } });
     if (!prev) return; // the first run has nothing to be compared with
@@ -556,13 +558,19 @@ export class PipelineService {
       where: { id: runId },
       include: {
         evidence: { orderBy: [{ fetchedAt: 'asc' }, { url: 'asc' }, { id: 'asc' }] },
-        traces: { orderBy: [{ address: 'asc' }, { evidenceId: 'asc' }, { position: 'asc' }] },
+        traces: true,
         links: { include: { identifier: true, address: true } },
         snapshots: { include: { address: true } },
       },
     });
     if (!run) throw new NotFoundException(`run ${runId} not found`);
     const { evidence, traces, links, snapshots, ...head } = run;
+    // In the order in which the pages were read. Two pages can have the same millisecond, and the ids are random: sorting by them gave another
+    // order (and another graph) for every run. Runs stored before `position` existed keep the order of the time.
+    const position = (e: { metaJson: unknown }) => (e.metaJson as { position?: number }).position ?? 0;
+    evidence.sort((a, b) => position(a) - position(b));
+    const readAt = new Map(evidence.map((e, i) => [e.id, i]));
+    traces.sort((a, b) => a.address.localeCompare(b.address) || readAt.get(a.evidenceId)! - readAt.get(b.evidenceId)! || a.position - b.position);
     // Category, labels and contract flag come from the run itself, not from the shared Address row: another run (or a test file on the same
     // database) may reclassify the address later, and a stored run must not change with it. Runs stored before `addresses` existed use the row.
     const stored = (head.summaryJson as { addresses?: { chain: string; address: string; category: string; labels: unknown[]; isContract: boolean | null }[] } | null)?.addresses ?? [];

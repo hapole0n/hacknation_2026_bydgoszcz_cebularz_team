@@ -37,7 +37,7 @@ afterEach(() => {
   for (const k of ['AI_ENABLED', 'AI_MODEL', 'AI_BASE_URL']) delete process.env[k];
 });
 
-describe('AiService (OpenAI-compatible local model, mocked)', () => {
+describe('AiService (a local model behind a chat-completions endpoint, mocked)', () => {
   it('is off by default', () => {
     expect(service(vi.fn()).enabled()).toBe(false);
     process.env.AI_ENABLED = 'true';
@@ -65,7 +65,7 @@ describe('AiService (OpenAI-compatible local model, mocked)', () => {
     process.env.AI_MODEL = 'm';
     await expect(service(async () => Promise.reject(new Error('connect ECONNREFUSED 127.0.0.1:11434'))).suggestContext('x')).rejects.toMatchObject({ note: { code: 'AI_UNAVAILABLE' } });
     await expect(service(async () => new Response('no', { status: 503 })).suggestContext('x')).rejects.toMatchObject({ note: { code: 'AI_UNAVAILABLE', params: { detail: 'HTTP 503' } } });
-    process.env.AI_BASE_URL = 'https://api.openai.example/v1'; // a cloud host is not on the allowlist: blocked, never called
+    process.env.AI_BASE_URL = 'https://cloud-model.example/v1'; // a cloud host is not on the allowlist: blocked, never called
     const f = vi.fn();
     await expect(service(f).suggestContext('x')).rejects.toMatchObject({ note: { code: 'AI_UNAVAILABLE' } });
     expect(f).not.toHaveBeenCalled();

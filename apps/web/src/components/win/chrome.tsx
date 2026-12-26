@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNotifications } from '@/api/client';
+import { useNotifications, useRun } from '@/api/client';
 import { BevelButton, BevelLink, ChildWindow, inputClass } from '@/components/win/controls';
 import { APP_NAME } from '@/config/app';
 import { LANGUAGES } from '@/i18n';
+import { isSyntheticRun } from '@/lib/run';
 import { ANALYST_KEY, altCombo, clearReserved, openDialog, useDialog, useKeyLabel, useNotice, useOpenWindow, useOpenWindows, useReservedKeys } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { Link, navigate, usePath } from '@/router';
@@ -20,8 +21,8 @@ function TitleBar({ title }: { title: string }) {
   const box = 'flex h-[22px] w-6 items-center justify-center bevel text-[11px] text-ink';
   return (
     <div className="flex items-center gap-2 bg-navy px-1 py-[3px] text-[15px] font-semibold text-white">
-      <span aria-hidden="true" className={cn(box, 'text-[12px]')}>
-        —
+      <span aria-hidden="true" className={box}>
+        <span className="h-[5px] w-3.5 border border-ink bg-paper" />
       </span>
       <h1 className="m-0 min-w-0 flex-1 text-[15px] font-semibold">{title}</h1>
       <span aria-hidden="true" className={box}>
@@ -208,7 +209,14 @@ function ShortcutBar({ items, status }: { items: ShortcutItem[]; status?: ReactN
 
 const clock = () => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(new Date());
 
-function Taskbar() {
+/** "SYNTHETIC DATA" stands only on the screens of a run for which it is true. */
+function SyntheticMark({ runId }: { runId: string }) {
+  const { t } = useTranslation();
+  const run = useRun(runId);
+  return run.data && isSyntheticRun(run.data.run.paramsJson) ? <>, {t('app.syntheticData')}</> : null;
+}
+
+function Taskbar({ runId }: { runId?: string }) {
   const { t } = useTranslation();
   const path = usePath();
   const windows = useOpenWindows();
@@ -228,7 +236,10 @@ function Taskbar() {
         </BevelLink>
       ))}
       <div className="cell ml-auto flex min-h-[36px] flex-wrap items-center gap-x-3.5 gap-y-1 px-3 text-[13px]">
-        <span className="font-semibold text-navy">{t('app.prototype')}</span>
+        <span className="font-semibold text-navy">
+          {t('app.prototype')}
+          {runId && <SyntheticMark runId={runId} />}
+        </span>
         <span>Powered by Etherscan.io APIs</span>
         <span aria-label={t('app.time')}>{time}</span>
       </div>
@@ -271,7 +282,7 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
           ))}
           <tr>
             <td className="font-semibold">Esc</td>
-            <td>—</td>
+            <td>-</td>
             <td>{t('keys.Esc')}</td>
           </tr>
         </tbody>
@@ -311,7 +322,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <div className="font-semibold">{t('settings.keys')}</div>
-      <p className="m-0 text-[13px] text-sub">{reserved.length === 0 ? t('settings.keysNone') : t('settings.keysTaken', { list: reserved.map((k) => `${k} → ${altCombo(k)}`).join(', ') })}</p>
+      <p className="m-0 text-[13px] text-sub">{reserved.length === 0 ? t('settings.keysNone') : t('settings.keysTaken', { list: reserved.map((k) => `${k}: ${altCombo(k)}`).join(', ') })}</p>
       {reserved.length > 0 && (
         <div>
           <BevelButton onClick={clearReserved}>{t('settings.keysReset')}</BevelButton>
@@ -377,13 +388,13 @@ export function Screen({ title, windowLabel, toolbar, shortcuts, status, runId, 
   const path = usePath();
   useOpenWindow(path, windowLabel);
   useEffect(() => {
-    document.title = `${title} — ${APP_NAME}`;
+    document.title = `${title} - ${APP_NAME}`;
   }, [title]);
   return (
     <div className="flex min-h-screen flex-col bg-desktop text-ink">
       <div className="mx-auto flex w-full max-w-[1320px] flex-1 px-6 pb-5 pt-6 max-sm:px-2 max-sm:pt-2">
         <div className="bevel flex min-w-0 flex-1 flex-col p-[3px]">
-          <TitleBar title={`${APP_NAME} — ${title}`} />
+          <TitleBar title={`${APP_NAME} - ${title}`} />
           <div className="no-print">
             <MenuBar runId={runId} />
             <div className="flex flex-wrap items-center gap-1.5 border-t border-white p-2">
@@ -395,7 +406,7 @@ export function Screen({ title, windowLabel, toolbar, shortcuts, status, runId, 
           <ShortcutBar items={shortcuts} status={status} />
         </div>
       </div>
-      <Taskbar />
+      <Taskbar runId={runId} />
       <Dialogs />
     </div>
   );

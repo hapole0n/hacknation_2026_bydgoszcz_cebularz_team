@@ -4,6 +4,7 @@ import { cdxTimeToIso, spread, WaybackConnector, MAX_SNAPSHOTS } from '../src/co
 import { sha256Hex } from '../src/connectors/connector.js';
 import { EgressClient, EgressConfig } from '../src/egress/egress.client.js';
 import { repoPath } from '../src/paths.js';
+import type { Note } from '../src/notes.js';
 import type { PrismaService } from '../src/prisma.service.js';
 import { sandboxFetch } from './fixture-fetch.js';
 
@@ -39,8 +40,8 @@ describe('Wayback connector (sandbox archive)', () => {
       ['2021-03-02T10:15:00Z', SITE],
       ['2026-09-25T08:30:00Z', SITE],
     ]);
-    expect(found[0]!.text).toContain(addresses.A0.address); // the old address of 2021 …
-    expect(found[1]!.text).toContain(addresses.A1.address); // … and the one of September 2026
+    expect(found[0]!.text).toContain(addresses.A0.address); // the old address of 2021
+    expect(found[1]!.text).toContain(addresses.A1.address); // and the one of September 2026
     expect(found[0]).toMatchObject({
       connectorId: 'wayback',
       url: 'http://sandbox-web/wayback/web/20210302101500id_/jtestowy-site/index.html',
@@ -50,7 +51,7 @@ describe('Wayback connector (sandbox archive)', () => {
       author: { handle: 'jtestowy' },
     });
     expect(found[0]!.sha256).toBe(sha256Hex(readFileSync(repoPath('fixtures/sandbox-web/wayback/web/20210302101500id_/jtestowy-site/index.html'), 'utf8')));
-    // nothing but the sandbox was asked — a synthetic page is never looked up at the real archive
+    // nothing but the sandbox was asked: a synthetic page is never looked up at the real archive
     expect(audits.every((a) => a.host === 'sandbox-web')).toBe(true);
     expect(audits.map((a) => a.path)).toEqual(['/wayback/cdx/search/cdx', '/wayback/web/20210302101500id_/jtestowy-site/index.html', '/wayback/web/20260925083000id_/jtestowy-site/index.html']);
   });
@@ -61,7 +62,7 @@ describe('Wayback connector (sandbox archive)', () => {
   });
 
   it('is a source that does not search by identifier', async () => {
-    expect(await connector().search({ identifiers: [] })).toEqual([]);
+    expect(await connector().search()).toEqual([]);
   });
 });
 
@@ -90,11 +91,25 @@ describe('Wayback connector (live web.archive.org, mocked)', () => {
     expect(audits.every((a) => a.host === 'web.archive.org')).toBe(true);
   });
 
-  it('an empty answer, an HTTP error or a dead snapshot just means "nothing found", not a failure', async () => {
+  it('an empty answer or a snapshot that is gone (404) means "nothing found", not a failure', async () => {
     const page = { url: 'https://github.com/someone', platform: 'github.com', origin: 'OWN_PROFILE' as const };
     expect(await connector((async () => new Response('', { status: 200 })) as unknown as typeof fetch).archive([page], { identifiers: [] })).toEqual([]);
-    expect(await connector((async () => new Response('busy', { status: 503 })) as unknown as typeof fetch).archive([page], { identifiers: [] })).toEqual([]);
     const deadSnapshot = (async (input: string | URL | Request) => (new URL(String(input)).pathname === '/cdx/search/cdx' ? new Response(CDX, { status: 200 }) : new Response('gone', { status: 404 }))) as unknown as typeof fetch;
     expect(await connector(deadSnapshot).archive([page], { identifiers: [] })).toEqual([]);
+  });
+
+  it('an archive that refuses is an error or a note, never "no earlier copies"', async () => {
+    const page = { ...source, url: 'https://github.com/someone' };
+    const answer = (cdx: number, first: number, second: number) =>
+      (async (url: string) => (String(url).includes('/cdx/') ? new Response(CDX, { status: cdx }) : new Response('<html>0x</html>', { status: String(url).includes('20230105') ? first : second }))) as unknown as typeof fetch;
+    const notes: Note[] = [];
+    const ask = (f: typeof fetch) => connector(f).archive([page], { identifiers: [], notify: (n) => notes.push(n) });
+
+    await expect(ask(answer(503, 200, 200))).rejects.toMatchObject({ note: { code: 'PROVIDER_HTTP', params: { provider: 'Wayback Machine', status: 503 } } });
+    await expect(ask(answer(200, 429, 429))).rejects.toMatchObject({ note: { code: 'PROVIDER_HTTP', params: { status: 429 } } });
+    expect(notes).toEqual([]);
+
+    expect(await ask(answer(200, 429, 200))).toHaveLength(1); // one copy came: it is used, and the missing one is named
+    expect(notes).toEqual([{ code: 'ARCHIVE_INCOMPLETE', params: { count: 1, status: '429' } }]);
   });
 });

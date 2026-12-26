@@ -11,25 +11,24 @@ async function make(lng: 'pl' | 'en') {
 }
 
 describe('Polish endings of counted nouns (i18next plural)', () => {
-  it('1 transakcja / 2–4 transakcje / 5–21 transakcji / 22–24 transakcje / 12–14 transakcji', async () => {
+  it('1 transakcja / 2 to 4 transakcje / 5 to 21 transakcji / 22 to 24 transakcje', async () => {
     const t = await make('pl');
     const text = (n: number) => t('changes.txCount', { count: n });
     expect([0, 1, 2, 4, 5, 12, 14, 21, 22, 25, 112].map(text)).toEqual(['0 transakcji', '1 transakcja', '2 transakcje', '4 transakcje', '5 transakcji', '12 transakcji', '14 transakcji', '21 transakcji', '22 transakcje', '25 transakcji', '112 transakcji']);
   });
 
-  it('the run statistics: powiązanie / powiązania / powiązań, adres z historią / adresy z historią / adresów z historią', async () => {
+  it('counted signals and addresses: przesłanka / przesłanki / przesłanek, inny adres / inne adresy / innych adresów', async () => {
     const t = await make('pl');
-    expect([1, 3, 5].map((n) => t('run.stats.links', { count: n }))).toEqual(['1 powiązanie', '3 powiązania', '5 powiązań']);
-    expect([1, 2, 5].map((n) => t('run.stats.snapshots', { count: n }))).toEqual(['1 adres z historią', '2 adresy z historią', '5 adresów z historią']);
-    expect([1, 2, 5].map((n) => t('run.stats.evidence', { count: n }))).toEqual(['1 dowód', '2 dowody', '5 dowodów']);
+    expect([1, 3, 5].map((n) => t('result.cashOutCount', { count: n }))).toEqual(['1 przesłanka wypłaty', '3 przesłanki wypłaty', '5 przesłanek wypłaty']);
+    expect([1, 2, 27].map((n) => t('graph.others', { count: n }))).toEqual(['+1 inny adres', '+2 inne adresy', '+27 innych adresów']);
   });
 
   it('the search summary and the counts in its rows (źródło / źródła / źródeł)', async () => {
     const t = await make('pl');
     expect([1, 2, 5].map((n) => t('run.searched.summaryEmpty', { count: n }))).toEqual([
-      'Przeszukano 1 źródło — nie znaleziono adresów kryptowalutowych.',
-      'Przeszukano 2 źródła — nie znaleziono adresów kryptowalutowych.',
-      'Przeszukano 5 źródeł — nie znaleziono adresów kryptowalutowych.',
+      'Przeszukano 1 źródło: nie znaleziono adresów kryptowalutowych.',
+      'Przeszukano 2 źródła: nie znaleziono adresów kryptowalutowych.',
+      'Przeszukano 5 źródeł: nie znaleziono adresów kryptowalutowych.',
     ]);
     expect([1, 2, 5].map((n) => t('run.searched.resourcesCount', { count: n }))).toEqual(['1 zasób', '2 zasoby', '5 zasobów']);
   });

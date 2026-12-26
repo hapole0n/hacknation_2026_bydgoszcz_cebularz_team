@@ -1,51 +1,34 @@
 {
   "app": {
-    "subtitle": "OSINT workstation for KAS analysts: linking public web traces to crypto addresses",
-    "navCases": "Cases",
-    "navNew": "New case",
     "language": "Language",
-    "footer": "Results are analytical premises, not a ruling. Data in demonstration cases is synthetic.",
     "notFound": "No such page",
     "notFoundBody": "The address is wrong or the case was removed.",
-    "navAudit": "Request log",
-    "prototype": "PROTOTYPE · SYNTHETIC DATA",
+    "prototype": "PROTOTYPE",
+    "syntheticData": "SYNTHETIC DATA",
     "time": "Time"
   },
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
     "loadError": "Could not load the data",
-    "back": "Back",
-    "yes": "yes",
-    "no": "no",
-    "none": "none",
-    "copy": "Copy",
-    "copied": "Copied",
     "close": "Close",
     "status": {
       "PENDING": "pending",
       "RUNNING": "running",
       "DONE": "done",
       "FAILED": "failed"
-    },
-    "fact": "Source fact",
-    "calc": "Calculation result"
+    }
   },
   "cases": {
     "title": "Case register",
     "lead": "All cases with their reference, proceedings number, latest result and monitoring state.",
-    "new": "New case",
-    "loadDemo": "Load the demonstration case",
     "loadDemoAddress": "Demonstration: who is behind an address?",
-    "demoHint": "The demonstration case contains synthetic data only (the person \"Jan Testowy\").",
     "emptyTitle": "There are no cases yet",
     "emptyBody": "Create a case with your own identifiers or load the demonstration case. All its data is synthetic.",
     "columns": {
-      "title": "Case",
       "identifiers": "Identifiers",
       "createdAt": "Created",
       "lastRun": "Latest analysis",
-      "runs": "Analyses",
       "signature": "Reference",
       "person": "Person / entity",
       "basis": "Basis",
@@ -64,16 +47,9 @@
     "runsCount_other": "{{count}} analyses"
   },
   "form": {
-    "title": "New case",
-    "lead": "Give at least one identifier. The system searches the selected sources, recognises crypto addresses and rates how likely each is linked to the person.",
     "caseTitle": "Case name",
     "caseTitlePlaceholder": "e.g. Case 12/2026",
-    "identifiers": "Identifiers",
-    "identifiersHint": "The more different identifiers you give, the firmer the links: independent sources confirm each other.",
-    "addIdentifier": "Add an identifier",
-    "remove": "Remove identifier",
     "type": "Type",
-    "value": "Value",
     "sources": "Data sources",
     "sourcesHint": "By default only the synthetic \"mini-internet\" is searched. Live sources send requests outside the system, so tick them deliberately.",
     "terms": "Source terms",
@@ -108,7 +84,6 @@
     "chainLiveNote": "Needs API keys in the .env file. Sources without a key are skipped with a message.",
     "adapterReady": "ready",
     "adapterUnavailable": "unavailable: {{reason}}",
-    "submitRun": "Create the case and run the analysis",
     "submitSave": "Only create the case",
     "running": "Analysis in progress…",
     "errors": {
@@ -118,11 +93,10 @@
       "server": "The server rejected the data",
       "invalid": "Correct the marked identifiers.",
       "address": "invalid address (wrong checksum or format)",
-      "format": "invalid format for this kind of identifier"
+      "format": "invalid format for this kind of identifier",
+      "retention": "Enter the retention time as a number of days greater than zero."
     },
-    "checkedBy_one": "Looked up by: {{list}}.",
-    "checkedBy_other": "Looked up by: {{list}}.",
-    "checkedByNone": "None of the ticked sources looks up this kind of identifier — the result for this field will be empty.",
+    "checkedByNone": "None of the ticked sources looks up this kind of identifier: the result for this field will be empty.",
     "checkedByHint": "Sources that do: {{list}}. Tick them in “Data sources”.",
     "needsKey": "needs the key {{key}} in .env (key missing)",
     "conditions": {
@@ -131,7 +105,11 @@
     },
     "rate_one": "limit {{count}} request per second",
     "rate_other": "limit {{count, number}} requests per second",
-    "liveTag": "LIVE"
+    "liveTag": "LIVE",
+    "retention": "Retention time of the case (days)",
+    "retentionHint": "After that time the case, its analyses, evidence and reports are deleted automatically. Empty: kept until somebody deletes it.",
+    "looksUp": "Looks up: {{list}}.",
+    "access": "Access: {{method}}, {{rate}}."
   },
   "identifierTypes": {
     "NAME": "Name and surname",
@@ -141,25 +119,8 @@
     "EMAIL": "E-mail address",
     "ADDRESS": "Crypto address"
   },
-  "identifierHints": {
-    "NAME": "The weakest link (−20 pts): needs confirmation by another identifier.",
-    "NICK": "A forum or portal nick. The same nick on another platform may belong to someone else.",
-    "MESSENGER": "A messenger handle, e.g. @name. Treated as a declared contact.",
-    "SOCIAL_LOGIN": "A login on a social or developer service.",
-    "EMAIL": "An exact e-mail match adds 10 pts.",
-    "ADDRESS": "BTC, ETH, TRON or an ENS name. The system shows who published this address."
-  },
-  "identifierPlaceholders": {
-    "NAME": "Jan Kowalski",
-    "NICK": "jtestowy",
-    "MESSENGER": "@jtestowy_pl",
-    "SOCIAL_LOGIN": "jtestowy",
-    "EMAIL": "jan.testowy@example.org",
-    "ADDRESS": "0x… / bc1… / T… / name.eth"
-  },
   "case": {
     "identifiers": "Identifiers",
-    "runs": "Analyses",
     "noRuns": "This case has not been analysed yet.",
     "runNow": "Run now",
     "runAgain": "Run now",
@@ -193,7 +154,7 @@
     },
     "demoChange": {
       "title": "Demo: change at a source",
-      "original": "The synthetic mini-internet is in its original state. Run the analysis, simulate the change, then run it again — you will see the differences and notifications.",
+      "original": "The synthetic mini-internet is in its original state. Run the analysis, simulate the change, then run it again: you will see the differences and notifications.",
       "changed": "The personal page of persona A now shows a NEW (synthetic) address. Run the analysis again: the comparison, notifications and section 8 of the report appear.",
       "simulate": "Demo: simulate change",
       "undo": "Undo the change"
@@ -204,43 +165,30 @@
       "15": "every 15 min",
       "60": "every 1 h",
       "1440": "every 24 h"
-    }
+    },
+    "keptUntil": "until {{date}}",
+    "keptForever": "until deleted by hand",
+    "remove": {
+      "title": "Deleting the case",
+      "hint": "Deletes the case, its analyses, evidence, reports and the addresses known only from it. The request log stays. This cannot be undone.",
+      "ask": "Delete the case",
+      "confirm": "Yes, delete {{signature}}",
+      "cancel": "Keep it"
+    },
+    "kept": "Retention"
   },
   "run": {
-    "backToCase": "Back to the case",
-    "analysisOf": "Analysis of",
-    "rulesVersion": "Rules version",
-    "sources": "Sources",
-    "chainMode": "Blockchain",
     "chainModes": {
       "fixture": "synthetic histories",
       "live": "live",
       "off": "skipped"
     },
-    "stats": {
-      "links_one": "{{count}} link",
-      "links_other": "{{count}} links",
-      "excluded_one": "{{count}} rejected attribution",
-      "excluded_other": "{{count}} rejected attributions",
-      "evidence_one": "{{count}} piece of evidence",
-      "evidence_other": "{{count}} pieces of evidence",
-      "snapshots_one": "{{count}} address with history",
-      "snapshots_other": "{{count}} addresses with history"
-    },
-    "distribution": "Distribution of scores",
     "notes": "Notes on the analysis",
     "failed": "The analysis ended with an error",
-    "tabs": {
-      "links": "Links",
-      "rejected": "Rejected attributions",
-      "graph": "Graph",
-      "evidence": "Sources and evidence",
-      "identities": "Who is behind the address"
-    },
     "connectorError": "Source \"{{connector}}\" returned an error: {{message}}",
     "chainNote": "Address {{address}}: {{note}}",
     "chainWarning": "Address {{address}}: {{warning}}",
-    "round": "runda {{round}}",
+    "round": "round {{round}}",
     "connectorNote": "Source “{{connector}}”: {{message}}",
     "subjects": {
       "title": "Analysed addresses",
@@ -255,11 +203,11 @@
     },
     "searched": {
       "title": "Sources searched",
-      "summaryFound_one": "Searched {{count}} source — crypto addresses found.",
-      "summaryFound_other": "Searched {{count}} sources — crypto addresses found.",
-      "summaryEmpty_one": "Searched {{count}} source — no crypto addresses found.",
-      "summaryEmpty_other": "Searched {{count}} sources — no crypto addresses found.",
-      "summaryNothing": "None of the selected sources looks up the kinds of identifier given — nothing was searched.",
+      "summaryFound_one": "Searched {{count}} source: crypto addresses found.",
+      "summaryFound_other": "Searched {{count}} sources: crypto addresses found.",
+      "summaryEmpty_one": "Searched {{count}} source: no crypto addresses found.",
+      "summaryEmpty_other": "Searched {{count}} sources: no crypto addresses found.",
+      "summaryNothing": "None of the selected sources looks up the kinds of identifier given, so nothing was searched.",
       "columns": {
         "source": "Source",
         "query": "What was searched",
@@ -289,69 +237,19 @@
       }
     }
   },
-  "bands": {
-    "VERY_HIGH": "Very high",
-    "PROBABLE": "Probable",
-    "MEDIUM": "Medium",
-    "LOW": "Low",
-    "EXCLUDED": "Excluded"
-  },
-  "bandHints": {
-    "VERY_HIGH": "80–100%",
-    "PROBABLE": "60–79%",
-    "MEDIUM": "40–59%: needs a second trace",
-    "LOW": "below 40%: noise",
-    "EXCLUDED": "0%: false positive"
-  },
   "links": {
-    "columns": {
-      "address": "Address",
-      "network": "Network",
-      "identifier": "Identifier",
-      "score": "Score",
-      "band": "Band",
-      "source": "Source",
-      "decision": "Decision"
-    },
     "empty": "There are no links to assess in this run.",
-    "emptyHint": "Rejected attributions are in their own tab.",
-    "selectHint": "Select a row to see how the score is built.",
-    "select": "Select the link {{address}}"
+    "emptyHint": "Rejected attributions are in their own tab."
   },
   "score": {
     "title": "How the score is built",
-    "calculated": "Calculation result",
-    "total": "Score",
-    "rulesVersion": "by rules version {{version}}",
-    "columns": {
-      "rule": "Rule",
-      "reason": "Reason",
-      "points": "Points",
-      "evidence": "Evidence"
-    },
-    "kinds": {
-      "base": "Base: type of source",
-      "identity": "Identity match",
-      "synergy": "Independent-source synergy",
-      "chain": "Blockchain",
-      "recency": "Age of the trace",
-      "conflict": "Identity conflict",
-      "clamp": "Range limit",
-      "exclusion": "Exclusion"
-    },
-    "hints": "What would change the score",
-    "noHints": "No hints for this score.",
     "evidenceCount": "Evidence ({{count}})",
     "noEvidence": "based on blockchain data",
     "tabs": {
-      "score": "Score",
       "address": "Address card"
-    },
-    "for": "Score of the link",
-    "mentionedBy": "Linked identifier"
+    }
   },
   "decision": {
-    "title": "Analyst's decision",
     "note": "The decision is stored separately and never changes the computed score.",
     "analyst": "Analyst's name:",
     "analystPlaceholder": "Full name",
@@ -377,8 +275,6 @@
       "address": "Address",
       "category": "Type",
       "reason": "Reason for rejection",
-      "mentionedWith": "Mentioned with",
-      "evidence": "Evidence",
       "labelSource": "Label source"
     },
     "empty": "No address was rejected.",
@@ -425,9 +321,7 @@
     "TRON": "TRON"
   },
   "address": {
-    "title": "Address card",
     "network": "Network",
-    "category": "Address type",
     "contract": "Smart contract (bytecode other than 0x)",
     "labels": "Labels and their sources",
     "labelStatic": "label from a dataset",
@@ -437,70 +331,29 @@
     "published": "Where the address was published",
     "publishedNote": "Source fact: the text around the address (±200 characters).",
     "context": "Context",
-    "onchain": "Blockchain activity",
-    "onchainNote": "Calculated from the transaction history; PLN amounts use the NBP mid rate of the last business day before the transaction.",
     "noChain": "No blockchain data for this address.",
     "noChainWhy": "In \"{{mode}}\" mode only the demonstration personas' addresses, or addresses with an available source, have a history.",
     "kpi": {
       "tx": "Transactions",
-      "first": "First activity",
-      "last": "Latest activity",
       "inPln": "Inflows",
-      "outPln": "Outflows",
-      "stableIn": "Stablecoins, inflow",
-      "stableOut": "Stablecoins, outflow",
-      "counterparties": "Counterparties",
-      "known": "of which recognised: {{count}}",
-      "provider": "Data source",
-      "fetched": "Fetched"
+      "outPln": "Outflows"
     },
     "interactions": "Interactions with services",
     "interactionColumns": {
       "kind": "Type",
       "count": "Count",
       "inPln": "Inflow",
-      "outPln": "Outflow"
+      "outPln": "Outflow",
+      "unvalued": "Not valued"
     },
-    "swaps": "DEX swaps",
     "swapLine": "{{date}}: {{sold}} → {{bought}} via {{via}}",
-    "cashOut": "Cash-out signals",
-    "cashOutDetected": "Flows to points where funds can leave the crypto market were detected.",
     "cashOutNone": "No cash-out signals were detected.",
-    "cashOutTotal": "Total",
-    "endpointColumns": {
-      "address": "Point",
-      "kind": "Type",
-      "count": "Transfers",
-      "total": "Value"
-    },
     "adAddress": "address from an advert",
-    "thresholds": "Amount thresholds (AML)",
-    "thresholdColumns": {
-      "threshold": "Threshold",
-      "max": "Largest single transfer",
-      "single": "Single transfer ≥ threshold",
-      "cumulative": "Cash-out total ≥ threshold"
-    },
-    "notReached": "not reached",
-    "reachedAt": "reached {{date}}",
-    "chronology": "Chronology of funds",
-    "chronologyColumns": {
-      "time": "Date",
-      "direction": "Direction",
-      "counterparty": "Counterparty",
-      "amount": "Amount",
-      "pln": "PLN",
-      "tags": "Indicators"
-    },
-    "in": "inflow",
-    "out": "outflow",
     "unvalued": "Items not valued: {{count}} (no rate or price).",
-    "truncated": "History cut to the latest page returned by the provider.",
-    "noValuation": "— (no valuation)",
-    "partialValuation": "partial: some transfers have no valuation",
-    "windowTitle": "Case {{signature}} — address {{chain}}",
+    "noValuation": "no valuation",
+    "windowTitle": "Case {{signature}}, address {{chain}}",
     "taskbar": "Address {{address}}",
-    "status": "Rates: NBP, table A · blockchain: {{chain}} · as of {{time}}",
+    "status": "Rates: NBP, table A; blockchain: {{chain}}; as of {{time}}",
     "backToResult": "Analysis result",
     "copy": "Copy address",
     "copied": "Copied",
@@ -518,7 +371,7 @@
       "toService": "TO A CASH-OUT SERVICE",
       "onAddress": "on the address"
     },
-    "course": "Course of transactions — {{range}}",
+    "course": "Course of transactions: {{range}}",
     "legend": {
       "in": "inflow",
       "cash": "transfer to a cash-out service",
@@ -531,22 +384,23 @@
       "from": "from",
       "to": "to",
       "fact": "{{chain}} blockchain, transaction confirmed",
-      "calc": "{{amount}} × {{rate}} PLN · NBP mean rate of the last business day before {{date}}"
+      "calc": "{{amount}} {{asset}} × {{usd}} USD × {{rate}} PLN (NBP mean rate of {{date}})",
+      "calcOlder": "valued at the time of the analysis, NBP mean rate"
     },
     "unknownSender": "an unidentified sender",
     "unknownRecipient": "an unidentified recipient",
     "unknownParty": "unidentified counterparty",
     "valuationNote": "Valuation: NBP mean rate (table A) of the last business day preceding the day of the transaction, under art. 11a of the PIT Act; stablecoins are valued as USD.",
-    "thresholdsTitle": "Thresholds — art. 35(1) of the AML Act",
+    "thresholdsTitle": "Thresholds: art. 35(1) of the AML Act",
     "thresholdDesc": {
       "1000": "a transaction in virtual currency",
       "10000": "in total to cash-out services",
       "15000": "an occasional transaction"
     },
     "thState": {
-      "single": "EXCEEDED · a single transfer of {{date}} (max. {{max}})",
-      "cumulative": "EXCEEDED · cumulatively since {{date}}",
-      "below": "{{pct}}% · {{eur}}"
+      "exceeded": "EXCEEDED: {{how}}",
+      "below": "{{pct}}% ({{eur}})",
+      "unknown": "not established, transfers without a valuation: {{count}}"
     },
     "counterparties": "Counterparties",
     "cpIn_one": "{{count}} inflow",
@@ -558,12 +412,13 @@
       "askOperator": "Ask the operator of {{name}} for the customer's data (transfers of {{dates}})",
       "askOperatorAny": "Ask the operators of the cash-out services for the customer's data (transfers of {{dates}})",
       "traceInflows": "Establish the source of the inflows of {{dates}}",
-      "monitoring": "Switch monitoring on — the next transfer to a cash-out service will raise a notification",
-      "monitoringOn": "Monitoring is active — the next transfer to a cash-out service will raise a notification",
-      "repeatValuation": "Repeat the analysis when NBP rates are available — to complete the PLN valuations",
+      "monitoring": "Switch monitoring on: the next transfer to a cash-out service will raise a notification",
+      "monitoringOn": "Monitoring is active: the next transfer to a cash-out service will raise a notification",
+      "repeatValuation": "Repeat the analysis when NBP rates are available, to complete the PLN valuations",
       "keepEvidence": "Keep the evidence with its SHA-256 hashes and repeat the analysis right before using the result"
     },
-    "unknownParties": "unidentified counterparties ({{count}})"
+    "unknownParties": "unidentified counterparties ({{count}})",
+    "partlyValued": "partly without a valuation"
   },
   "tags": {
     "SWAP_DEX": "DEX swap",
@@ -586,23 +441,22 @@
   },
   "graph": {
     "title": "Link graph",
-    "lead": "Identifiers, addresses, sources and counterparties. Grey dashed lines are excluded attributions. Click an element to see its details.",
+    "lead": "From the left: identifiers, addresses, and beside every address its sources and counterparties. A dashed red line is an excluded or an uncertain attribution (question mark). Select an element to see its details and connections.",
     "showExcluded": "Show excluded",
     "showCounterparties": "Show counterparties",
     "showSources": "Show sources",
-    "fit": "Fit to view",
     "empty": "Nothing to draw.",
     "legend": "Legend",
     "legendItems": {
       "identifier": "Identifier",
       "identity": "Account that published the address",
       "source": "Source (evidence)",
-      "address": "Address; outline colour is the score band",
-      "counterparty": "Blockchain counterparty; colour shows the type",
+      "address": "Address; second line: network and best score",
+      "counterparty": "Blockchain counterparty; red: a cash-out service",
       "linked": "Link; the label is the score",
       "mentioned": "Address mentioned in a source",
       "transfer": "Flow; the label is the value in PLN",
-      "excluded": "Excluded attribution (grey, dashed)"
+      "excluded": "Excluded or uncertain attribution"
     },
     "details": "Details",
     "selectHint": "Select an element of the graph to see its details.",
@@ -619,9 +473,9 @@
     "excludedNote": "Excluded from personal attribution.",
     "others_one": "+{{count}} other address",
     "others_other": "+{{count}} other addresses",
-    "windowTitle": "Case {{signature}} — link graph",
+    "windowTitle": "Case {{signature}}, link graph",
     "taskbar": "Link graph",
-    "status": "Click a node of the graph to see its details."
+    "status": "Select an element of the graph to see its details."
   },
   "evidence": {
     "title": "Sources and evidence",
@@ -644,33 +498,26 @@
     "author": "Author",
     "snippet": "Snippet",
     "snapshotOf": "Archived copy of the page",
-    "empty": "No evidence was collected.",
-    "open": "Evidence details",
     "aiSuggestion": "AI suggestion: {{type}}",
-    "aiHint": "Generated by a local model — to be verified. It does not change the score.",
+    "aiHint": "Generated by a local model, to be verified. It does not change the score.",
     "show": "Show the source evidence",
     "titleCount": "Source evidence ({{count}})"
   },
   "identities": {
-    "title": "Who is behind the address",
     "lead": "Accounts that published the address, and the other addresses of those accounts. The same nick on another platform does not prove it is the same person.",
     "relation": {
       "PUBLISHER": "published the address",
       "SAME_NICK_OTHER_PLATFORM": "same nick on another platform; possibly another person"
     },
     "columns": {
-      "account": "Account",
-      "relation": "Relation",
-      "score": "Score",
       "other": "Other addresses of this account"
     },
     "noOther": "none",
-    "empty": "No account that published this address was found.",
     "titleCount": "Accounts that published the address ({{count}})"
   },
   "notes": {
     "ERROR": "Technical error: {{detail}}",
-    "CHAIN_KEY_MISSING": "The {{key}} key is missing from .env — lookups on {{chain}} are disabled.",
+    "CHAIN_KEY_MISSING": "The {{key}} key is missing from .env: lookups on {{chain}} are disabled.",
     "PROVIDER_HTTP": "Data provider {{provider}} returned HTTP error {{status}}.",
     "PROVIDER_ERROR": "Data provider {{provider}} returned an error: {{detail}}",
     "NBP_HTTP": "PLN valuation unavailable: the NBP server returned HTTP error {{status}}.",
@@ -679,19 +526,18 @@
     "UNVALUED_TRANSFERS": "Transfers without a valuation: {{count}} (no stablecoin or price source).",
     "EGRESS_BLOCKED": "Connection to host {{host}} blocked: it is not on the allowlist.",
     "ALL_CONNECTORS_FAILED": "All sources returned an error: {{detail}}",
-    "GRAVATAR_WALLETS_SKIPPED": "Gravatar: crypto wallets skipped — no {{key}} in the .env file (the profile was read).",
-    "AI_UNAVAILABLE": "The local AI model is unavailable ({{detail}}) — the analysis ran without AI suggestions."
+    "GRAVATAR_WALLETS_SKIPPED": "Gravatar: crypto wallets skipped, no {{key}} in the .env file (the profile was read).",
+    "AI_UNAVAILABLE": "The local AI model is unavailable ({{detail}}): the analysis ran without AI suggestions.",
+    "ZERO_VALUE_TRANSFERS": "Zero-value transfers left out: {{count}}. Anybody can send them in somebody else's name (address poisoning), so they are no activity of the address.",
+    "ARCHIVE_INCOMPLETE": "Wayback Machine: some copies of pages could not be downloaded ({{count}}, HTTP {{status}}). Earlier addresses on those pages may be missing."
   },
   "report": {
-    "open": "Report",
-    "back": "Back to results",
-    "downloadPdf": "Download PDF",
     "downloadJson": "Download JSON",
     "print": "Print",
     "polishOnly": "The report is written in Polish. The PDF and JSON contain the same data as this view.",
     "windowTitle": "Analysis report",
     "taskbar": "Report",
-    "status": "Report · SHA-256 of the data {{sha}}…"
+    "status": "Report, SHA-256 of the data {{sha}}…"
   },
   "audit": {
     "title": "Request log",
@@ -717,10 +563,10 @@
   },
   "changes": {
     "title": "Changes since the previous run",
-    "first": "This is the first analysis of this case — nothing to compare with.",
+    "first": "This is the first analysis of this case, there is nothing to compare it with.",
     "none": "No changes since the analysis of {{date}}: same addresses, same scores, no new transactions.",
     "comparedWith": "Compared with the analysis of {{date}}.",
-    "differentSources": "The analyses used different sources or blockchain mode — some differences may come from that.",
+    "differentSources": "The analyses used different sources or blockchain mode, some differences may come from that.",
     "sourceChanges": "Address changed on the same source",
     "sourceKind": {
       "swap": "address swapped",
@@ -746,7 +592,6 @@
       "cumulative": "cumulative cash-out"
     },
     "newCashOut": "New cash-out indicators",
-    "summary": "Changes",
     "noChanges": "no changes",
     "firstRun": "first analysis",
     "summaryParts": {
@@ -830,7 +675,7 @@
       "Esc": "Cases",
       "back": "Back"
     },
-    "taken": "The browser keeps {{key}} for itself — use {{alt}}."
+    "taken": "The browser keeps {{key}} for itself. Use {{alt}}."
   },
   "help": {
     "title": "Keyboard shortcuts",
@@ -853,8 +698,8 @@
     "windowTitle": "New case",
     "console1Name": "KROPKA",
     "console1": "analysis of cryptocurrency traces in open sources (prototype)",
-    "console2": "Scope: publicly available sources and official APIs only · every request is recorded in the request log",
-    "console3": "Scoring rules v{{rules}} · Blockchain: Ethereum, Tron, Bitcoin · Exchange rates: NBP, table A",
+    "console2": "Scope: publicly available sources and official APIs only. Every request is recorded in the request log.",
+    "console3": "Scoring rules v{{rules}}. Blockchain: Ethereum, Tron, Bitcoin. Exchange rates: NBP, table A.",
     "systemReady": "system ready",
     "enter": "Enter the person's details",
     "lead": "Paste identifiers separated by commas: full name, e-mail, nickname, messenger or crypto address. The system recognises their type.",
@@ -867,18 +712,18 @@
     "basisHint": "Stored with the case, in the request log and in the report.",
     "optSynthetic": "Test sources (synthetic internet, synthetic data)",
     "optLive": "Open sources, live ({{count}})",
-    "optChain": "Blockchain — current data (Ethereum, Tron)",
+    "optChain": "Blockchain: current data (Ethereum, Tron, Bitcoin)",
     "optMonitor": "Monitoring: repeat the analysis every 24 h",
     "liveWarning": "Live sources selected: requests will be sent to public external services and recorded in the request log. Use them only for data you are allowed to process.",
     "advanced": "Advanced settings",
     "advancedTitle": "Case name",
     "titleHint": "When empty, the case is named after the first full name, or else the first identifier.",
     "typesTitle": "Kind of each identifier",
-    "typesHint": "The system detects the kind automatically. Change it here by hand — e.g. to say that a nick is a social-network login.",
+    "typesHint": "The system detects the kind automatically. Change it here by hand, e.g. to say that a nick is a social-network login.",
     "detected": "detected",
     "demoLead": "Demonstration version:",
     "demoOpen": "open the demonstration case",
-    "demoNote": "all data is synthetic.",
+    "demoNote": "all data is synthetic",
     "flow": "Course of the analysis",
     "step1": "Identifiers of the person",
     "step2": "Search of open sources and blockchain",
@@ -912,8 +757,8 @@
     "UNKNOWN_SERVICE": "SERVICE"
   },
   "result": {
-    "windowTitle": "Case {{signature}} — analysis result",
-    "caseLine": "Case {{signature}} · {{title}} · analysis no. {{n}} of {{date}} · stage:",
+    "windowTitle": "Case {{signature}}, analysis result",
+    "caseLine": "Case {{signature}}, {{title}}. Analysis no. {{n}} of {{date}}. Stage:",
     "steps": {
       "data": "Data",
       "search": "Search",
@@ -932,8 +777,8 @@
       "low_other": "Found only {{count}} addresses with a low confidence score",
       "identities_one": "Established {{count}} account that published the address under examination",
       "identities_other": "Established {{count}} accounts that published the address under examination",
-      "onlyExcluded_one": "{{count}} address excluded from attribution to a person — no address of the person established",
-      "onlyExcluded_other": "{{count}} addresses excluded from attribution to a person — no address of the person established",
+      "onlyExcluded_one": "{{count}} address excluded from attribution to a person, no address of the person established",
+      "onlyExcluded_other": "{{count}} addresses excluded from attribution to a person, no address of the person established",
       "subjects_one": "Examined {{count}} address given by the analyst",
       "subjects_other": "Examined {{count}} addresses given by the analyst",
       "nothing": "No cryptocurrency address found in the sources searched",
@@ -945,7 +790,7 @@
       "cashOut": "cash-out signals",
       "excluded": "excluded from attribution"
     },
-    "disclaimer": "The result is a premise for further action, not evidence in proceedings. Every score has its reasoning point by point — the \"Reasoning\" button next to the address.",
+    "disclaimer": "The result is a premise for further action, not evidence in proceedings. Every score has its reasoning point by point: the \"Reasoning\" button next to the address.",
     "assigned": "Addresses attributed to the person ({{count}})",
     "cols": {
       "score": "Confidence score",
@@ -955,7 +800,7 @@
     },
     "reasoningButton": "Reasoning",
     "showReasoning": "Show the reasoning of the score of address {{address}}",
-    "reasoning": "Reasoning of the score — address {{address}}",
+    "reasoning": "Reasoning, address {{address}}",
     "identifier": "Identifier",
     "pickIdentifier": "Choice of identifier",
     "scoreLine": "Confidence score {{score}}/100",
@@ -963,24 +808,23 @@
     "total": "TOTAL",
     "totalClamped": "{{raw}} → capped at {{total}}",
     "hint": "Hint",
-    "conclusionTag": "CONCLUSION",
     "conclusion": {
       "VERY_HIGH": "The address very probably belongs to the person.",
-      "PROBABLE": "The address probably belongs to the person — verification recommended.",
-      "MEDIUM": "A possible attribution — it needs confirmation by a second source.",
-      "LOW": "A weak premise — the attribution is hardly credible.",
+      "PROBABLE": "The address probably belongs to the person, verification recommended.",
+      "MEDIUM": "A possible attribution, it needs confirmation by a second source.",
+      "LOW": "A weak premise, the attribution is hardly credible.",
       "EXCLUDED": "The address is excluded from attribution to a person."
     },
     "addressCard": "Address card",
     "cashOut": "Cash-out signals ({{count}})",
-    "cashOutText": "Transfers to addresses of cash-out services: {{count}}, in total ≈ {{pln}} (≈ {{eur}}).",
-    "thresholdCrossed": "THRESHOLD {{eur}} EXCEEDED — art. 35(1) of the AML Act",
+    "cashOutText": "Transfers to addresses of cash-out services: {{count}}, in total ≈\u00a0{{pln}} (≈\u00a0{{eur}}).",
+    "thresholdCrossed": "THRESHOLD {{eur}} EXCEEDED, art. 35(1) of the AML Act",
     "single": "a single transfer of {{date}} (max. {{max}})",
-    "cumulative": "cumulatively since {{date}}",
+    "cumulative": "in total to cash-out services since {{date}}",
     "txCourse": "Course of the address's transactions",
     "excluded": "Excluded from attribution to a person ({{count}})",
     "searched": "Sources searched ({{count}})",
-    "status": "Analysis no. {{n}} finished {{time}} · rules v{{rules}} · sources: {{sources}}, errors: {{errors}}",
+    "status": "Analysis no. {{n}} finished {{time}}; rules v{{rules}}; sources: {{sources}}, errors: {{errors}}",
     "rerun": "Run again",
     "monitor24": "Check every 24 h",
     "monitorOther": "Checking every {{minutes}} min",
@@ -988,7 +832,9 @@
     "excludedOnly": "EXCLUDED",
     "none": "no addresses",
     "cashOutCount_one": "{{count}} cash-out signal",
-    "cashOutCount_other": "{{count}} cash-out signals"
+    "cashOutCount_other": "{{count}} cash-out signals",
+    "cashOutNoValue": "Transfers to addresses of cash-out services: {{count}}.",
+    "accountsLine": "Accounts that published the address: {{count}}"
   },
   "statement": {
     "fact": "FACT",

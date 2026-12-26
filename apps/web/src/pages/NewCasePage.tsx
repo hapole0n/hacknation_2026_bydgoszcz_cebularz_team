@@ -5,7 +5,8 @@ import { IDENTIFIER_TYPES, type IdentifierType } from '@/api/types';
 import { ResultLine } from '@/components/shared';
 import { DEFAULT_RUN_OPTIONS, SYNTHETIC_SOURCE, SourcePicker } from '@/components/SourcePicker';
 import { Screen, type ShortcutItem } from '@/components/win/chrome';
-import { BevelButton, CheckField, DataTable, ErrorNote, GroupBox, StepList, SunkenPanel, inputClass } from '@/components/win/controls';
+import { BevelButton, CheckField, DataTable, ErrorNote, GroupBox, Key, StepList, SunkenPanel, inputClass } from '@/components/win/controls';
+import { checkersFor } from '@/lib/checkers';
 import { formatDateTime } from '@/lib/format';
 import { deriveTitle, parseIdentifiers } from '@/lib/identifiers';
 import { openDialog } from '@/lib/ui';
@@ -18,6 +19,7 @@ export function NewCasePage() {
   const [query, setQuery] = useState('');
   const [basis, setBasis] = useState('');
   const [title, setTitle] = useState('');
+  const [retention, setRetention] = useState('');
   const [overrides, setOverrides] = useState<Partial<Record<string, IdentifierType>>>({});
   const [options, setOptions] = useState(DEFAULT_RUN_OPTIONS);
   const [monitor, setMonitor] = useState(false);
@@ -36,13 +38,28 @@ export function NewCasePage() {
   const setLive = (on: boolean) =>
     setOptions((o) => ({ ...o, connectors: on ? [...new Set([...o.connectors, ...live.map((c) => c.id)])] : o.connectors.filter((c) => c === SYNTHETIC_SOURCE) }));
 
+  const names = (list: typeof connectors) => list.map((x) => t(`form.connectorNames.${x.id}`, { defaultValue: x.id })).join(', ');
+  /** Said before the run, not after it: none of the ticked sources looks this kind of identifier up. An address is still read from the blockchain. */
+  const nobodyChecks = (type: IdentifierType) => {
+    const { can, on, working } = checkersFor(connectors, type, options.connectors);
+    if (connectors.length === 0 || working.length > 0 || (type === 'ADDRESS' && options.chain !== 'off')) return null;
+    const keyless = on[0]?.missingKeys[type];
+    return (
+      <span className="block text-[13px] leading-snug text-alert">
+        {keyless ? `${names(on)}: ${t('form.needsKey', { key: keyless })}` : t('form.checkedByNone')} {!keyless && can.length > 0 && t('form.checkedByHint', { list: names(can) })}
+      </span>
+    );
+  };
+
   async function submit(run: boolean) {
     if (parsed.length === 0) return setProblem(t('form.errors.identifiers'));
     if (parsed.some((p) => p.error)) return setProblem(t('form.errors.invalid'));
     if (run && options.connectors.length === 0) return setProblem(t('form.errors.connectors'));
+    const days = retention.trim() === '' ? undefined : Number(retention);
+    if (days !== undefined && !(Number.isInteger(days) && days > 0)) return setProblem(t('form.errors.retention'));
     setProblem(null);
     try {
-      const kase = await createCase.mutateAsync({ title: title.trim() || deriveTitle(parsed), basis: basis.trim() || undefined, identifiers: parsed.map((p) => ({ type: p.type, value: p.value })) });
+      const kase = await createCase.mutateAsync({ title: title.trim() || deriveTitle(parsed), basis: basis.trim() || undefined, retentionDays: days, identifiers: parsed.map((p) => ({ type: p.type, value: p.value })) });
       if (monitor) await putSchedule(kase.id, 1440);
       if (!run) return navigate(`/cases/${kase.id}`);
       const result = await startRun.mutateAsync({ caseId: kase.id, options });
@@ -84,18 +101,18 @@ export function NewCasePage() {
       status={busy ? t('start.busy') : t('start.ready')}
       toolbar={
         <>
-          <BevelButton pressed onClick={() => navigate('/')} aria-current="page">F2 · {t('keys.short.F2')}</BevelButton>
-          <BevelButton onClick={() => navigate('/cases')}>F4 · {t('keys.short.F4')}</BevelButton>
-          <BevelButton onClick={() => navigate('/audit')}>F8 · {t('keys.short.F8')}</BevelButton>
+          <BevelButton pressed onClick={() => navigate('/')} aria-current="page"><Key id="F2" />{t('keys.short.F2')}</BevelButton>
+          <BevelButton onClick={() => navigate('/cases')}><Key id="F4" />{t('keys.short.F4')}</BevelButton>
+          <BevelButton onClick={() => navigate('/audit')}><Key id="F8" />{t('keys.short.F8')}</BevelButton>
         </>
       }
     >
       <SunkenPanel className="px-4 py-3 text-[14px] leading-[1.65]">
         <div>
-          <b>{t('start.console1Name')}</b> — {t('start.console1')}
+          <b>{t('start.console1Name')}</b>: {t('start.console1')}
         </div>
         <div>{t('start.console2')}</div>
-        <div>{t('start.console3', { rules: health?.rulesVersion ?? '…' })}</div>
+        <div>{t('start.console3', { rules: health?.rulesVersion ?? '...' })}</div>
         <div>&gt; {t('start.systemReady')}</div>
       </SunkenPanel>
 
@@ -129,11 +146,11 @@ export function NewCasePage() {
             <span className="text-[14px] font-semibold">{t('start.recognised', { count: parsed.length })}</span>
             <SunkenPanel className="py-1.5 text-[15px]" aria-live="polite">
               {parsed.map((p) => (
-                <div key={p.value} className="grid grid-cols-[190px_minmax(0,1fr)] gap-3 px-3.5 py-[5px]">
+                <div key={p.value} className="grid grid-cols-[190px_minmax(0,1fr)] gap-3 px-3.5 py-[5px] lg:grid-cols-[290px_minmax(0,1fr)]">
                   <span className="font-semibold text-navy">[{t(`identifierTypes.${p.type}`).toUpperCase()}]</span>
                   <span className="[overflow-wrap:anywhere]">
                     {p.value}
-                    {p.error && <span className="ml-2 font-semibold text-alert">— {t(`form.errors.${p.error}`)}</span>}
+                    {p.error ? <span className="block text-[13px] font-semibold text-alert">{t(`form.errors.${p.error}`)}</span> : nobodyChecks(p.type)}
                   </span>
                 </div>
               ))}
@@ -176,6 +193,13 @@ export function NewCasePage() {
                 <input id="case-title" className={inputClass} value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder={deriveTitle(parsed) || t('form.caseTitlePlaceholder')} />
                 <span className="text-[12px] text-sub">{t('start.titleHint')}</span>
               </div>
+              <div className="mt-3.5 flex flex-col gap-1.5">
+                <label htmlFor="case-retention" className="text-[14px] font-semibold">
+                  {t('form.retention')}
+                </label>
+                <input id="case-retention" type="number" min={1} step={1} inputMode="numeric" className={`${inputClass} max-w-[220px]`} value={retention} onChange={(e) => setRetention(e.target.value)} />
+                <span className="text-[12px] text-sub">{t('form.retentionHint')}</span>
+              </div>
             </GroupBox>
             {parsed.length > 0 && (
               <GroupBox id="adv-types" title={t('start.typesTitle')}>
@@ -216,7 +240,7 @@ export function NewCasePage() {
           <button type="button" className="min-h-[44px] cursor-pointer font-[inherit] font-semibold text-navy underline" onClick={() => void openDemo('identifiers')} disabled={busy}>
             {t('start.demoOpen')}
           </button>{' '}
-          — {t('start.demoNote')}
+          ({t('start.demoNote')})
         </span>
         <button type="button" className="min-h-[44px] cursor-pointer font-[inherit] font-semibold text-navy underline" onClick={() => void openDemo('address')} disabled={busy}>
           {t('cases.loadDemoAddress')}
@@ -225,7 +249,7 @@ export function NewCasePage() {
 
       <div className="flex flex-wrap items-start gap-[22px]">
         <GroupBox id="przebieg" title={t('start.flow')} className="flex-[1_1_340px]">
-          <StepList current={busy ? 1 : 0} steps={[t('start.step1'), t('start.step2'), t('start.step3', { rules: health?.rulesVersion ?? '…' }), t('start.step4')]} />
+          <StepList current={busy ? 1 : 0} steps={[t('start.step1'), t('start.step2'), t('start.step3', { rules: health?.rulesVersion ?? '...' }), t('start.step4')]} />
         </GroupBox>
 
         <GroupBox id="rejestr" title={t('start.register')} className="min-w-0 flex-[999_1_600px]">

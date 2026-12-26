@@ -11,4 +11,4 @@ labels: enhancement
 **Constraints check**
 
 - [ ] OSINT only, public and legal sources; the source's terms and robots.txt respected
-- [ ] Works on synthetic data; no cloud LLM; open-source dependencies only
+- [ ] Works on synthetic data; no hosted language model; open-source dependencies only

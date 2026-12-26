@@ -5,7 +5,7 @@ import { altCombo } from '../src/lib/ui';
 const ev = (o: Partial<Parameters<typeof shortcutOf>[0]>) => ({ key: '', code: '', altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, ...o });
 
 describe('shortcutOf', () => {
-  it('F1–F10 and Esc are shortcuts; the same keys are reachable as Alt+1 … Alt+0', () => {
+  it('F1 to F10 and Esc are shortcuts; the same keys are reachable as Alt+1 to Alt+0', () => {
     for (let n = 1; n <= 10; n++) expect(shortcutOf(ev({ key: `F${n}` }))).toEqual({ id: `F${n}`, viaF: true });
     expect(shortcutOf(ev({ key: '5', code: 'Digit5', altKey: true }))).toEqual({ id: 'F5', viaF: false });
     expect(shortcutOf(ev({ key: '0', code: 'Digit0', altKey: true }))).toEqual({ id: 'F10', viaF: false });

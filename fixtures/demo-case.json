@@ -1,7 +1,7 @@
 {
   "_comment": "Cases loaded by the \"Załaduj sprawę demonstracyjną\" button (POST /api/demo/case). The address equals A1 of fixtures/addresses.json (a test checks it).",
   "identifiers": {
-    "title": "Demo — Jan Testowy",
+    "title": "Demo: Jan Testowy",
     "identifiers": [
       {
         "type": "NICK",
@@ -19,7 +19,7 @@
     "basis": "DEMO-2026/001 (postępowanie demonstracyjne, dane syntetyczne)"
   },
   "address": {
-    "title": "Demo — adres A1",
+    "title": "Demo: adres A1",
     "identifiers": [
       {
         "type": "ADDRESS",

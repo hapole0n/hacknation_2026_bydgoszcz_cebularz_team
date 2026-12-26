@@ -80,6 +80,19 @@ export function useSetSchedule(caseId: string) {
   });
 }
 
+/** Deletes a case with its analyses, evidence and reports. */
+export function useDeleteCase() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (caseId: string) => request<{ deleted: string }>(`/cases/${caseId}`, { method: 'DELETE' }),
+    onSuccess: (_, caseId) => {
+      qc.removeQueries({ queryKey: ['case', caseId] });
+      qc.invalidateQueries({ queryKey: ['cases'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+}
+
 export function useMarkNotificationsRead() {
   const qc = useQueryClient();
   return useMutation({

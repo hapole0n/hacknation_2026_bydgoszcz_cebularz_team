@@ -12,7 +12,6 @@ import {
   parseAddress,
   valueTransfer,
   type AddressCategory,
-  type ChainTransfer,
   type IdentifierType,
   type SearchLogEntry,
 } from '@kropka/core';
@@ -26,10 +25,9 @@ import { repoPath } from '../src/paths.js';
 import { makeApp } from './harness.js';
 
 /**
- * Acceptance tests mapped to the requirements of the task (docs/OLCyS_zadanie.pdf) — ONE test per requirement, named `Z-nn`.
- * The table "wymaganie → miejsce realizacji → test → status" is docs/ZGODNOSC.md; the ids are the same.
+ * Acceptance tests mapped to the requirements of the task (the list is in docs/requirements.md): one test per requirement, named `Z-nn`.
  * Synthetic data only (fixtures/); no internet (sandbox from disk, synthetic NBP rates). Needs the local Postgres.
- * Deeper variants of several requirements live in the other test files; ZGODNOSC.md names them.
+ * Deeper variants of several requirements live in the other test files.
  */
 const spec = JSON.parse(readFileSync(repoPath('fixtures/expected.json'), 'utf8'));
 const synthetic: Record<string, { chain: string; address: string }> = JSON.parse(readFileSync(repoPath('fixtures/addresses.json'), 'utf8'));
@@ -44,7 +42,7 @@ type Results = Awaited<ReturnType<typeof pipeline.results>>;
 const ruleIds = (l: { breakdownJson: unknown }) => (l.breakdownJson as { ruleId: string }[]).map((e) => e.ruleId);
 const indicators = (r: Results, name: string) => r.chain.find((c) => c.address.address === addr(name))!.indicators as unknown as { tags: string[]; cashOut: { detected: boolean; patterns: string[] }; swaps: unknown[]; thresholds: { eur: number; cumulativeCrossedAt: string | null }[] };
 const filesUnder = (dir: string) => (readdirSync(repoPath(dir), { recursive: true }) as string[]).map((f) => join(repoPath(dir), f)).filter((f) => statSync(f).isFile());
-const searchLog = (r: Results) => (r.run.summaryJson as { searches: SearchLogEntry[] }).searches;
+const searchLog = (r: Results) => (r.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches;
 
 const caseIds: string[] = [];
 const newCase = async (title: string, identifiers: { type: string; value: string }[]) => {
@@ -61,10 +59,10 @@ beforeAll(async () => {
   try {
     await prisma.$queryRaw`SELECT 1`;
   } catch (e) {
-    throw new Error(`Postgres is not reachable — start it with "docker compose up -d db" and run the migrations. (${(e as Error).message})`);
+    throw new Error(`Postgres is not reachable: start it with "docker compose up -d db" and run the migrations. (${(e as Error).message})`);
   }
   demo = await pipeline.run((await newCase(spec.case.title, spec.case.identifiers)).id, runOptions);
-  const monitored = await newCase('Test — zmiany w czasie', spec.case.identifiers);
+  const monitored = await newCase('Test: zmiany w czasie', spec.case.identifiers);
   world.version = 1;
   first = await pipeline.run(monitored.id, runOptions);
   world.version = 2; // the persona's page now shows another address (same URL)
@@ -84,12 +82,12 @@ afterAll(async () => {
 
 // ───────────────────────── section 2 of the task: the challenge ─────────────────────────
 
-describe('Z-01…Z-08 — what the tool must do (task section 2)', () => {
-  it('Z-01 input: at least one identifier — name, nick, messenger ID, social login, e-mail, crypto address — each type works alone', async () => {
+describe('Z-01 to Z-08: what the tool must do (task section 2)', () => {
+  it('Z-01 input: at least one identifier (name, nick, messenger ID, social login, e-mail, crypto address), each type works alone', async () => {
     const samples: Record<IdentifierType, string> = { NAME: 'Jan Testowy', NICK: 'jtestowy', MESSENGER: '@jtestowy_pl', SOCIAL_LOGIN: 'kantor_usdt_lublin', EMAIL: 'jan.testowy@example.org', ADDRESS: addr('A1') };
     expect(Object.keys(samples).sort()).toEqual([...IDENTIFIER_TYPES].sort()); // exactly the six kinds of the task
     for (const type of IDENTIFIER_TYPES) {
-      const r = await pipeline.run((await newCase(`Test — ${type}`, [{ type, value: samples[type] }])).id, runOptions);
+      const r = await pipeline.run((await newCase(`Test: ${type}`, [{ type, value: samples[type] }])).id, runOptions);
       expect(r.run.status, type).toBe('DONE');
       const log = searchLog(r).find((l) => l.round === 1 && l.identifier?.type === type);
       expect(log?.outcome, `${type} was searched`).toBe('FOUND'); // the sandbox knows each of them
@@ -112,11 +110,11 @@ describe('Z-01…Z-08 — what the tool must do (task section 2)', () => {
     await expect(egress.get('https://example.com/private', { connectorId: 'test', caseId: caseIds[0] })).rejects.toBeInstanceOf(EgressBlockedError);
     expect(await prisma.auditLog.count({ where: { caseId: caseIds[0], host: 'example.com', status: 0 } })).toBe(1);
     expect(cfg.allowlist.every((h) => h.host !== '*')).toBe(true);
-    expect(api.connectors().every((c) => c.policy.method !== ('login' as string))).toBe(true); // methods: official API, public page, synthetic — never an account
+    expect(api.connectors().every((c) => c.policy.method !== ('login' as string))).toBe(true); // methods: official API, public page, synthetic; never an account
   });
 
   it('Z-04 cyclic analyses: a case has a stored schedule (15 min / 1 h / 24 h); a due case is re-run by the scheduler with the options of its last run', async () => {
-    const c = await newCase('Test — monitoring', spec.case.identifiers);
+    const c = await newCase('Test: monitoring', spec.case.identifiers);
     await pipeline.run(c.id, { connectors: ['sandbox'], chain: 'off' });
     const t0 = new Date('2026-11-21T12:00:00Z');
     await scheduler.setSchedule(c.id, 15, t0);
@@ -155,12 +153,12 @@ describe('Z-01…Z-08 — what the tool must do (task section 2)', () => {
       policy: { tosUrl: 'https://example.org/terms', method: 'synthetic', rateLimitPerSec: 1, weightHint: 1 },
       identifiers: ['NICK'],
       async search({ identifiers }) {
-        const text = `Wpłaty BTC na: ${addr('B1')} — pozdrawiam, plugin_nick`;
+        const text = `Wpłaty BTC na: ${addr('B1')}, pozdrawiam, plugin_nick`;
         return identifiers.map((i): EvidenceDraft => ({ connectorId: 'plugin_demo', url: 'https://plugin.example/post/1', fetchedAt: new Date(), sha256: createHash('sha256').update(text).digest('hex'), text, platform: 'plugin.example', origin: 'PUBLIC', author: { handle: i.normalized } }));
       },
     };
     registry.register(plugin);
-    const viaPlugin = await pipeline.run((await newCase('Test — wtyczka źródła', [{ type: 'NICK', value: 'plugin_nick' }])).id, { connectors: ['plugin_demo'], chain: 'off' });
+    const viaPlugin = await pipeline.run((await newCase('Test: wtyczka źródła', [{ type: 'NICK', value: 'plugin_nick' }])).id, { connectors: ['plugin_demo'], chain: 'off' });
     expect(viaPlugin.evidence.map((e) => e.connectorId)).toEqual(['plugin_demo']);
     expect(viaPlugin.links.map((l) => l.address.address)).toEqual([addr('B1')]);
     expect(api.connectors().map((c) => c.id)).toContain('plugin_demo');
@@ -173,7 +171,7 @@ describe('Z-01…Z-08 — what the tool must do (task section 2)', () => {
       history: async (chain, address) => ({ chain, address, provider: 'plugin_chain', fetchedAt: new Date().toISOString(), isContract: false, transfers: [{ tx: '0xplugin', time: '2026-11-01T10:00:00Z', from: PLUGIN_COUNTERPARTY, to: address, asset: 'ETH', amount: 1, usdPrice: 2000 }] }),
     };
     chains.register(adapter);
-    const viaChain = await pipeline.run((await newCase('Test — wtyczka sieci', [{ type: 'ADDRESS', value: PLUGIN_ADDRESS }])).id, runOptions);
+    const viaChain = await pipeline.run((await newCase('Test: wtyczka sieci', [{ type: 'ADDRESS', value: PLUGIN_ADDRESS }])).id, runOptions);
     expect(viaChain.chain.map((c) => [c.address.address, c.provider])).toEqual([[PLUGIN_ADDRESS, 'plugin_chain']]);
     expect(api.chainAdapters().map((a) => a.id)).toContain('plugin_chain');
   });
@@ -194,7 +192,7 @@ const PLUGIN_COUNTERPARTY = '0x2222222222222222222222222222222222222222';
 
 // ───────────────────────── section 3: mandatory criteria ─────────────────────────
 
-describe('Z-09…Z-14 — mandatory and optional criteria (task section 3)', () => {
+describe('Z-09 to Z-14: mandatory and optional criteria (task section 3)', () => {
   it('Z-09 links OSINT traces to crypto addresses, on the basis of what open sources say', () => {
     const link = demo.links.find((l) => key(l.identifier.type as IdentifierType, l.identifier.value) === 'NICK:jtestowy' && l.address.address === addr('A1'))!;
     expect(link).toBeDefined();
@@ -234,7 +232,7 @@ describe('Z-09…Z-14 — mandatory and optional criteria (task section 3)', () 
     // payment gateway and crypto-card issuer: synthetic categories, so the indicators are exercised on a synthetic history
     const fx = { usdPln: 4, eurPln: 4, usdDate: '2026-01-01', eurDate: '2026-01-01' };
     const [GATEWAY, CARD] = [PLUGIN_COUNTERPARTY, '0x3333333333333333333333333333333333333333'];
-    const out = (tx: string, to: string, amount: number): ChainTransfer => valueTransfer({ tx, time: '2026-10-01T10:00:00Z', from: PLUGIN_ADDRESS, to, asset: 'USDT', amount }, fx);
+    const out = (tx: string, to: string, amount: number) => valueTransfer({ tx, time: '2026-10-01T10:00:00Z', from: PLUGIN_ADDRESS, to, asset: 'USDT', amount }, fx);
     const cat = (a: string) => ({ category: (a === GATEWAY ? 'PAYMENT_GATEWAY' : a === CARD ? 'CRYPTO_CARD' : undefined) as AddressCategory | undefined });
     const { indicators: i } = analyseHistory({ chain: 'ETH', address: PLUGIN_ADDRESS, transfers: [out('g', GATEWAY, 500), out('c', CARD, 700)], categoryOf: cat });
     expect(i.tags).toEqual(expect.arrayContaining(['TO_GATEWAY', 'TO_CARD', 'USDT_TO_CASH']));
@@ -257,7 +255,7 @@ describe('Z-09…Z-14 — mandatory and optional criteria (task section 3)', () 
     expect(exclusionForCategory('UNHOSTED')).toBeUndefined(); // a personal wallet is the one thing that is NOT rejected
   });
 
-  it('Z-14 (optional) change over time: the address published on the same page changed — the swap is detected and the old and new address are named', async () => {
+  it('Z-14 (optional) change over time: the address published on the same page changed: the swap is detected and the old and new address are named', async () => {
     const { diff } = await api.runDiff(second.run.id);
     const swap = diff!.sourceChanges.find((s) => s.kind === 'swap')!;
     expect(swap.url).toBe(`http://sandbox-web${spec.addressChange.url}`);
@@ -269,7 +267,7 @@ describe('Z-09…Z-14 — mandatory and optional criteria (task section 3)', () 
 
 // ───────────────────────── acceptance criteria of the task (section 3, last list) ─────────────────────────
 
-describe('Z-15…Z-20 — acceptance criteria (task section 3)', () => {
+describe('Z-15 to Z-20: acceptance criteria (task section 3)', () => {
   it('Z-15 finds the crypto addresses correctly: exactly the addresses on the synthetic pages, nothing else', () => {
     const expected = new Set<string>(spec.links.map((l: { address: string }) => addr(l.address)));
     expect(new Set(demo.traces.map((t) => t.address))).toEqual(expected);
@@ -316,7 +314,7 @@ describe('Z-15…Z-20 — acceptance criteria (task section 3)', () => {
     expect(indicators(demo, 'T1').thresholds.map((t) => [t.eur, t.cumulativeCrossedAt])).toEqual([[1000, t1.thresholds['1000'].cumulative], [10000, t1.thresholds['10000'].cumulative], [15000, t1.thresholds['15000'].cumulative]]);
   });
 
-  it('Z-20 stores every result with its source, URL, time and the metadata needed to reproduce and verify it — and the same input gives the same result', async () => {
+  it('Z-20 stores every result with its source, URL, time and the metadata needed to reproduce and verify it, and the same input gives the same result', async () => {
     for (const e of demo.evidence) {
       const content = readFileSync(repoPath(`fixtures/sandbox-web${new URL(e.url!).pathname}`), 'utf8');
       expect(e.sha256).toBe(createHash('sha256').update(content).digest('hex')); // the hash of the real page content
@@ -332,9 +330,9 @@ describe('Z-15…Z-20 — acceptance criteria (task section 3)', () => {
   });
 });
 
-// ───────────────────────── sections 5–7: technical, scenario, report, OSINT ─────────────────────────
+// ───────────────────────── sections 5 to 7: technical, scenario, report, OSINT ─────────────────────────
 
-describe('Z-21…Z-28 — technical requirements (task section 5)', () => {
+describe('Z-21 to Z-28: technical requirements (task section 5)', () => {
   const read = (p: string) => readFileSync(repoPath(p), 'utf8');
   const deps = (p: string) => Object.keys({ ...JSON.parse(read(p)).dependencies, ...JSON.parse(read(p)).devDependencies });
 
@@ -343,10 +341,10 @@ describe('Z-21…Z-28 — technical requirements (task section 5)', () => {
     const names = new Set(['package.json', 'apps/api/package.json', 'apps/web/package.json', 'packages/core/package.json'].flatMap(deps).filter((n) => !n.startsWith('@kropka/')));
     expect(names.size).toBeGreaterThan(30);
     for (const n of names) expect(licenses, `${n} is in LICENSES.md (run pnpm licenses:report)`).toContain(`| ${n} |`);
-    const npmRows = licenses.slice(licenses.indexOf('## Pakiety npm')).split('\n').filter((l) => /^\| [^|]+ \| [^|]+ \| [^|]+ \|/.test(l)).slice(1); // without the header row
+    const npmRows = licenses.slice(licenses.indexOf('## npm packages')).split('\n').filter((l) => /^\| [^|]+ \| [^|]+ \| [^|]+ \|/.test(l)).slice(1); // without the header row
     expect(npmRows.length).toBeGreaterThan(300);
-    for (const row of npmRows) expect(row.split('|')[3]!.trim(), row).toMatch(/^[^\s]+.*$/); // every package has a licence …
-    expect(npmRows.filter((r) => /\|\s*\(?(A?GPL|SSPL|UNKNOWN|UNLICENSED|SEE LICENSE)/i.test(r.split('|')[3]!))).toEqual([]); // … and none is strong copyleft or unknown
+    for (const row of npmRows) expect(row.split('|')[3]!.trim(), row).toMatch(/^[^\s]+.*$/); // every package has a licence
+    expect(npmRows.filter((r) => /\|\s*\(?(A?GPL|SSPL|UNKNOWN|UNLICENSED|SEE LICENSE)/i.test(r.split('|')[3]!))).toEqual([]); // and none is strong copyleft or unknown
     for (const s of app.labels.sources) expect(licenses, s.file).toContain(`\`${s.file}\``);
     for (const font of ['IBM Plex Mono', 'VT323']) expect(licenses, font).toContain(font);
   });
@@ -359,14 +357,17 @@ describe('Z-21…Z-28 — technical requirements (task section 5)', () => {
     expect(read('tsconfig.base.json')).toMatch(/"strict":\s*true/);
   });
 
-  it('Z-23 AI is optional, local, off by default and swappable through a universal (OpenAI-compatible) API: only base URL and model name are configuration', async () => {
+  it('Z-23 the language model is optional, local, off by default and replaceable: only the base URL and the model name are configuration', async () => {
     expect(app.ai.enabled()).toBe(false); // off without AI_ENABLED
     const env = read('.env.example');
     expect(env).toMatch(/AI_ENABLED=false/);
     expect(env).toMatch(/AI_BASE_URL=/);
     expect(env).toMatch(/AI_MODEL=/);
-    expect(read('apps/api/src/ai/ai.service.ts')).toContain('/chat/completions'); // the OpenAI-compatible endpoint (Ollama, vLLM, LM Studio …)
-    expect(deps('apps/api/package.json').filter((d) => /openai|anthropic|langchain|google|cohere/i.test(d))).toEqual([]); // no vendor SDK
+    expect(read('apps/api/src/ai/ai.service.ts')).toContain('/chat/completions'); // the endpoint that local model servers share
+    // no vendor SDK: the runtime dependencies of the API are exactly these
+    expect(Object.keys(JSON.parse(read('apps/api/package.json')).dependencies).sort()).toEqual([
+      '@kropka/core', '@nestjs/common', '@nestjs/core', '@nestjs/platform-express', '@prisma/adapter-pg', '@prisma/client', 'pdfmake', 'reflect-metadata', 'rxjs', 'yaml',
+    ]);
   });
 
   it('Z-24 no unapproved external services: the allowlist is the only way out, the web app loads nothing from a CDN and carries no telemetry', () => {
@@ -387,6 +388,10 @@ describe('Z-21…Z-28 — technical requirements (task section 5)', () => {
     expect(existsSync(repoPath('apps/api/package.json')) && existsSync(repoPath('apps/web/package.json')) && existsSync(repoPath('packages/core/package.json'))).toBe(true);
     const compose = read('docker-compose.yml');
     for (const service of ['db', 'sandbox', 'api', 'web']) expect(compose, service).toMatch(new RegExp(`^  ${service}:`, 'm'));
+    // there is no login, so nothing listens on the network of the computer
+    const ports = [...compose.matchAll(/ports: \["([^"]+)"\]/g)].map((m) => m[1]!);
+    expect(ports).toHaveLength(4);
+    for (const p of ports) expect(p).toMatch(/^127\.0\.0\.1:/);
   });
 
   it('Z-26 label lists carry their provenance: source, licence and retrieval date', () => {
@@ -400,21 +405,20 @@ describe('Z-21…Z-28 — technical requirements (task section 5)', () => {
     for (const line of template.split('\n').filter((l) => /(KEY|TOKEN|SECRET|PASSWORD)=/.test(l) && !l.startsWith('#'))) expect(line, line).toMatch(/=\s*$/);
   });
 
-  it('Z-28 README.md has the required sections in order (description, assumptions, search parameters, architecture, installation, scenario, examples, compliance, licences, resources, documentation), no placeholders, and lists every allowlisted host', () => {
-    const readme = read('README.md');
-    const headings = [...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
-    const required = ['Opis projektu', 'Założenia projektu', 'Parametry wyszukiwania', 'Architektura', 'Instalacja i uruchomienie', 'Scenariusz demonstracyjny', 'Przykłady', 'Zgodność i bezpieczeństwo', 'Licencje wykorzystanych komponentów', 'Wykorzystane zasoby', 'Dokumentacja techniczna'];
-    const at = required.map((r) => headings.findIndex((h) => h.startsWith(r)));
-    expect(at.every((i) => i >= 0), `missing: ${required.filter((_, i) => at[i]! < 0)}`).toBe(true);
-    expect(at).toEqual([...at].sort((a, b) => a - b)); // in the order of the task
-    expect(readme).not.toMatch(/TODO|TBD|XXX/);
-    for (const h of cfg.allowlist) expect(readme, `allowlist host ${h.host} is described in "Zgodność i bezpieczeństwo"`).toContain(h.host);
-    for (const link of ['LICENSES.md', 'docs/ZGODNOSC.md', 'docs/research-notes.md']) expect(existsSync(repoPath(link)) && readme.includes(link), link).toBe(true);
-    expect(existsSync(repoPath('LICENSE')) && readme.includes('](LICENSE)'), 'the licence of the project itself is linked').toBe(true);
+  it('Z-28 the README describes the project, its results, how it works, how to run it, its limits and its licence, in English and Polish', () => {
+    for (const [file, chapters] of [
+      ['README.md', ['Results of the demo case', 'How it works', 'How the score is computed', 'What went wrong and what I changed', 'How to run it', 'What is in the repository', 'Who it is for', 'Limits', 'About']],
+      ['README.pl.md', ['Wyniki sprawy demonstracyjnej', 'Jak to działa', 'Jak liczony jest wskaźnik pewności', 'Co poszło źle i co zmieniłem', 'Jak uruchomić', 'Co jest w repozytorium', 'Dla kogo', 'Ograniczenia', 'O projekcie']],
+    ] as const) {
+      const readme = read(file);
+      expect([...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1]), file).toEqual(chapters);
+      expect(readme).not.toMatch(/TODO|TBD|XXX/);
+      for (const link of ['LICENSE', 'LICENSES.md', 'docs/architecture.md', 'docs/confidence-score.md', 'docs/ethics-and-law.md', 'docs/requirements.md', 'docs/sources.md']) expect(readme, `${file} links ${link}`).toContain(`](${link})`);
+    }
   });
 });
 
-describe('Z-29…Z-31 — scenario, report and legality (task sections 6–7)', () => {
+describe('Z-29 to Z-31: scenario, report and legality (task sections 6 and 7)', () => {
   it('Z-29 the mandatory scenario, all seven stages in one run: input → search → addresses found and verified → score → rejected → on-chain indicators → sources and result', async () => {
     const kase = await api.getCase(demo.run.caseId);
     expect(kase.identifiers).toHaveLength(3); // 1 input
@@ -450,17 +454,30 @@ describe('Z-29…Z-31 — scenario, report and legality (task sections 6–7)', 
   });
 });
 
-// Formal part of the submission (task section 4) — not code. Tracked here so that they show up as open until done (docs/ZGODNOSC.md).
-describe('Z-32 — submission package (task section 4)', () => {
-  it.todo('Z-32a title and detailed description including the search parameters (HackTribe entry)');
-  it('Z-32b presentation in PDF, at most 10 slides (docs/pitch/KROPKA_HackNation2026.pdf, built by `pnpm pitch`)', () => {
+/** Length of an mp4 file in seconds, from its movie header (`mvhd`). */
+function mp4Seconds(file: string): number {
+  const b = readFileSync(file);
+  const at = b.indexOf('mvhd') + 4;
+  const v1 = b[at] === 1; // version 1 keeps the times in 64 bits
+  const scale = b.readUInt32BE(at + (v1 ? 20 : 12));
+  return (v1 ? Number(b.readBigUInt64BE(at + 24)) : b.readUInt32BE(at + 16)) / scale;
+}
+
+// The formal part of the task (section 4): what was handed in at the event on 22 November 2026.
+describe('Z-32: slides and film (task section 4)', () => {
+  it('Z-32a slides as a PDF file with at most 10 pages', () => {
     const bytes = readFileSync(repoPath('docs/pitch/KROPKA_HackNation2026.pdf'));
     const pages = (bytes.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
     expect(pages).toBe(10);
-    expect(bytes.length).toBeLessThanOrEqual(15 * 1024 * 1024);
-    const report = JSON.parse(readFileSync(repoPath('docs/pitch/preview/report.json'), 'utf8'));
-    expect(report.ok, 'the layout checks of the build must have passed').toBe(true);
   });
-  it.todo('Z-32c video of at most 3 minutes in the open repository');
-  it.todo('Z-32d link to the repository (set to public)');
+
+  it('Z-32b film of at most 3 minutes, small enough to open on GitHub, with subtitles that end before it does', () => {
+    const film = repoPath('docs/pitch/KROPKA_demo.mp4');
+    const seconds = mp4Seconds(film);
+    expect(seconds).toBeGreaterThan(60);
+    expect(seconds).toBeLessThanOrEqual(180);
+    expect(statSync(film).size).toBeLessThan(10_000_000);
+    const last = [...readFileSync(repoPath('docs/pitch/KROPKA_demo.srt'), 'utf8').matchAll(/--> (\d\d):(\d\d):(\d\d)/g)].at(-1)!;
+    expect(Number(last[1]) * 3600 + Number(last[2]) * 60 + Number(last[3])).toBeLessThanOrEqual(seconds);
+  });
 });

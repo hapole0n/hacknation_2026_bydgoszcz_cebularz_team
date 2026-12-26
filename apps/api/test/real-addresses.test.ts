@@ -10,7 +10,7 @@ import { makeApp } from './harness.js';
  * False-attribution rejection on FIVE REAL public institutional addresses, on RECORDED answers of Etherscan and TronGrid
  * (fixtures/recorded/real-addresses.json, made by scripts/record-real-addresses.mjs). No network: the recording is replayed
  * through the real adapters and EgressClient. Transaction lists were not recorded (their counterparties are private persons'
- * addresses), so every history is empty here — what is tested is the classification: label, bytecode / contract check.
+ * addresses), so every history is empty here: what is tested is the classification: label, bytecode / contract check.
  */
 interface Recorded {
   addresses: { name: string; chain: 'ETH' | 'TRON'; address: string }[];
@@ -19,7 +19,7 @@ interface Recorded {
 const rec: Recorded = JSON.parse(readFileSync(repoPath('fixtures/recorded/real-addresses.json'), 'utf8'));
 const addressOf = (name: string) => rec.addresses.find((a) => a.name === name)!;
 
-/** The expected verdict per address, written by hand (not derived from the recording). `via`: which step rejects it. */
+/** The expected verdict per address, not derived from the recording. `via`: which step rejects it. */
 const EXPECTED = [
   { name: 'BINANCE_14', category: 'CEX_CUSTODIAL', exclusion: 'EXCL_CEX', via: 'label', isContract: false },
   { name: 'OKX_TRON_PoR', category: 'CEX_CUSTODIAL', exclusion: 'EXCL_CEX', via: 'label', isContract: false },
@@ -30,7 +30,7 @@ const EXPECTED = [
 
 // The sandbox pages that quote a real address also quote synthetic persona addresses, and their synthetic histories have synthetic
 // counterparties; in live mode the run asks about those too. They belong to nobody (no code, no history), so the replay answers for
-// them without a recording — and for no other address.
+// them without a recording, and for no other address.
 const synthetic = new Set<string>();
 for (const f of ['fixtures/addresses.json', ...readdirSync(repoPath('fixtures/chain')).map((n) => `fixtures/chain/${n}`)]) {
   for (const m of readFileSync(repoPath(f), 'utf8').matchAll(/\b(0x[0-9a-fA-F]{40}|T[1-9A-HJ-NP-Za-km-z]{33})\b/g)) synthetic.add(m[1]!.toLowerCase());
@@ -56,7 +56,7 @@ function replay(next: typeof fetch) {
     if (action === 'txlist' || action === 'tokentx') return new Response(JSON.stringify(EMPTY_ETHERSCAN), { status: 200 }); // history: not recorded
     if (/^\/v1\/accounts\/[^/]+\/transactions(\/trc20)?$/.test(url.pathname)) return new Response(JSON.stringify({ success: true, data: [] }), { status: 200 });
     served.push(`NOT RECORDED ${method} ${url.href} ${body ?? ''}`); // asserted below; the adapters swallow errors into run notes
-    throw new Error(`not in the recording: ${method} ${url.href} ${body ?? ''} — re-run scripts/record-real-addresses.mjs`);
+    throw new Error(`not in the recording: ${method} ${url.href} ${body ?? ''}: re-run scripts/record-real-addresses.mjs`);
   }) as typeof fetch & { served: string[] };
   fn.served = served;
   return fn;
@@ -91,7 +91,7 @@ afterAll(async () => {
 describe('five real public addresses: exchanges, contracts and a technical address are rejected (recorded answers, no network)', () => {
   it.each(EXPECTED)('$name → $category, $exclusion (via $via)', async (exp) => {
     const a = addressOf(exp.name);
-    const created = await api.createCase({ title: `Test — odrzucenie ${exp.name}`, identifiers: [{ type: 'ADDRESS', value: a.address }] });
+    const created = await api.createCase({ title: `Test: odrzucenie ${exp.name}`, identifiers: [{ type: 'ADDRESS', value: a.address }] });
     caseIds.push(created.id);
     const r = await pipeline.run(created.id, { connectors: ['sandbox'], chain: 'live', asOf: new Date('2026-11-21T12:00:00Z') });
 

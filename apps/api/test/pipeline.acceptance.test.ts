@@ -11,6 +11,7 @@ import { EvmEtherscanAdapter } from '../src/chains/evm-etherscan.adapter.js';
 import { FixtureChainAdapter } from '../src/chains/fixture.adapter.js';
 import { NbpService } from '../src/chains/nbp.service.js';
 import { TronGridAdapter } from '../src/chains/tron-grid.adapter.js';
+import type { ConnectorRegistry } from '../src/connectors/connector.registry.js';
 import { EgressClient, EgressConfig } from '../src/egress/egress.client.js';
 import { PipelineService } from '../src/pipeline/pipeline.service.js';
 import { RulesService } from '../src/rules.service.js';
@@ -21,7 +22,7 @@ import { makeApp } from './harness.js';
 /**
  * Acceptance test of the demo (task acceptance criteria): addresses found, sources linked, scores per the algorithm,
  * sources and premises presented, false attributions rejected, on-chain patterns detected, everything stored with
- * provenance. Needs the local Postgres (docker compose up -d db) — and no internet: sandbox, chain histories and NBP
+ * provenance. Needs the local Postgres (docker compose up -d db) and no internet: sandbox, chain histories and NBP
  * rates are served from disk / synthetic.
  */
 const spec = JSON.parse(readFileSync(repoPath('fixtures/expected.json'), 'utf8'));
@@ -46,7 +47,7 @@ beforeAll(async () => {
   try {
     await prisma.$queryRaw`SELECT 1`;
   } catch (e) {
-    throw new Error(`Postgres is not reachable — start it with "docker compose up -d db" and run the migrations. (${(e as Error).message})`);
+    throw new Error(`Postgres is not reachable: start it with "docker compose up -d db" and run the migrations. (${(e as Error).message})`);
   }
   const created = await api.createCase(spec.case);
   caseIds.push(created.id);
@@ -68,7 +69,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('demo case — the seven stages', () => {
+describe('demo case: the seven stages', () => {
   it('1. input: the case keeps normalised identifiers of three types', async () => {
     const kase = await api.getCase(caseIds[0]!);
     expect(kase.identifiers.map((i) => key(i.type as IdentifierType, i.value)).sort()).toEqual(['EMAIL:jan.testowy@example.org', 'MESSENGER:jtestowy_pl', 'NICK:jtestowy']);
@@ -81,7 +82,7 @@ describe('demo case — the seven stages', () => {
     const meta = (e: Results['evidence'][number]) => e.metaJson as { round: number };
     expect(results.evidence.filter((e) => meta(e).round === 2)).toHaveLength(spec.counts.evidenceFromReverseLookup);
     // the search log: every identifier was searched in the sandbox and found something; the reverse lookup of the found addresses is summed up
-    const log = (results.run.summaryJson as { searches: SearchLogEntry[] }).searches;
+    const log = (results.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches;
     expect(log.filter((l) => l.round === 1).map((l) => [l.connector, l.identifier!.type, l.outcome]).sort()).toEqual([['sandbox', 'EMAIL', 'FOUND'], ['sandbox', 'MESSENGER', 'FOUND'], ['sandbox', 'NICK', 'FOUND']]);
     expect(log.filter((l) => l.round === 1).every((l) => l.resources > 0 && l.addresses > 0)).toBe(true);
     expect(log.find((l) => l.round === 2)).toMatchObject({ connector: 'sandbox', identifier: null, outcome: 'FOUND' }); // counts every page that carries the address, also those found in round 1
@@ -90,7 +91,7 @@ describe('demo case — the seven stages', () => {
     expect(fetched.requested.every((u) => u.startsWith('http://sandbox-web/') || u.startsWith('https://api.nbp.pl/'))).toBe(true);
   });
 
-  it('3–6. every expected link: address, score, band, rule-by-rule breakdown (incl. on-chain rules), exclusions', () => {
+  it('3 to 6. every expected link: address, score, band, rule-by-rule breakdown (incl. on-chain rules), exclusions', () => {
     expect(results.links).toHaveLength(spec.counts.links);
     expect(results.links.filter((l) => l.excludedReason)).toHaveLength(spec.counts.excludedLinks);
 
@@ -238,6 +239,16 @@ describe('on-chain indicators (stage 6)', () => {
     expect(await api.getRun(results.run.id)).toEqual(results);
   });
 
+  it('9a. the pages of an address come in the order in which they were read, so the graph looks the same after every run', async () => {
+    const again = await pipeline.run(caseIds[0]!, runOptions);
+    const order = (r: Results) => r.traces.map((t) => [t.address, r.evidence.find((e) => e.id === t.evidenceId)!.url, t.position]);
+    expect(order(again)).toEqual(order(results));
+    const place = new Map(results.evidence.map((e, i) => [e.id, i]));
+    const ofA1 = results.traces.filter((t) => t.address === addr('A1')).map((t) => place.get(t.evidenceId)!);
+    expect(ofA1.length).toBeGreaterThan(2);
+    expect(ofA1).toEqual([...ofA1].sort((x, y) => x - y));
+  });
+
   it('9b. a stored run keeps the classification of its own time; the shared Address row only serves runs stored before that record existed', async () => {
     // Regression: results() used to read category / labels from the Address table, which every later run (and any other test file on the same
     // database) rewrites - a stored run, and so a report, changed after the fact. Only this run's own rows are touched here.
@@ -259,8 +270,8 @@ describe('on-chain indicators (stage 6)', () => {
   });
 });
 
-describe('address case — who is behind A1?', () => {
-  const identities = () => (addressResults.run.summaryJson as { identities: Identity[] }).identities;
+describe('address case: who is behind A1?', () => {
+  const identities = () => (addressResults.run.summaryJson as unknown as { identities: Identity[] }).identities;
   const byKey = (k: string) => identities().find((i) => i.key === k)!;
 
   it('shows the accounts that published the address, scored by source type and on-chain activity', () => {
@@ -297,7 +308,7 @@ describe('address case — who is behind A1?', () => {
 });
 
 describe('analyst decisions and demo cases (UI)', () => {
-  it('confirm / reject stores who, when and why — and never changes the computed score', async () => {
+  it('confirm / reject stores who, when and why, and never changes the computed score', async () => {
     const link = results.links.find((l) => l.address.address === addr('B1') && l.identifier.type === 'NICK')!;
     const out = await api.decide(link.id, { decision: 'CONFIRMED', analyst: 'A. Kowalska', note: 'Potwierdzone w rozmowie' });
     expect(out).toMatchObject({ analystDecision: 'CONFIRMED', analystName: 'A. Kowalska', analystNote: 'Potwierdzone w rozmowie', decidedAt: expect.any(Date) });
@@ -327,7 +338,7 @@ describe('analyst decisions and demo cases (UI)', () => {
     const c = await api.demoCase('address');
     if (!existed) caseIds.push(a.id, c.id);
     expect(b.id).toBe(a.id);
-    expect(a).toMatchObject({ title: 'Demo — Jan Testowy', createdBy: 'demo' });
+    expect(a).toMatchObject({ title: 'Demo: Jan Testowy', createdBy: 'demo' });
     expect(c.identifiers.map((i) => i.type)).toEqual(['ADDRESS']);
     await expect(api.demoCase('other')).rejects.toThrow(/variant/);
     const listed = (await api.listCases()).find((k) => k.id === a.id)!;
@@ -376,7 +387,7 @@ describe('failure handling and input validation', () => {
   });
 });
 
-describe('report (HTML view data, PDF, JSON) — stored with the run', () => {
+describe('report (HTML view data, PDF, JSON), stored with the run', () => {
   it('the report document: five-sentence summary, every section, evidence hashes, deterministic SHA-256', async () => {
     const a = await api.report(results.run.id);
     const b = await api.report(results.run.id);
@@ -445,7 +456,7 @@ describe('report (HTML view data, PDF, JSON) — stored with the run', () => {
   });
 });
 
-describe('audit log page (PLAN 3.9)', () => {
+describe('audit log page', () => {
   it('lists outbound requests with the case title and path without query; blocked ones are counted and marked', async () => {
     await expect(egress.get('https://not-allowed.example/secret/path?token=abc', { connectorId: 'test', caseId: caseIds[0] })).rejects.toThrow(/allowlist/);
     const log = await api.auditLog('1000', undefined);
@@ -468,11 +479,11 @@ describe('audit log page (PLAN 3.9)', () => {
   });
 });
 
-describe('monitoring: comparison of runs (PLAN 3.8)', () => {
+describe('monitoring: comparison of runs', () => {
   let monitored: { id: string; first: Results; second: Results };
 
   beforeAll(async () => {
-    const created = await api.createCase({ ...spec.case, title: 'Demo — monitoring' });
+    const created = await api.createCase({ ...spec.case, title: 'Demo: monitoring' });
     caseIds.push(created.id);
     const first = await pipeline.run(created.id, runOptions);
     monitored = { id: created.id, first, second: await pipeline.run(created.id, runOptions) };
@@ -500,7 +511,7 @@ describe('monitoring: comparison of runs (PLAN 3.8)', () => {
     const before = await api.notifications('100');
     const ours = before.items.filter((n) => n.caseId === monitored.id);
     expect(ours.map((n) => n.id)).toEqual([b!.id, a!.id]); // newest first
-    expect(ours[0]).toMatchObject({ kind: 'THRESHOLD_EXCEEDED', caseTitle: 'Demo — monitoring', readAt: null, params: { n: 1 } });
+    expect(ours[0]).toMatchObject({ kind: 'THRESHOLD_EXCEEDED', caseTitle: 'Demo: monitoring', readAt: null, params: { n: 1 } });
 
     expect(await api.markRead({ ids: [a!.id] })).toEqual({ updated: 1 });
     const after = await api.notifications('100');
@@ -513,7 +524,7 @@ describe('monitoring: comparison of runs (PLAN 3.8)', () => {
 
 describe('an address typed in by the analyst is analysed on-chain even when no page mentions it', () => {
   it('D1 lives only in fixtures/chain: no evidence, no links, but a chain snapshot and a category', async () => {
-    const created = await api.createCase({ title: 'Demo — adres bez śladów', identifiers: [{ type: 'ADDRESS', value: addr('D1') }] });
+    const created = await api.createCase({ title: 'Demo: adres bez śladów', identifiers: [{ type: 'ADDRESS', value: addr('D1') }] });
     caseIds.push(created.id);
     const r = await pipeline.run(created.id, runOptions);
     expect(r.evidence).toHaveLength(0);
@@ -525,7 +536,7 @@ describe('an address typed in by the analyst is analysed on-chain even when no p
     expect(subjects.map((s) => [s.address, s.category, s.exclusions.map((e) => e.ruleId)])).toEqual([[addr('D1'), 'CEX_DEPOSIT', ['EXCL_CUSTODIAL_DEPOSIT']]]);
     expect(subjects[0]!.exclusions[0]!.pl).not.toBe('');
     // an empty search reads as "searched, found nothing", not as a failure
-    const log = (r.run.summaryJson as { searches: SearchLogEntry[] }).searches;
+    const log = (r.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches;
     expect(log).toEqual([{ connector: 'sandbox', round: 1, identifier: { type: 'ADDRESS', value: addr('D1') }, outcome: 'NONE', resources: 0, addresses: 0, at: expect.any(String) }]);
   });
 
@@ -533,10 +544,10 @@ describe('an address typed in by the analyst is analysed on-chain even when no p
     const token = process.env.GITHUB_TOKEN;
     delete process.env.GITHUB_TOKEN;
     try {
-      const created = await api.createCase({ title: 'Demo — dziennik wyszukiwania', identifiers: [{ type: 'ADDRESS', value: addr('D1') }] });
+      const created = await api.createCase({ title: 'Demo: dziennik wyszukiwania', identifiers: [{ type: 'ADDRESS', value: addr('D1') }] });
       caseIds.push(created.id);
       const r = await pipeline.run(created.id, { ...runOptions, connectors: ['sandbox', 'github', 'gravatar'] });
-      const log = (r.run.summaryJson as { searches: SearchLogEntry[] }).searches.map((l) => [l.connector, l.outcome, l.note?.params?.key]);
+      const log = (r.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches.map((l) => [l.connector, l.outcome, l.note?.params?.key]);
       expect(log).toEqual([['sandbox', 'NONE', undefined], ['github', 'SKIPPED_NO_KEY', 'GITHUB_TOKEN'], ['gravatar', 'UNSUPPORTED', undefined]]);
     } finally {
       if (token) process.env.GITHUB_TOKEN = token;
@@ -546,20 +557,20 @@ describe('an address typed in by the analyst is analysed on-chain even when no p
 
 describe('Telegram (public pages) in a run', () => {
   it('the handle of the demo persona is found on its sandbox card; the other identifiers are not its business', async () => {
-    const created = await api.createCase({ ...spec.case, title: 'Demo — Telegram' });
+    const created = await api.createCase({ ...spec.case, title: 'Demo: Telegram' });
     caseIds.push(created.id);
     const r = await pipeline.run(created.id, { ...runOptions, connectors: ['sandbox', 'telegram_public'] });
-    const log = (r.run.summaryJson as { searches: SearchLogEntry[] }).searches.filter((l) => l.connector === 'telegram_public');
+    const log = (r.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches.filter((l) => l.connector === 'telegram_public');
     expect(log.map((l) => [l.identifier!.type, l.outcome]).sort()).toEqual([['EMAIL', 'UNSUPPORTED'], ['MESSENGER', 'FOUND'], ['NICK', 'UNSUPPORTED']]);
     expect(log.find((l) => l.outcome === 'FOUND')).toMatchObject({ resources: 1, addresses: 1 });
     expect(r.evidence.some((e) => e.connectorId === 'telegram_public' && e.url?.endsWith('/tme/jtestowy_pl.html'))).toBe(true);
   });
 
   it('a handle nobody serves is skipped, not searched, while live access is off', async () => {
-    const created = await api.createCase({ title: 'Demo — Telegram wyłączony', identifiers: [{ type: 'MESSENGER', value: '@ktos_z_internetu' }] });
+    const created = await api.createCase({ title: 'Demo: Telegram wyłączony', identifiers: [{ type: 'MESSENGER', value: '@ktos_z_internetu' }] });
     caseIds.push(created.id);
     const r = await pipeline.run(created.id, { ...runOptions, connectors: ['telegram_public'] });
-    const [entry] = (r.run.summaryJson as { searches: SearchLogEntry[] }).searches;
+    const [entry] = (r.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches;
     expect(entry).toMatchObject({ connector: 'telegram_public', outcome: 'SKIPPED_NO_KEY', note: { params: { key: 'TELEGRAM_LIVE' } } });
   });
 });
@@ -572,7 +583,7 @@ describe('address change over time (demo button "symuluj zmianę")', () => {
   let diff: NonNullable<Awaited<ReturnType<typeof api.runDiff>>['diff']>;
 
   beforeAll(async () => {
-    const created = await api.createCase({ ...spec.case, title: 'Demo — zmiana adresu' });
+    const created = await api.createCase({ ...spec.case, title: 'Demo: zmiana adresu' });
     caseId = created.id;
     caseIds.push(caseId);
     world.version = 1;
@@ -650,7 +661,7 @@ describe('address change over time (demo button "symuluj zmianę")', () => {
 
 describe('web archive (Wayback): earlier copies of the pages that carry addresses', () => {
   it('adds snapshots with their dates as evidence (round 4) and changes no score: a copy of the same site is no second source', async () => {
-    const created = await api.createCase({ ...spec.case, title: 'Demo — Wayback' });
+    const created = await api.createCase({ ...spec.case, title: 'Demo: Wayback' });
     caseIds.push(created.id);
     const withArchive = await pipeline.run(created.id, { ...runOptions, connectors: ['sandbox', 'wayback'] });
     const snapshots = withArchive.evidence.filter((e) => e.connectorId === 'wayback');
@@ -670,7 +681,7 @@ describe('web archive (Wayback): earlier copies of the pages that carry addresse
 
 describe('Gravatar and ENS bridges (synthetic persona)', () => {
   it('e-mail → Gravatar profile with a wallet; address → ENS name and records; both add independent origins to A1, no other score moves', async () => {
-    const created = await api.createCase({ ...spec.case, title: 'Demo — Gravatar i ENS' });
+    const created = await api.createCase({ ...spec.case, title: 'Demo: Gravatar i ENS' });
     caseIds.push(created.id);
     const bridged = await pipeline.run(created.id, { ...runOptions, connectors: ['sandbox', 'gravatar', 'ens'] });
     const round = (e: Results['evidence'][number]) => (e.metaJson as { round: number }).round;
@@ -701,7 +712,7 @@ describe('Gravatar and ENS bridges (synthetic persona)', () => {
         : live(input, init);
     }) as typeof fetch;
     try {
-      const created = await api.createCase({ title: 'Demo — Gravatar bez klucza', identifiers: [{ type: 'EMAIL', value: 'ala.syntetyczna@gmail.example.pl' }, { type: 'NICK', value: 'jtestowy' }] });
+      const created = await api.createCase({ title: 'Demo: Gravatar bez klucza', identifiers: [{ type: 'EMAIL', value: 'ala.syntetyczna@gmail.example.pl' }, { type: 'NICK', value: 'jtestowy' }] });
       caseIds.push(created.id);
       const r = await pipeline.run(created.id, { ...runOptions, connectors: ['sandbox', 'gravatar'] });
       const summary = r.run.summaryJson as { connectorNotes: { connector: string; note: { code: string } }[]; connectorErrors: unknown[] };
@@ -718,14 +729,14 @@ describe('Gravatar and ENS bridges (synthetic persona)', () => {
 
 describe('file reference, proceedings number and query time', () => {
   it('every case gets the next reference KR/YYYY/NNNN of its (Warsaw) year; cases created at the same moment never share one', async () => {
-    const made = await Promise.all(Array.from({ length: 8 }, (_, i) => api.createCase({ title: `Test — sygnatura ${i}`, identifiers: [{ type: 'NICK', value: `sygnatura${i}` }] })));
+    const made = await Promise.all(Array.from({ length: 8 }, (_, i) => api.createCase({ title: `Test: sygnatura ${i}`, identifiers: [{ type: 'NICK', value: `sygnatura${i}` }] })));
     caseIds.push(...made.map((c) => c.id));
     const year = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric' }).format(new Date());
     expect(made.map((c) => c.signature).filter((s) => !new RegExp(`^KR/${year}/[0-9]{4}$`).test(s))).toEqual([]);
     expect(new Set(made.map((c) => c.signature)).size).toBe(8);
     const numbers = made.map((c) => Number(c.signature.slice(-4))).sort((a, b) => a - b);
     expect(numbers[7]! - numbers[0]!).toBeGreaterThanOrEqual(7); // eight different running numbers
-    const next = await api.createCase({ title: 'Test — następna', identifiers: [{ type: 'NICK', value: 'nastepna' }] });
+    const next = await api.createCase({ title: 'Test: następna', identifiers: [{ type: 'NICK', value: 'nastepna' }] });
     caseIds.push(next.id);
     expect(Number(next.signature.slice(-4))).toBeGreaterThan(numbers[7]!); // numbers are not reused
   });
@@ -735,7 +746,7 @@ describe('file reference, proceedings number and query time', () => {
     expect(parseCaseBody({ title: 'x', basis: '   ', identifiers: [{ type: 'NICK', value: 'abc' }] }).basis).toBeNull();
     expect(() => parseCaseBody({ title: 'x', basis: 'a'.repeat(201), identifiers: [{ type: 'NICK', value: 'abc' }] })).toThrow(/basis/);
 
-    const kase = await api.createCase({ title: 'Test — podstawa', basis: '  RKS-2026/0412 (fikcyjny) ', identifiers: spec.case.identifiers });
+    const kase = await api.createCase({ title: 'Test: podstawa', basis: '  RKS-2026/0412 (fikcyjny) ', identifiers: spec.case.identifiers });
     caseIds.push(kase.id);
     expect(kase.basis).toBe('RKS-2026/0412 (fikcyjny)');
     const run = await pipeline.run(kase.id, runOptions);
@@ -754,7 +765,7 @@ describe('file reference, proceedings number and query time', () => {
   });
 
   it('every line of "Przeszukane źródła" carries the time the source answered, and the report prints it', async () => {
-    const searches = (results.run.summaryJson as { searches: SearchLogEntry[] }).searches;
+    const searches = (results.run.summaryJson as unknown as { searches: SearchLogEntry[] }).searches;
     expect(searches.length).toBeGreaterThan(0);
     for (const s of searches) expect(Date.parse(s.at!), `${s.connector} round ${s.round}`).toBeGreaterThanOrEqual(results.run.startedAt.getTime());
     const sources = JSON.stringify((await api.report(results.run.id)).doc.sections.find((s) => s.id === 'sources'));
@@ -765,16 +776,24 @@ describe('file reference, proceedings number and query time', () => {
 
 describe('the case register carries the one-line result of the latest run', () => {
   it('counts addresses (not links): the demo case has 3 very high, 1 medium, 2 low, 4 excluded, 2 cash-out signals', async () => {
-    const own = await api.createCase({ ...spec.case, title: 'Test — rejestr' });
+    const own = await api.createCase({ ...spec.case, title: 'Test: rejestr' });
     caseIds.push(own.id);
     await pipeline.run(own.id, runOptions);
     const mine = (await api.listCases()).find((c) => c.id === own.id)!;
     expect(mine.signature).toMatch(/^KR\/\d{4}\/\d{4}$/);
-    expect(mine.result).toEqual({ bands: { VERY_HIGH: 3, PROBABLE: 0, MEDIUM: 1, LOW: 2 }, excluded: 4, cashOut: 2 });
+    expect(mine.result).toEqual({ bands: { VERY_HIGH: 3, PROBABLE: 0, MEDIUM: 1, LOW: 2 }, excluded: 4, cashOut: 2, accounts: 0 });
+  });
+
+  it('an address case shows the accounts that published the address, not "no addresses"', async () => {
+    const own = await api.createCase({ title: 'Test: rejestr, adres', identifiers: [{ type: 'ADDRESS', value: addr('A1') }] });
+    caseIds.push(own.id);
+    await pipeline.run(own.id, runOptions);
+    const mine = (await api.listCases()).find((c) => c.id === own.id)!;
+    expect(mine.result).toEqual({ bands: { VERY_HIGH: 0, PROBABLE: 0, MEDIUM: 0, LOW: 0 }, excluded: 0, cashOut: 1, accounts: 3 });
   });
 
   it('a case that was never run has no result', async () => {
-    const fresh = await api.createCase({ title: 'Test — bez analizy', identifiers: [{ type: 'NICK', value: 'bezanalizy' }] });
+    const fresh = await api.createCase({ title: 'Test: bez analizy', identifiers: [{ type: 'NICK', value: 'bezanalizy' }] });
     caseIds.push(fresh.id);
     expect((await api.listCases()).find((c) => c.id === fresh.id)!.result).toBeNull();
   });

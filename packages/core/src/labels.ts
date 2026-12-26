@@ -2,7 +2,7 @@ import type { Chain } from './chain.js';
 import { addressKey, parseAddress } from './extract/validate.js';
 import type { ExclusionId } from './types.js';
 
-/** Address categories of the task annex (STEP 1), see PLAN §3.3. */
+/** Address categories of the task annex (step 1). */
 export const ADDRESS_CATEGORIES = [
   'UNHOSTED',
   'CEX_CUSTODIAL',

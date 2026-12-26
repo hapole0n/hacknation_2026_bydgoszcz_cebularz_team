@@ -1,14 +1,17 @@
-# Confidence Score rules — v1
-# Base tiers follow the KAS annex (KROK 2–3) of the task; modifiers are our own.
+# Confidence Score rules, v1
+# Base tiers follow the KAS annex (KROK 2 and 3) of the task; modifiers are our own.
 # Code maps every rule id to a predicate in packages/core. Changing a number here
 # changes the score; bump `version` on every change (the version is stored in each Run).
-version: "1.1.0" # 1.1.0: added EXCL_SERVICE (kantor / payment gateway / card issuer addresses)
+# 1.1.0: EXCL_SERVICE added (addresses of a kantor, a payment gateway, a card issuer).
+# 1.2.0: same numbers, stricter predicates: a messenger handle has to be written as a contact, the same nick on several platforms is one
+#        identity, a transfer of zero tokens is no activity of the address.
+version: "1.2.0"
 clamp: { min: 0, max: 100 }
 
 bands:
   - { id: VERY_HIGH, min: 80, max: 100, pl: "Bardzo wysokie prawdopodobieństwo", en: "Very high probability" }
   - { id: PROBABLE,  min: 60, max: 79,  pl: "Prawdopodobne", en: "Probable" }
-  - { id: MEDIUM,    min: 40, max: 59,  pl: "Średnie — wymaga potwierdzenia drugim śladem", en: "Medium — needs a second trace" }
+  - { id: MEDIUM,    min: 40, max: 59,  pl: "Średnie, wymaga potwierdzenia drugim śladem", en: "Medium, needs a second trace" }
   - { id: LOW,       min: 10, max: 39,  pl: "Niskie / szum", en: "Low / noise" }
   - { id: EXCLUDED,  min: 0,  max: 0,   pl: "Wykluczone (fałszywe trafienie)", en: "Excluded (false positive)" }
 
@@ -26,7 +29,7 @@ modifiers:
   - { id: IDENT_EXACT_SAME_PLATFORM, delta: 10,  pl: "Identyfikator wejściowy dokładnie zgodny z autorem śladu na tej platformie", en: "Input identifier exactly matches the trace author on that platform" }
   - { id: IDENT_EMAIL_EXACT,         delta: 10,  pl: "Adres e-mail dokładnie zgodny z wejściowym", en: "E-mail exactly matches the input" }
   - { id: IDENT_NICK_VARIANT,        delta: -5,  pl: "Zgodność tylko z wariantem nicku (np. jan_kowalski / jankowalski)", en: "Match only on a nick variant" }
-  - { id: IDENT_NICK_OTHER_PLATFORM, delta: -10, pl: "Ten sam nick na innej platformie — możliwa inna osoba", en: "Same nick on another platform — may be another person" }
+  - { id: IDENT_NICK_OTHER_PLATFORM, delta: -10, pl: "Ten sam nick na innej platformie, możliwa inna osoba", en: "Same nick on another platform, may be another person" }
   - { id: IDENT_NAME_ONLY,           delta: -20, pl: "Powiązanie wyłącznie przez imię i nazwisko", en: "Linked by name and surname only" }
   - { id: SYNERGY_INDEPENDENT_SOURCES, delta: 15, pl: "Ten sam adres w co najmniej dwóch niezależnych źródłach (różne serwisy)", en: "Same address in at least two independent sources" }
   - { id: CHAIN_ACTIVE_CONSISTENT,   delta: 5,   pl: "Aktywność adresu w blockchainie zbieżna w czasie ze śladem", en: "On-chain activity consistent in time with the trace" }
@@ -37,13 +40,13 @@ modifiers:
 # Any exclusion sets the personal-attribution score to 0. The interaction is still recorded
 # and shown (e.g. "kontakt z giełdą X" as a cash-out indicator / KYC lead).
 exclusions:
-  - { id: EXCL_CEX,               pl: "Adres publiczny giełdy scentralizowanej (CEX) — nie jest prywatnym portfelem osoby", en: "Public address of a centralised exchange" }
-  - { id: EXCL_CUSTODIAL_DEPOSIT, pl: "Adres depozytowy giełdy (powierniczy) — klucze ma giełda; przesłanka do zapytania o dane KYC", en: "Exchange deposit (custodial) address — KYC lead" }
-  - { id: EXCL_CONTRACT,          pl: "Smart kontrakt (bytecode ≠ 0x) — nie jest kontem użytkownika", en: "Smart contract (bytecode != 0x)" }
-  - { id: EXCL_MIXER,             pl: "Mikser — usługa, nie osoba; korzystanie z miksera jest wskaźnikiem ryzyka", en: "Mixer — a service, not a person; usage is a risk indicator" }
+  - { id: EXCL_CEX,               pl: "Adres publiczny giełdy scentralizowanej (CEX), nie jest prywatnym portfelem osoby", en: "Public address of a centralised exchange" }
+  - { id: EXCL_CUSTODIAL_DEPOSIT, pl: "Adres depozytowy giełdy (powierniczy): klucze ma giełda; przesłanka do zapytania o dane KYC", en: "Exchange deposit (custodial) address, a lead for a KYC request" }
+  - { id: EXCL_CONTRACT,          pl: "Smart kontrakt (bytecode ≠ 0x), nie jest kontem użytkownika", en: "Smart contract (bytecode != 0x)" }
+  - { id: EXCL_MIXER,             pl: "Mikser: usługa, nie osoba; korzystanie z miksera jest wskaźnikiem ryzyka", en: "Mixer: a service, not a person; usage is a risk indicator" }
   - { id: EXCL_CHARITY,           pl: "Znany adres zbiórki charytatywnej", en: "Known charity / fundraising address" }
   - { id: EXCL_EXAMPLE,           pl: "Adres przykładowy / z dokumentacji / burn", en: "Example / documentation / burn address" }
-  - { id: EXCL_SERVICE,           pl: "Adres usługi wymiany, kantoru, bramki płatniczej lub wydawcy karty (CASP) — usługa, nie portfel osoby; kontakt z nią jest wskaźnikiem cash-out", en: "Address of an exchange service, kantor, payment gateway or card issuer (CASP) — a service, not a person; contact with it is a cash-out indicator" }
+  - { id: EXCL_SERVICE,           pl: "Adres usługi wymiany, kantoru, bramki płatniczej lub wydawcy karty (CASP): usługa, nie portfel osoby; kontakt z nią jest wskaźnikiem cash-out", en: "Address of an exchange service, kantor, payment gateway or card issuer (CASP): a service, not a person; contact with it is a cash-out indicator" }
 
 hints:
   - { when: "band == MEDIUM && !SYNERGY_INDEPENDENT_SOURCES", pl: "Drugie niezależne źródło podniosłoby wynik o 15 pp", en: "A second independent source would add 15 pp" }

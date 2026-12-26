@@ -30,12 +30,16 @@ export function SourcePicker({ value, onChange }: { value: RunOptions; onChange:
                   <span className="font-semibold">{t(`form.connectorNames.${c.id}`, { defaultValue: c.id })}</span>
                   {live && <span className="font-semibold text-navy">[ {t('form.liveTag')} ]</span>}
                 </CheckField>
-                <p className="m-0 pl-7 text-[13px] leading-relaxed text-sub">
-                  {t(`form.connectorNotes.${c.id}`, { defaultValue: '' })} {t(`form.methods.${c.policy.method}`)}; {c.policy.rateLimitPerSec > 0 ? t('form.rate', { count: c.policy.rateLimitPerSec }) : t('form.noRateLimit')};{' '}
-                  <a href={c.policy.tosUrl} target="_blank" rel="noopener noreferrer">
-                    {t('form.terms')}
-                  </a>
-                </p>
+                <div className="pb-1 pl-7 text-[13px] leading-relaxed text-sub">
+                  {c.identifiers.length > 0 && <p className="m-0">{t('form.looksUp', { list: c.identifiers.map((k) => `${t(`identifierTypes.${k}`)}${c.conditions[k] ? ` (${t(`form.conditions.${c.conditions[k]}`)})` : ''}`).join(', ') })}</p>}
+                  <p className="m-0">{t(`form.connectorNotes.${c.id}`, { defaultValue: '' })}</p>
+                  <p className="m-0">
+                    {t('form.access', { method: t(`form.methods.${c.policy.method}`), rate: c.policy.rateLimitPerSec > 0 ? t('form.rate', { count: c.policy.rateLimitPerSec }) : t('form.noRateLimit') })}{' '}
+                    <a href={c.policy.tosUrl} target="_blank" rel="noopener noreferrer">
+                      {t('form.terms')}
+                    </a>
+                  </p>
+                </div>
               </li>
             );
           })}

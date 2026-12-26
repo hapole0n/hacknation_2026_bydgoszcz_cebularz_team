@@ -65,6 +65,16 @@ export const TAGS_PL: Record<string, string> = {
 export const CHAIN_MODES_PL: Record<string, string> = { fixture: 'syntetyczne historie', live: 'na żywo', off: 'pominięty' };
 export const METHODS_PL: Record<string, string> = { official_api: 'oficjalne API', public_page: 'strona publiczna', synthetic: 'dane sztuczne' };
 export const CHAINS_PL: Record<string, string> = { BTC: 'Bitcoin', ETH: 'Ethereum', TRON: 'TRON' };
+export const CONNECTORS_PL: Record<string, string> = {
+  sandbox: 'Syntetyczny mini-internet',
+  github: 'GitHub (publiczne API)',
+  wayback: 'Wayback Machine (archiwum stron)',
+  gravatar: 'Gravatar (profil po e-mailu)',
+  ens: 'ENS (nazwy .eth, rekordy tekstowe)',
+  telegram_public: 'Telegram (publiczne strony t.me)',
+};
+/** Where the history of an address came from; the live providers are named by their own ids. */
+export const PROVIDERS_PL: Record<string, string> = { fixture: 'syntetyczna historia z programu' };
 export const RELATIONS_PL: Record<string, string> = {
   PUBLISHER: 'opublikowało adres',
   SAME_NICK_OTHER_PLATFORM: 'ten sam nick na innej platformie; możliwa inna osoba',
@@ -73,7 +83,7 @@ export const DECISIONS_PL: Record<string, string> = { CONFIRMED: 'Potwierdzone',
 
 export const label = (dict: Record<string, string>, key: string) => dict[key] ?? key;
 
-/** Polish plural: 1 / 2–4 (not 12–14) / the rest. */
+/** Polish plural: 1 / 2 to 4 (not 12 to 14) / the rest. */
 export const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? few : many);
 
 const tz = 'Europe/Warsaw';
@@ -84,7 +94,7 @@ const plnFmt = money('PLN');
 const eurFmt = money('EUR');
 const numFmt = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 8, useGrouping: 'always' });
 
-export const DASH = '—';
+export const DASH = '-';
 export const fmtDate = (iso: string | null | undefined) => (iso ? dateFmt.format(new Date(iso)) : DASH);
 const timeFmt = new Intl.DateTimeFormat('pl-PL', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 export const fmtTime = (iso: string | null | undefined) => (iso ? timeFmt.format(new Date(iso)) : DASH);
@@ -105,7 +115,7 @@ export const host = (url: string | null) => {
 /** Analysis notes (codes from the backend) in Polish; the web keeps the same text in i18n `notes.*`. */
 export const NOTES_PL: Record<string, string> = {
   ERROR: 'Błąd techniczny: {{detail}}',
-  CHAIN_KEY_MISSING: 'Brak klucza {{key}} w pliku .env — wyszukiwanie w sieci {{chain}} jest wyłączone.',
+  CHAIN_KEY_MISSING: 'Brak klucza {{key}} w pliku .env: wyszukiwanie w sieci {{chain}} jest wyłączone.',
   PROVIDER_HTTP: 'Dostawca danych {{provider}} zwrócił błąd HTTP {{status}}.',
   PROVIDER_ERROR: 'Dostawca danych {{provider}} zwrócił błąd: {{detail}}',
   NBP_HTTP: 'Wycena w PLN niedostępna: serwer NBP zwrócił błąd HTTP {{status}}.',
@@ -113,9 +123,11 @@ export const NOTES_PL: Record<string, string> = {
   HISTORY_TRUNCATED: 'Historia obcięta do ostatniej strony wyników dostawcy.',
   UNVALUED_TRANSFERS: 'Transfery bez wyceny: {{count}} (brak stablecoina lub źródła ceny).',
   EGRESS_BLOCKED: 'Połączenie z hostem {{host}} zablokowane: brak go na liście dozwolonych.',
-  GRAVATAR_WALLETS_SKIPPED: 'Gravatar: portfele kryptowalutowe pominięte — brak klucza {{key}} w pliku .env (profil został odczytany).',
-  AI_UNAVAILABLE: 'Lokalny model AI jest niedostępny ({{detail}}) — analiza przebiegła bez sugestii AI.',
   ALL_CONNECTORS_FAILED: 'Wszystkie źródła zwróciły błąd: {{detail}}',
+  GRAVATAR_WALLETS_SKIPPED: 'Gravatar: portfele kryptowalutowe pominięte, brak klucza {{key}} w pliku .env (profil został odczytany).',
+  ARCHIVE_INCOMPLETE: 'Wayback Machine: nie udało się pobrać części kopii stron ({{count}}, HTTP {{status}}). Wcześniejsze adresy na tych stronach mogły zostać pominięte.',
+  AI_UNAVAILABLE: 'Lokalny model AI jest niedostępny ({{detail}}): analiza przebiegła bez sugestii AI.',
+  ZERO_VALUE_TRANSFERS: 'Pominięto transfery o wartości zero: {{count}}. Każdy może je wysłać w cudzym imieniu (zatruwanie adresów), więc nie są aktywnością adresu.',
 };
 
 export interface NoteLike {
@@ -133,11 +145,11 @@ const asked = (e: SearchLogEntry) => e.outcome === 'FOUND' || e.outcome === 'NON
 
 export const searchedSources = (log: SearchLogEntry[]) => new Set(log.filter(asked).map((e) => e.connector)).size;
 
-/** "Przeszukano 3 źródła — nie znaleziono adresów kryptowalutowych." — an empty result is a result, not a breakdown. */
+/** "Przeszukano 3 źródła: nie znaleziono adresów kryptowalutowych." An empty result is a result, not a breakdown. */
 export function searchSummaryPl(log: SearchLogEntry[], foundAddresses: boolean): string {
   const n = searchedSources(log);
-  if (n === 0) return 'Żadne z wybranych źródeł nie sprawdza podanych typów identyfikatorów — niczego nie przeszukano.';
-  return `Przeszukano ${n} ${plural(n, 'źródło', 'źródła', 'źródeł')} — ${foundAddresses ? 'znaleziono adresy kryptowalutowe' : 'nie znaleziono adresów kryptowalutowych'}.`;
+  if (n === 0) return 'Żadne z wybranych źródeł nie sprawdza podanych typów identyfikatorów, więc niczego nie przeszukano.';
+  return `Przeszukano ${n} ${plural(n, 'źródło', 'źródła', 'źródeł')}: ${foundAddresses ? 'znaleziono adresy kryptowalutowe' : 'nie znaleziono adresów kryptowalutowych'}.`;
 }
 
 export function searchQueryPl(e: SearchLogEntry): string {

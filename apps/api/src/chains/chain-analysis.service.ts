@@ -3,6 +3,7 @@ import {
   analyseHistory,
   detectCexDeposit,
   looksLikeService,
+  movedValue,
   normAddr,
   sameAddress,
   valueTransfer,
@@ -63,9 +64,13 @@ export class ChainAnalysisService {
    */
   async analyse(input: { mode: ChainMode; chain: Chain; address: string; adAddresses: ReadonlySet<string>; ctx: AdapterCtx }): Promise<{ analysis?: ChainAnalysis; notes?: Note[] }> {
     const { mode, chain, address, ctx } = input;
-    const { history, notes } = await this.registry.history(mode, chain, address, ctx);
-    if (!history) return { notes };
+    const { history: raw, notes } = await this.registry.history(mode, chain, address, ctx);
+    if (!raw) return { notes };
     const warnings: Note[] = [];
+    // Transfers of zero tokens can be faked by anybody (address poisoning): they are left out everywhere below, and the analyst is told how many.
+    const history = { ...raw, transfers: movedValue(raw.transfers) };
+    const zero = raw.transfers.length - history.transfers.length;
+    if (zero > 0) warnings.push({ code: 'ZERO_VALUE_TRANSFERS', params: { count: zero } });
 
     const labelCategory = (a: string) => this.labels.lookup(chain, a)?.category;
     const classified = new Map<string, ClassifiedCounterparty>();
@@ -96,9 +101,9 @@ export class ChainAnalysisService {
       if (!h2) continue;
       const found: { category: AddressCategory } | undefined = h2.isContract
         ? { category: 'CONTRACT' }
-        : detectCexDeposit(r.address, h2.transfers, labelCategory).isDeposit
+        : detectCexDeposit(r.address, movedValue(h2.transfers), labelCategory).isDeposit
           ? { category: 'CEX_DEPOSIT' }
-          : looksLikeService(r.address, h2.transfers)
+          : looksLikeService(r.address, movedValue(h2.transfers))
             ? { category: 'UNKNOWN_SERVICE' }
             : undefined;
       if (found) classified.set(normAddr(r.address), { chain, address: r.address, ...found, source: 'heuristic' });

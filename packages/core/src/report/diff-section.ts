@@ -23,7 +23,7 @@ export function diffSection(diff: RunDiffDoc | null | undefined): Omit<ReportSec
   if (!diff) return { id, title, kind: 'OBLICZENIE', blocks: [{ type: 'text', text: 'To pierwsza analiza tej sprawy (albo nie zapisano porównania), więc nie ma z czym porównywać. Kolejne analizy pokażą tu, co się zmieniło.', kind: 'OBLICZENIE', basis: 'porównanie analiz tej samej sprawy' }] };
 
   const blocks: Block[] = [
-    { type: 'text', text: `Porównanie z analizą z ${fmtDateTime(diff.fromAt)} (numer ${diff.fromRunId}). Różnice wyliczył program, porównując zapisane wyniki obu analiz.`, kind: 'OBLICZENIE', basis: 'zapisane wyniki obu analiz; reguły i dowody jak w sekcjach 2–5' },
+    { type: 'text', text: `Porównanie z analizą z ${fmtDateTime(diff.fromAt)} (numer ${diff.fromRunId}). Różnice wyliczył program, porównując zapisane wyniki obu analiz.`, kind: 'OBLICZENIE', basis: 'zapisane wyniki obu analiz; reguły i dowody jak w sekcjach 2-5' },
   ];
   if (!diff.params.same) {
     blocks.push({ type: 'text', text: `Analizy przeszukały różne źródła lub użyły innego trybu danych z blockchaina (poprzednia: ${diff.params.from.connectors.join(', ')}, blockchain: ${diff.params.from.chain}; ta: ${diff.params.to.connectors.join(', ')}, blockchain: ${diff.params.to.chain}). Część różnic może wynikać z tego, a nie ze zmian w świecie.` });
@@ -41,7 +41,7 @@ export function diffSection(diff: RunDiffDoc | null | undefined): Omit<ReportSec
 
   if (diff.sourceChanges.length > 0) {
     blocks.push({ type: 'heading', text: 'Zmiana adresu w tym samym źródle' });
-    blocks.push(table(['Źródło', 'Rodzaj', 'Był', 'Jest'], diff.sourceChanges.map((s) => [`${s.title ?? s.platform ?? DASH} — ${s.url}`, s.kind === 'swap' ? 'zamiana adresu' : s.kind === 'added' ? 'dodany adres' : 'usunięty adres', sources(s.from), sources(s.to)]), [6, 2.5, 4, 4]));
+    blocks.push(table(['Źródło', 'Rodzaj', 'Był', 'Jest'], diff.sourceChanges.map((s) => [`${s.title ?? s.platform ?? DASH} (${s.url})`, s.kind === 'swap' ? 'zamiana adresu' : s.kind === 'added' ? 'dodany adres' : 'usunięty adres', sources(s.from), sources(s.to)]), [6, 2.5, 4, 4]));
   }
   if (diff.addresses.added.length > 0) {
     blocks.push({ type: 'heading', text: 'Nowe adresy' });

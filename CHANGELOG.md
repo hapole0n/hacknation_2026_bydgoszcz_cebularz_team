@@ -1,48 +1,94 @@
 # Changelog
 
-KROPKA (HackNation 2026, OŁCyŚ). One release per project phase (see `PLAN.md`, section 6); each tag marks the last commit of its phase. Dates are Europe/Warsaw.
+Dates are in Polish time. The versions up to 1.0.1 were made during HackNation 2026.
 
-## [0.9.0] — P7.5 · 2026-11-22 — redesign
+## 1.1.0, 26.12.2026
 
-- New desktop-window interface per `docs/design/SPEC.md`: shared components, screens for new case, result, address card, register, graph, request log, report and notifications; IBM Plex Mono + VT323 served locally; F1–F10 with an `Alt+digit` fallback.
-- One field for all identifiers with automatic type detection; case signature `KR/YYYY/NNNN` (automatic, per year; migration backfills old cases); "Numer postępowania / podstawa" in the case, request log and report; analyst comment on every decision; query time in "Przeszukane źródła".
-- Light PDF report in the same fonts and palette (fonts and OFL texts vendored in `apps/api/assets/fonts`); licence generator re-checks the font licences.
-- 22 new screenshots from real runs on a clean database; docs updated; git flow `develop` ← `feat/*`, GitHub Actions CI, PR and issue templates, `SECURITY.md`.
-- README title block (badges, main screenshot, quick start); annotated tags `v0.1.0`…`v0.9.0` with GitHub releases.
-- Fix: a stored run keeps the address classification of its own time (`summaryJson.addresses`), so old runs and reports no longer change when a later run reclassifies an address, and the run diff can see category changes; address upserts in sorted order (no deadlock between concurrent runs). This was the cause of the flaky test `9. reproducible…`.
+Changed after the event, while I was checking every claim of the documentation against the code.
 
-## [0.8.0] — P7 · 2026-11-21 — acceptance and publication
+**Fixed**
 
-- Acceptance tests `Z-01…Z-31`, one per requirement of the task; `docs/ZGODNOSC.md` (requirement → code → test → status); README per the task's requirement 9; `LICENSES.md` generated (fails on unreviewed licences); `LICENSE`.
-- Before P7: search log per source and identifier; Telegram public pages and GitHub e-mail connectors (sandbox answers for synthetic subjects); Polish plural forms; "Analizowane adresy"; address-rejection test replayed from recorded public answers.
-- Fixes: rolling-window rate limit in `EgressClient`; TronGrid transfers without token info; ENS never asks the RPC about synthetic addresses; `effect` override (GHSA-7589-6fvf-x4pw); history cleaned of third-party profile links before publication.
+- Amounts keep 8 decimals. Before, 0.00345678 BTC was shown as 0.
+- Token transfers of value zero are no activity of an address. Anybody can send them in somebody else's name.
+- A messenger name must be written as a contact. `@kantor` no longer matches the word "kantor".
+- The same nick on several sites is one claimant of an address, not several unrelated people.
+- Keywords in capitals with the letter Ł are recognised.
+- A web archive that refuses to answer is reported as an error. Before, it looked like "no earlier copies".
+- API keys are dropped when a redirect leads to another host.
+- In Docker the links to the evidence open in the browser.
+- The pages of an address come in the order in which they were read. Before, the order was random, so the graph of the same case looked different after every analysis.
+- `pnpm dev` takes the ports from `.env`. Before, the page looked for the API on port 3000 only.
+- The taskbar says "SYNTHETIC DATA" only on a run that used nothing but the synthetic pages and transfers. Before, it said so on every screen, also after an analysis with live sources.
+- On a phone the amounts of the address card stay in their boxes and long group titles no longer cover the text.
+- File references go on after `KR/2026/9999`.
+- A crossed threshold is described with both ways of crossing it: one transfer, and the sum of the transfers to cash-out services.
+- Transfers without a price are named in every sum. Before, some places showed them as 0.00.
 
-## [0.7.0] — P6 · 2026-11-21 — monitoring and change over time
+**Added**
 
-- Per-case schedule (15 min / 1 h / 24 h), scheduler tick, run history; `RunDiff` (new / gone addresses, score changes by rule, new transactions, thresholds, cash-out tags, address swap) with notifications and report section 8.
-- Sandbox world v2 ("Demo: symuluj zmianę"); Wayback, Gravatar and ENS connectors; optional local AI (OpenAI-compatible, off by default, never changes the score).
+- Deleting a case by hand and after its retention time. The time used to be stored and ignored.
+- The calculation behind every PLN value: amount, price in USD, NBP rate and its date, on the address card and in the report.
+- A link graph in columns that can be read and used from the keyboard. It replaces a graph library, so the JavaScript of the page went from 1,003 kB to 564 kB.
+- A warning before the analysis when no ticked source looks an identifier up.
+- `pnpm test:live` for the sources that need no key, `pnpm typecheck` for the tests, tests with random addresses, tests of the graph layout and of this documentation.
+- `pnpm test:e2e`, the demo case in a real browser from the form to the PDF, also in CI. It asks no other host: the pages and the NBP rates are recorded.
+- `pnpm sandbox` serves the synthetic pages without Docker.
+- Films of the program made by `tools/capture.mjs`.
+- `pnpm demo:results` writes `results.json`, the numbers of the README.
+- Documentation in English, README in English and Polish.
 
-## [0.6.0] — P5 · 2026-11-21 — report and request log
+**Changed**
 
-- Report document (FAKT / OBLICZENIE / WNIOSEK) as HTML, PDF (pdfmake) and JSON, with SHA-256 of the data and of the evidence set; report cache keyed by data hash and template version.
-- Request log page (`/audit`, `GET /api/audit-log`); compliance and security section in the README.
+- Scoring rules 1.2.0: the same points, stricter conditions.
+- `docker compose` opens the ports on this computer only, and the API runs as an ordinary user.
+- Security updates of three packages used by the build tools. The graph library that nothing used any more is gone from the dependencies.
+- 147 texts of former screens and two unused settings are gone.
 
-## [0.5.0] — P4 · 2026-11-21 — web UI
+## 1.0.1, 22.11.2026
 
-- Cases, new-case form, results with the score ledger, rejected attributions, address card, Cytoscape graph, Polish / English; product renamed to KROPKA (`@kropka/*`); analysis notes as codes translated in the UI.
+- Shorter hint on the new-case screen, corrected first slide.
 
-## [0.4.0] — P3 · 2026-11-21 — chain analysis
+## 1.0.0, 22.11.2026
 
-- Chain adapters (fixtures, mempool.space, Etherscan v2, TronGrid), address classification (labels, bytecode, heuristics), exclusions, cash-out indicators, AML thresholds, NBP valuation in PLN, chronology, address-case identities.
+- Slides in PDF, screenshots from a clean database.
 
-## [0.3.0] — P2 · 2026-11-21 — pipeline
+## 0.9.0, 22.11.2026
 
-- Synthetic "mini-internet" (`fixtures/sandbox-web`), `EgressClient` (allowlist, rate limit, cache, audit log), `sandbox` and `github` connectors, pipeline Case → Run → Evidence → Traces → Links, REST API, acceptance test on the demo case.
+- New look in windows, for all screens. IBM Plex Mono and VT323 are served locally. Keys F1 to F10 with Alt and a digit as the second way.
+- One field for all identifiers with automatic recognition. File reference `KR/YYYY/NNNN`, basis of the proceedings, comment of the analyst.
+- PDF report in the same fonts and colours.
+- A stored analysis keeps the category an address had at that time.
 
-## [0.2.0] — P1 · 2026-11-21 — core logic
+## 0.8.0, 21.11.2026
 
-- `packages/core`: address extraction and validation (BTC / ETH / TRON / ENS), context classifier, Confidence Score engine reading `config/scoring-rules.v1.yaml` with a point-by-point breakdown; rules loaded by the API.
+- One acceptance test for each requirement of the task. List of licences made by a script.
+- Search log for every source and identifier. Telegram public pages and search by e-mail in GitHub commits.
+- Rate limit in a moving window, correction for TronGrid transfers without token data.
 
-## [0.1.0] — P0 · 2026-11-21 — scaffold
+## 0.7.0, 21.11.2026
 
-- pnpm monorepo (`apps/api`, `apps/web`, `packages/core`), Prisma schema and first migration, docker-compose (db, sandbox, api, web), `GET /api/health`, licence report.
+- Repeated analyses, comparison of runs, notifications. Wayback, Gravatar and ENS connectors. Optional local language model that never changes the score.
+
+## 0.6.0, 21.11.2026
+
+- Report with facts, calculations and conclusions as a page, PDF and JSON, with SHA-256. Request log.
+
+## 0.5.0, 21.11.2026
+
+- Web interface in Polish and English: cases, results with reasons, address card, graph.
+
+## 0.4.0, 21.11.2026
+
+- Blockchain data, categories of addresses, exclusions, cash-out indicators, thresholds, values in PLN at NBP rates.
+
+## 0.3.0, 21.11.2026
+
+- Synthetic pages, `EgressClient`, the pipeline and the API.
+
+## 0.2.0, 21.11.2026
+
+- Extraction and checking of addresses, recognition of context, scoring rules in YAML.
+
+## 0.1.0, 21.11.2026
+
+- Three packages, database schema, containers.

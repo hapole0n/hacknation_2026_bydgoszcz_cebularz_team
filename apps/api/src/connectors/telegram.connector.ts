@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { extractAddresses } from '@kropka/core';
 import { EgressClient, type EgressResponse } from '../egress/egress.client.js';
 import { decodeEntities, htmlToText, identKey, sha256Hex, type ConnectorPolicy, type EvidenceDraft, type SearchIdentifier, type SearchInput, type SourceConnector } from './connector.js';
+import { sandboxBase } from './sandbox-url.js';
 
 const LIVE = 'https://t.me';
 const MAX_POSTS = 20;
@@ -60,7 +61,7 @@ export class TelegramConnector implements SourceConnector {
 
   async search(input: SearchInput): Promise<EvidenceDraft[]> {
     const ctx = { connectorId: this.id, caseId: input.caseId, runId: input.runId };
-    const sandbox = (process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, '');
+    const sandbox = sandboxBase();
     const quietGet = async (url: string): Promise<EgressResponse | undefined> => {
       try {
         const r = await this.egress.get(url, ctx);
@@ -97,7 +98,7 @@ export class TelegramConnector implements SourceConnector {
           platform: 't.me',
           origin: 'OWN_PROFILE',
           author: { handle: h, name: card.name },
-          title: `Telegram — ${card.name}`,
+          title: `Telegram: ${card.name}`,
           via: [identKey(i)],
         });
       }
@@ -115,7 +116,7 @@ export class TelegramConnector implements SourceConnector {
             origin: 'PUBLIC',
             author: { handle: h },
             publishedAt: p.time,
-            title: `Telegram — ${h} #${p.id}`,
+            title: `Telegram: ${h} #${p.id}`,
             via: [identKey(i)],
           });
         }

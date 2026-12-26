@@ -6,3 +6,4 @@
 .env.*
 !.env.example
 docs
+tools

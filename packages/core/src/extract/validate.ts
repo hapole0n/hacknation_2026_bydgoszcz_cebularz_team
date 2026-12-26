@@ -37,12 +37,12 @@ export function toChecksumAddress(hex40: string): string {
 }
 
 function parseEth(raw: string): ParseResult {
-  if (!/^0x[0-9a-fA-F]{40}$/.test(raw)) return bad('BAD_FORMAT');
+  if (!/^0[xX][0-9a-fA-F]{40}$/.test(raw)) return bad('BAD_FORMAT');
   const body = raw.slice(2);
   const mixed = body !== body.toLowerCase() && body !== body.toUpperCase();
   const checksummed = toChecksumAddress(body);
   // All-lower / all-upper carries no checksum (valid per EIP-55); mixed case must match exactly.
-  if (mixed && checksummed !== raw) return bad('BAD_CHECKSUM');
+  if (mixed && checksummed.slice(2) !== body) return bad('BAD_CHECKSUM');
   return { ok: true, chain: 'ETH', kind: 'ETH', address: checksummed };
 }
 
@@ -108,7 +108,7 @@ function parseEns(raw: string): ParseResult {
 
 /** Validates one address-like string (BTC / ETH / TRON / ENS). Mainnet only. */
 export function parseAddress(raw: string): ParseResult {
-  if (/^0x/.test(raw)) return parseEth(raw);
+  if (/^0x/i.test(raw)) return parseEth(raw);
   if (/^bc1/i.test(raw)) return parseSegwit(raw);
   if (/^T/.test(raw)) return parseTron(raw);
   if (/^[13]/.test(raw)) return parseBase58Btc(raw);

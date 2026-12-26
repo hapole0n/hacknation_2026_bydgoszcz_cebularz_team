@@ -16,7 +16,7 @@ interface Tx {
 
 /**
  * Bitcoin via the public mempool.space REST API (no key). Response shape taken from the mempool.space API docs
- * (/address/:address/txs, /txs/chain/:last_seen_txid); not verified against the live service in this repo's tests.
+ * (/address/:address/txs, /txs/chain/:last_seen_txid) and checked against the live service by `pnpm test:live`.
  * UTXO flows are reduced to per-recipient transfers; no clustering.
  */
 @Injectable()

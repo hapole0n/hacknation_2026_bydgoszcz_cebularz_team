@@ -1,5 +1,6 @@
 name: olcys
 
+# The program has no login, so every port is open on this computer only (127.0.0.1), not on its network.
 services:
   db:
     image: postgres:16-alpine
@@ -7,7 +8,7 @@ services:
       POSTGRES_USER: olcys
       POSTGRES_PASSWORD: olcys
       POSTGRES_DB: olcys
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U olcys"]
@@ -18,7 +19,7 @@ services:
   # Synthetic "mini-internet" (fixtures/sandbox-web), no external access.
   sandbox:
     image: nginx:alpine
-    ports: ["8088:80"]
+    ports: ["127.0.0.1:8088:80"]
     volumes: ["./fixtures/sandbox-web:/usr/share/nginx/html:ro"]
     networks:
       default:
@@ -34,13 +35,14 @@ services:
       DATABASE_URL: postgresql://olcys:olcys@db:5432/olcys
       API_PORT: "3000"
       SANDBOX_BASE_URL: http://sandbox-web
-    ports: ["${API_PORT:-3000}:3000"]
+      SANDBOX_PUBLIC_URL: http://localhost:8088 # the same pages as the browser on the host reaches them (links to the evidence)
+    ports: ["127.0.0.1:${API_PORT:-3000}:3000"]
     depends_on:
       db: { condition: service_healthy }
 
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
-    ports: ["${WEB_PORT:-5173}:80"]
+    ports: ["127.0.0.1:${WEB_PORT:-5173}:80"]
     depends_on: [api]
 
 volumes:

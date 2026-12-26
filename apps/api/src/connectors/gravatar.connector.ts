@@ -3,6 +3,7 @@ import { toChecksumAddress } from '@kropka/core';
 import { EgressClient } from '../egress/egress.client.js';
 import { NoteError } from '../notes.js';
 import { identKey, sha256Hex, type ConnectorPolicy, type EvidenceDraft, type SearchInput, type SourceConnector } from './connector.js';
+import { sandboxBase } from './sandbox-url.js';
 
 const LIVE_BASE = 'https://api.gravatar.com';
 
@@ -38,7 +39,7 @@ export class GravatarConnector implements SourceConnector {
 
   async search(input: SearchInput): Promise<EvidenceDraft[]> {
     const key = process.env.GRAVATAR_API_KEY;
-    const sandbox = (process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, '');
+    const sandbox = sandboxBase();
     const out: EvidenceDraft[] = [];
 
     for (const email of input.identifiers.filter((i) => i.type === 'EMAIL')) {
@@ -74,7 +75,7 @@ export class GravatarConnector implements SourceConnector {
         platform: 'gravatar.com',
         origin: 'OWN_PROFILE',
         author: p.display_name ? { name: p.display_name } : undefined,
-        title: `Gravatar — ${p.display_name ?? hash.slice(0, 8)}`,
+        title: `Gravatar: ${p.display_name ?? hash.slice(0, 8)}`,
       });
     }
     return out;

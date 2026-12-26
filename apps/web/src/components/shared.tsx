@@ -13,13 +13,13 @@ export function CategoryTag({ category }: { category: AddressCategory | string }
   return <Tag alert={ALERT_CATEGORIES.includes(category)}>{t(`categoryTags.${category}`, { defaultValue: category })}</Tag>;
 }
 
-/** `BARDZO WYSOKI` and the range `80–100`. */
+/** `BARDZO WYSOKI` */
 export function BandName({ band }: { band: Band }) {
   const { t } = useTranslation();
   return <>{t(`bandNames.${band}`)}</>;
 }
 
-/** `przedział 80–100 (BARDZO WYSOKI)`. */
+/** `przedział 80-100 (BARDZO WYSOKI)` */
 export function BandRange({ band }: { band: Band }) {
   const { t } = useTranslation();
   return <>{t('result.bandRange', { range: BAND_RANGE[band], band: t(`bandNames.${band}`) })}</>;
@@ -39,19 +39,19 @@ export function Particulars({ items }: { items: { label: string; value: ReactNod
   );
 }
 
-/** One line of the register: "Adresy: 3 (80–100), 2 (10–39) · 1 przesłanka wypłaty", or the exclusion. */
+/** One line of the register: "Adresy: 3 (80-100), 2 (10-39); 1 przesłanka wypłaty", the accounts behind an examined address, or the exclusion. */
 export function ResultLine({ result }: { result: CaseResult | null }) {
   const { t } = useTranslation();
-  if (!result) return <span className="text-sub">—</span>;
+  if (!result) return <span className="text-sub">-</span>;
   const order = ['VERY_HIGH', 'PROBABLE', 'MEDIUM', 'LOW'] as const;
   const parts = order.filter((b) => result.bands[b] > 0).map((b) => `${result.bands[b]} (${BAND_RANGE[b]})`);
   const assigned = parts.length > 0;
   return (
     <>
-      {assigned ? t('result.addressesLine', { list: parts.join(', ') }) : result.excluded > 0 ? <Tag alert>{t('result.excludedOnly')}</Tag> : t('result.none')}
+      {assigned ? t('result.addressesLine', { list: parts.join(', ') }) : result.accounts > 0 ? t('result.accountsLine', { count: result.accounts }) : result.excluded > 0 ? <Tag alert>{t('result.excludedOnly')}</Tag> : t('result.none')}
       {result.cashOut > 0 && (
         <>
-          {' · '}
+          {'; '}
           <span className="font-semibold text-alert">{t('result.cashOutCount', { count: result.cashOut })}</span>
         </>
       )}

@@ -63,7 +63,7 @@ export interface ArchiveSource {
   title?: string;
 }
 
-/** Plug-in interface for Web2 sources (PLAN §3.1). New sources implement this and register in ConnectorRegistry. */
+/** Plug-in interface for Web2 sources. New sources implement this and register in ConnectorRegistry. */
 export interface SourceConnector {
   readonly id: string;
   readonly kind: 'web2';

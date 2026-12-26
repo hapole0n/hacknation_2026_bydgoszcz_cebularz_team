@@ -16,6 +16,7 @@ import {
 } from '@kropka/core';
 import { EgressClient } from '../egress/egress.client.js';
 import { NoteError } from '../notes.js';
+import { sandboxBase } from './sandbox-url.js';
 import { isSyntheticAddress } from './synthetic.js';
 import { identKey, sha256Hex, type ConnectorPolicy, type SearchIdentifier, type EvidenceDraft, type SearchInput, type SourceConnector } from './connector.js';
 
@@ -98,7 +99,7 @@ export class EnsConnector implements SourceConnector {
   // ---- the synthetic sandbox answers first ---------------------------------------------------------------------------
 
   private async fixture(path: string, ctx: { connectorId: string; caseId?: string; runId?: string }): Promise<{ doc: { name?: string; address?: string; texts?: Record<string, string> }; url: string } | null> {
-    const url = `${(process.env.SANDBOX_BASE_URL ?? 'http://localhost:8088').replace(/\/$/, '')}/ens/${path}`;
+    const url = `${sandboxBase()}/ens/${path}`;
     try {
       const res = await this.egress.get(url, ctx);
       return res.ok ? { doc: JSON.parse(res.text), url } : null;

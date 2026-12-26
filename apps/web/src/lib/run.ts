@@ -1,6 +1,10 @@
-import type { AddressDto, Band, ChainDto, EvidenceDto, LinkDto, RunResults } from '@/api/types';
+import type { TFunction } from 'i18next';
+import type { AddressDto, Band, ChainDto, EvidenceDto, Indicators, LinkDto, RunResults } from '@/api/types';
 import { BAND_ORDER } from '@/lib/bands';
-import { addressKey } from '@/lib/format';
+import { addressKey, formatDate, formatEur } from '@/lib/format';
+
+/** Did the run see nothing but the synthetic pages and transfers of the demo? One live source, or live blockchain data, and it did not. */
+export const isSyntheticRun = (p: RunResults['run']['paramsJson']) => p.chain !== 'live' && p.connectors.every((c) => c === 'sandbox');
 
 export const keyOf = (chain: string, address: string) => `${chain}:${addressKey(address)}`;
 
@@ -113,5 +117,14 @@ export function downloadPdf(runId: string) {
   a.remove();
 }
 
-/** `22:30:41` — the time of a source's answer, in Polish time. */
-export const formatTime = (iso: string | undefined | null) => (iso ? new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(iso)) : '—');
+/** `22:30:41`: the time of a source's answer, in Polish time. */
+export const formatTime = (iso: string | undefined | null) => (iso ? new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(iso)) : '-');
+
+/** How an AML threshold was crossed: by one transfer, by the sum of the transfers to cash-out services, or by both. */
+export const crossedHow = (t: TFunction, th: Indicators['thresholds'][number], lang: string) =>
+  [
+    th.singleCrossedAt && t('result.single', { date: formatDate(th.singleCrossedAt, lang), max: formatEur(th.maxSingleEur, lang) }),
+    th.cumulativeCrossedAt && t('result.cumulative', { date: formatDate(th.cumulativeCrossedAt, lang) }),
+  ]
+    .filter(Boolean)
+    .join('; ');

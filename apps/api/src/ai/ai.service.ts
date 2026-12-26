@@ -15,7 +15,7 @@ export interface AiSuggestion {
 }
 
 /**
- * Optional LOCAL language model (PLAN 3.10) behind an OpenAI-compatible API (Ollama, llama.cpp, vLLM …).
+ * Optional LOCAL language model behind a chat-completions endpoint (Ollama, llama.cpp, vLLM and similar servers).
  * Off unless AI_ENABLED=true; the model is whatever AI_MODEL / AI_BASE_URL say. It only SUGGESTS the type of context
  * when the keyword classifier found nothing; the suggestion is shown as "Sugestia AI" and never enters the score.
  * The request goes through EgressClient like any other, so the host must be on the allowlist (localhost / ollama are).

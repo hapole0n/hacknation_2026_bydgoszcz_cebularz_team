@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDecide } from '@/api/client';
 import type { Band, BreakdownEntry, Decision, EvidenceDto, LinkDto } from '@/api/types';
@@ -27,8 +27,8 @@ export function EvidenceItem({ evidence, context }: { evidence: EvidenceDto; con
       )}
       <p className="m-0 text-sub">
         {t('evidence.columns.fetched')}: {formatDateTime(evidence.fetchedAt, i18n.language)}
-        {m.publishedAt && ` — ${t('evidence.columns.published')}: ${m.publishedAt}`}
-        {m.author && ` — ${t('evidence.author')}: ${m.author.handle ?? m.author.name}`}
+        {m.publishedAt && `; ${t('evidence.columns.published')}: ${m.publishedAt}`}
+        {m.author && `; ${t('evidence.author')}: ${m.author.handle ?? m.author.name}`}
       </p>
       <p className="m-0 text-sub" title={evidence.sha256}>
         SHA-256: {shortHash(evidence.sha256)}
@@ -38,6 +38,9 @@ export function EvidenceItem({ evidence, context }: { evidence: EvidenceDto; con
     </div>
   );
 }
+
+/** The name of a rule, which may break after an underscore but not inside a word. */
+const RuleId = ({ id }: { id: string }) => id.split('_').map((word, i) => <Fragment key={i}>{i > 0 && <>_<wbr /></>}{word}</Fragment>);
 
 /** [FAKT] = what a source or the chain says; [OBLICZENIE] = what the rules computed. */
 const kindTag = (e: BreakdownEntry) => (e.kind === 'base' || e.kind === 'chain' ? 'fact' : 'calc');
@@ -55,7 +58,7 @@ export function Ledger({ entries, total, band, evidence, hints }: { entries: Bre
   return (
     <div className="flex flex-col gap-2.5">
       <span className="font-semibold text-navy">
-        {t('result.scoreLine', { score: total })} — <BandRange band={band} />
+        {t('result.scoreLine', { score: total })}, <BandRange band={band} />
       </span>
       <div className="flex flex-col border-t-[3px] border-double border-ink">
         {lines.map((e, i) => (
@@ -64,7 +67,7 @@ export function Ledger({ entries, total, band, evidence, hints }: { entries: Bre
               <span className={cn('font-bold', e.delta < 0 ? 'text-alert' : 'text-navy')}>{signed(e.delta)}</span>
               <span className="leading-snug">
                 {lang === 'en' ? e.reasonEn : e.reasonPl}
-                <span className="block text-[11px] text-sub [overflow-wrap:anywhere]">{e.ruleId}</span>
+                <span className="block text-[11px] text-sub [overflow-wrap:anywhere]"><RuleId id={e.ruleId} /></span>
               </span>
               <span className="text-[12px] font-semibold text-navy">[{t(`statement.${kindTag(e)}`)}]</span>
             </div>
@@ -133,7 +136,7 @@ export function DecisionBox({ link, runId }: { link: LinkDto; runId: string }) {
         <b>{link.analystDecision ? t(`decision.state.${link.analystDecision}`) : t('decision.state.none')}</b>
         {link.analystDecision && (
           <>
-            {' — '}
+            {', '}
             {t('decision.by', { name: link.analystName, date: formatDateTime(link.decidedAt, i18n.language) })}
             {link.analystNote && <span className="block text-sub">„{link.analystNote}”</span>}
           </>
