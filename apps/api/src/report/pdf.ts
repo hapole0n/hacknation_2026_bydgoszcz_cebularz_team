@@ -49,6 +49,7 @@ function tableBlock(b: Extract<Block, { type: 'table' }>): Content {
   return {
     table: {
       headerRows: 1,
+      keepWithHeaderRows: 1,
       dontBreakRows: true,
       widths: weights.map((w) => (w / total) * (PAGE_WIDTH - CELL_PAD * weights.length)),
       body: [b.columns.map((c) => ({ text: c.toUpperCase(), bold: true, fontSize: 6.6, color: INK, fillColor: HEAD_FILL })), ...b.rows.map((r) => r.map(cell))],
@@ -61,7 +62,7 @@ function tableBlock(b: Extract<Block, { type: 'table' }>): Content {
 function block(b: Block, section: ReportSection): Content {
   switch (b.type) {
     case 'heading':
-      return { text: b.text, bold: true, fontSize: 9, color: INK, margin: [0, 8, 0, 3] };
+      return { text: b.text, bold: true, fontSize: 9, color: INK, margin: [0, 8, 0, 3], headlineLevel: 1 };
     case 'list':
       return { ul: b.items.map((t) => ({ text: t, fontSize: 8.3 })), margin: [0, 2, 0, 8] };
     case 'table':
@@ -78,6 +79,7 @@ const sectionHeading = (s: ReportSection, first: boolean): Content => ({
   stack: [{ columns: [{ text: `${s.number}. ${s.title}`, style: 'h2', tocItem: true, width: '*' }, ...(s.kind ? [chip(s.kind)] : [])] }, rule()],
   margin: [0, 14, 0, 4],
   unbreakable: true,
+  headlineLevel: 1,
   ...(first ? { pageBreak: 'before' as const } : {}),
 });
 
@@ -89,7 +91,7 @@ export async function renderPdf(source: ReportDoc, integrity: ReportIntegrity): 
     sections.push(sectionHeading(s, i === 0), ...s.blocks.map((b) => block(b, s)));
     if (s.id === 'meta')
       sections.push(
-        { text: 'Integralność raportu', bold: true, fontSize: 9, margin: [0, 8, 0, 3] },
+        { text: 'Integralność raportu', bold: true, fontSize: 9, margin: [0, 8, 0, 3], headlineLevel: 1 },
         table2([
           ['Raport wygenerowano', fmtDateTime(integrity.generatedAt)],
           ['SHA-256 danych raportu', integrity.sha256],
@@ -102,6 +104,8 @@ export async function renderPdf(source: ReportDoc, integrity: ReportIntegrity): 
     pageSize: 'A4' as const,
     pageMargins: [40, 56, 40, 52] as [number, number, number, number],
     info: { title: `${doc.title}: ${doc.caseTitle}`, author: doc.appName, subject: 'Analiza OSINT adresów kryptowalutowych' },
+    // a heading never stands alone at the end of a page
+    pageBreakBefore: (node: { headlineLevel?: number }, on: { getFollowingNodesOnPage: () => unknown[] }) => node.headlineLevel === 1 && on.getFollowingNodesOnPage().length === 0,
     defaultStyle: { font: 'Plex', fontSize: 8.3, lineHeight: 1.3, color: INK },
     styles: { h1: { font: 'VT', fontSize: 34, color: NAVY }, h2: { font: 'VT', fontSize: 20, color: NAVY }, h3: { font: 'VT', fontSize: 15, color: NAVY } },
     header: (page: number) => (page === 1 ? undefined : { text: `${doc.appName} - ${doc.title}: ${doc.caseTitle}`, fontSize: 7, color: MUTED, margin: [40, 24, 40, 0] }),
@@ -117,14 +121,13 @@ export async function renderPdf(source: ReportDoc, integrity: ReportIntegrity): 
       { table: { widths: ['*'], body: [[{ text: `${doc.appName} - ${doc.title}`, color: '#ffffff', bold: true, fontSize: 9, margin: [4, 3, 4, 3] }]] }, layout: { hLineWidth: () => 0, vLineWidth: () => 0, fillColor: () => NAVY }, margin: [0, 0, 0, 14] },
       { text: vtSafe(doc.caseTitle), style: 'h1', margin: [0, 0, 0, 8] },
       table2(doc.meta),
-      { text: 'Podsumowanie', style: 'h2', margin: [0, 14, 0, 0] },
+      { text: 'Podsumowanie', style: 'h2', margin: [0, 9, 0, 0] },
       rule(),
-      { text: 'W pięciu zdaniach:', fontSize: 7.3, color: MUTED, margin: [0, 0, 0, 3] },
       { ol: doc.summary.map((t) => ({ text: t, fontSize: 9, margin: [0, 0, 0, 3] })) },
-      { text: 'Jak czytać ten raport', style: 'h2', margin: [0, 14, 0, 0] },
+      { text: 'Jak czytać ten raport', style: 'h2', margin: [0, 9, 0, 0] },
       rule(),
       ...doc.legend.map((l): Content => ({ columns: [chip(l.kind), { text: l.text, fontSize: 8 }], columnGap: 6, margin: [0, 0, 0, 4] })),
-      { toc: { title: { text: 'Spis treści', style: 'h2', margin: [0, 16, 0, 4] } }, margin: [0, 0, 0, 0] },
+      { toc: { title: { text: 'Spis treści', style: 'h2', margin: [0, 8, 0, 1] }, textStyle: { fontSize: 7.4, lineHeight: 1 } } },
       ...sections,
       { stack: [{ text: 'Słowniczek', style: 'h2', tocItem: true }, rule()], margin: [0, 18, 0, 6], pageBreak: 'before' },
       { table: { headerRows: 1, widths: [120, PAGE_WIDTH - 120 - 2 * CELL_PAD], body: [[{ text: 'POJĘCIE', bold: true, fontSize: 6.6, fillColor: HEAD_FILL }, { text: 'WYJAŚNIENIE', bold: true, fontSize: 6.6, fillColor: HEAD_FILL }], ...doc.glossary.map((g): TableCell[] => [{ text: g.term, bold: true, fontSize: 7.3 }, { text: g.definition, fontSize: 7.3 }])] }, layout: { hLineWidth: (i: number) => (i === 1 ? 1.2 : 0.4), vLineWidth: () => 0, hLineColor: (i: number) => (i === 1 ? INK : RULE), paddingTop: () => 3, paddingBottom: () => 3 } },

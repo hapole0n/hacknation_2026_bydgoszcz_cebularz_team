@@ -178,7 +178,7 @@ const party = (f: FlowEntry) => {
 const money = (pln: number, eur: number, unvalued: number) =>
   unvalued === 0 ? `${fmtPln(pln)} (${fmtEur(eur)})` : pln === 0 ? `${DASH} (brak wyceny)` : `${fmtPln(pln)} (${fmtEur(eur)}), częściowo: brak wyceny części transferów`;
 /** The numbers behind a PLN value: the price in USD and the NBP rate with its date. Runs stored by older versions do not have them. */
-const valuation = (f: FlowEntry) => (f.valuePln === null ? `${DASH} (brak wyceny)` : f.calc ? `${fmtPln(f.valuePln)} (${fmtNum(f.calc.usdPrice)} USD × ${fmtNum(f.calc.usdPln)} zł, NBP ${fmtDate(f.calc.rateDate)})` : fmtPln(f.valuePln));
+const valuation = (f: FlowEntry) => (f.valuePln === null ? 'brak wyceny' : f.calc ? `${fmtNum(f.calc.usdPrice)} USD × ${fmtNum(f.calc.usdPln)} zł z ${fmtDate(f.calc.rateDate)}` : DASH);
 /** The sum of the transfers to cash-out services; the ones without a price are named, not counted as zero. */
 const cashOutSum = (co: Indicators['cashOut']) =>
   co.unvalued && co.totalPln === 0 ? `wartości nie ustalono (transfery bez wyceny: ${co.unvalued})` : `${fmtPln(co.totalPln)} (${fmtEur(co.totalEur)})${co.unvalued ? `, a dalsze transfery bez wyceny: ${co.unvalued}` : ''}`;
@@ -421,16 +421,17 @@ export function buildReport(input: ReportInput): ReportDoc {
     sec6.push({ type: 'heading', text: `${shortAddr(c.address.address)} (${chainName(c.address.chain)})` });
     sec6.push(
       table(
-        ['Data', 'Kierunek', 'Kontrahent', 'Kwota', 'Wartość (cena × kurs NBP)', 'Znaczniki'],
+        ['Data', 'Kierunek', 'Kontrahent', 'Kwota', 'Wartość', 'Cena × kurs NBP', 'Znaczniki'],
         c.flows.slice(0, MAX_FLOWS).map((f) => [
           fmtDate(f.time),
           f.direction === 'in' ? 'wpływ' : 'wypływ',
           party(f),
           `${fmtNum(f.amount)} ${f.asset}`,
+          fmtPln(f.valuePln),
           valuation(f),
           f.tags.map((t) => label(TAGS_PL, t)).join(', ') || DASH,
         ]),
-        { kind: 'FAKT', weights: [2.5, 2, 4.5, 3, 5, 4.5] },
+        { kind: 'FAKT', weights: [2.4, 1.8, 4.2, 2.6, 2.7, 4.1, 3.9] },
       ),
     );
     if (c.flows.length > MAX_FLOWS) sec6.push({ type: 'text', text: `Pokazano ${MAX_FLOWS} z ${c.flows.length} przepływów; pełna lista jest w pliku JSON.` });

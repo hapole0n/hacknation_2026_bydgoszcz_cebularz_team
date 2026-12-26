@@ -145,11 +145,11 @@ describe('buildReport', () => {
 
   it('names the numbers behind every PLN value: price in USD, NBP rate and its date', () => {
     const flows = text(buildReport(base()).sections.find((s) => s.id === 'chronology')!.blocks);
-    expect(flows).toContain('Wartość (cena × kurs NBP)');
-    expect(flows).toMatch(/12.000,00.zł \(1 USD × 4 zł, NBP 30 wrz 2026\)/); // 3000 USDT
+    expect(flows).toContain('Cena × kurs NBP');
+    expect(flows).toMatch(/"12.000,00.zł","1 USD × 4 zł z 30 wrz 2026"/); // 3000 USDT
     const old = base();
     for (const f of old.chain[0]!.flows) delete f.calc; // a run stored by an older version
-    expect(text(buildReport(old).sections.find((s) => s.id === 'chronology')!.blocks)).toMatch(/12.000,00.zł"/);
+    expect(text(buildReport(old).sections.find((s) => s.id === 'chronology')!.blocks)).toMatch(/"12.000,00.zł","-"/);
   });
 
   it('a cash-out transfer nobody could price is named, never counted as zero', () => {
