@@ -106,7 +106,8 @@ For development, with Node.js 22.12 or newer:
 ```bash
 corepack enable
 pnpm install
-docker compose up -d db    # or any PostgreSQL 16, its address goes to .env
+cp .env.example .env       # the address of the database, keys if you have them
+docker compose up -d db    # or your own PostgreSQL 16
 pnpm build
 pnpm --filter api exec prisma migrate deploy
 pnpm sandbox &    # the synthetic pages on port 8088
@@ -116,7 +117,7 @@ pnpm test:e2e     # the demo case in Chrome, needs `pnpm build` and the database
 pnpm test:live    # asks NBP, mempool.space, an Ethereum node and the web archive
 ```
 
-Real sources are ticked in the form, one analysis at a time. Ethereum and TRON need free keys: `cp .env.example .env` and fill in `ETHERSCAN_API_KEY` and `TRONGRID_API_KEY`.
+Real sources are ticked in the form, one analysis at a time. Ethereum and TRON need free keys, `ETHERSCAN_API_KEY` and `TRONGRID_API_KEY` in `.env`.
 
 ## What is in the repository
 
